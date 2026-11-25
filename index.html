@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misbaha Azkar</title>
+<meta name="description" content="A tap-to-count tasbih for daily azkar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ECE7DE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191713" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misbaha">
+<link rel="preload" href="fonts/amiri-normal-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(fonts/amiri-normal-arabic.woff2) format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+  @font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(fonts/amiri-normal-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Jost"; font-style: normal; font-weight: 200 500; font-display: swap;
+    src: url(fonts/jost-normal-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Jost"; font-style: italic; font-weight: 300; font-display: swap;
+    src: url(fonts/jost-italic-latin.woff2) format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  /* Layout: one-screen centered column; the bead ring is the hero, text above, quiet controls below */
+  :root {
+    --bg: #ECE7DE;
+    --bg-glow: #F8F5EF;
+    --fg: #2F2A24;
+    --muted: #82796C;
+    --line: #D6CDBE;
+    --chip: rgba(255, 255, 255, .45);
+    --pattern: rgba(176, 138, 85, .17);
+    --gold-hi: #DCC092;
+    --gold: #B08A55;
+    --gold-lo: #7A5B30;
+    --pearl-1: #FFFFFF;
+    --pearl-2: #EFEBE4;
+    --pearl-3: #C9C2B5;
+    --pearl-4: #978F82;
+    --bead-shadow: rgba(70, 52, 28, .38);
+
+    --font-ar: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+    --font-ui: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #191713; --bg-glow: #26221B; --fg: #EFE8DB; --muted: #A69C8C; --line: #3B352B;
+      --chip: rgba(255, 255, 255, .04); --pattern: rgba(201, 166, 107, .10);
+      --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
+      --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
+      --bead-shadow: rgba(0, 0, 0, .6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191713; --bg-glow: #26221B; --fg: #EFE8DB; --muted: #A69C8C; --line: #3B352B;
+    --chip: rgba(255, 255, 255, .04); --pattern: rgba(201, 166, 107, .10);
+    --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
+    --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
+    --bead-shadow: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-size: 14px;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-weight: 300;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pattern, .glow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .glow { background: radial-gradient(ellipse 60% 55% at 50% 52%, var(--bg-glow) 0%, transparent 70%); }
+
+  .app {
+    position: relative; z-index: 1;
+    min-height: 100%;
+    box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(10px, 2.2vh, 22px);
+    padding-top: max(20px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* page dots */
+  .dots { display: flex; gap: 2px; }
+  .dots button {
+    border: 0; background: none; padding: 8px 5px; cursor: pointer; display: grid; place-items: center;
+  }
+  .dots button::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line);
+    transition: background .25s, transform .25s;
+  }
+  .dots button[aria-current="true"]::before { background: var(--fg); transform: scale(1.25); }
+
+  /* tap stage: text + ring */
+  .stage {
+    display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 26px);
+    width: 100%; max-width: 440px;
+    cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    touch-action: pan-y;
+    border-radius: 28px; outline: none;
+  }
+  .stage:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+
+  .dhikr { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+  .ar {
+    margin: 0; font-family: var(--font-ar); font-weight: 400;
+    font-size: clamp(2.3rem, 10vw, 3.3rem); line-height: 1.55;
+    min-height: 1.55em; display: flex; align-items: center; justify-content: center;
+    text-wrap: balance;
+  }
+  .ar.long { font-size: clamp(1.8rem, 7.4vw, 2.5rem); }
+  .tr { margin: 0; font-size: 1.32rem; font-weight: 400; letter-spacing: .01em; }
+  .en { margin: 0; font-size: .98rem; font-style: italic; color: var(--muted); }
+
+  .ring-wrap {
+    position: relative;
+    width: min(84vw, 340px, max(230px, calc((100dvh - 400px) * .889)));
+    max-width: 100%;
+    aspect-ratio: 320 / 360;
+  }
+  .ring-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .ring-line { fill: none; stroke: var(--gold); stroke-width: 1.2; transition: stroke-width .4s; }
+  .ring-halo { fill: none; stroke: var(--gold); stroke-width: 10; opacity: 0; transition: opacity .6s; }
+  .done .ring-line { stroke-width: 1.8; }
+  .done .ring-halo { opacity: .12; }
+  #tassel { transform-origin: 160px 292px; transform-box: view-box; }
+
+  .counter {
+    position: absolute; left: 50%; top: 44.44%; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .num { display: inline-block; font-size: clamp(3.6rem, 17vw, 5rem); font-weight: 200; line-height: 1; }
+  .of { margin-top: 6px; font-size: .95rem; color: var(--muted); letter-spacing: .02em; transition: color .3s; }
+  .done .of { color: var(--gold); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+
+  .brand {
+    font-weight: 500; font-size: .82rem; letter-spacing: .42em; text-transform: uppercase;
+    padding: 0 0 7px .42em; border-bottom: 1px solid var(--line);
+  }
+  .meta { margin: -6px 0 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+    font: 400 .8rem/1 var(--font-ui); letter-spacing: .04em; cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .chip:hover { color: var(--fg); border-color: var(--muted); }
+  .chip.armed { color: var(--gold-lo); border-color: var(--gold); }
+  :root:not([data-theme="light"]) .chip.armed { color: var(--gold); }
+  .chip:focus-visible, .dots button:focus-visible, .next:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .hint { margin: 0; font-size: .76rem; color: var(--muted); letter-spacing: .03em; text-align: center; }
+  .next {
+    border: 0; background: var(--fg); color: var(--bg); border-radius: 999px;
+    min-height: 40px; padding: 0 20px; font: 400 .86rem/1 var(--font-ui); letter-spacing: .04em; cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; }
+  }
+</style>
+
+</head>
+<body>
+<svg class="pattern" aria-hidden="true">
+  <defs>
+    <g id="star"><rect x="-32" y="-32" width="64" height="64"/><rect x="-32" y="-32" width="64" height="64" transform="rotate(45)"/></g>
+    <pattern id="tile" width="180" height="180" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke-width="1" style="stroke: var(--pattern)">
+        <use href="#star" x="90" y="90"/>
+        <use href="#star" x="0" y="0"/><use href="#star" x="180" y="0"/>
+        <use href="#star" x="0" y="180"/><use href="#star" x="180" y="180"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#tile)"/>
+</svg>
+<div class="glow" aria-hidden="true"></div>
+
+<main class="app">
+  <nav class="dots" id="dots" aria-label="Choose dhikr"></nav>
+
+  <section class="stage" id="stage" role="button" tabindex="0" aria-label="Count">
+    <div class="dhikr" id="dhikr">
+      <h1 class="ar" id="ar" lang="ar" dir="rtl"></h1>
+      <p class="tr" id="tr"></p>
+      <p class="en" id="en"></p>
+    </div>
+
+    <div class="ring-wrap" id="wrap">
+      <svg viewBox="0 0 320 360" aria-hidden="true">
+        <defs>
+          <radialGradient id="pearl" cx="36%" cy="30%" r="72%">
+            <stop offset="0" style="stop-color: var(--pearl-1)"/>
+            <stop offset=".32" style="stop-color: var(--pearl-2)"/>
+            <stop offset=".76" style="stop-color: var(--pearl-3)"/>
+            <stop offset="1" style="stop-color: var(--pearl-4)"/>
+          </radialGradient>
+          <radialGradient id="amber" cx="38%" cy="30%" r="75%">
+            <stop offset="0" style="stop-color: var(--gold-hi)"/>
+            <stop offset=".55" style="stop-color: var(--gold)"/>
+            <stop offset="1" style="stop-color: var(--gold-lo)"/>
+          </radialGradient>
+          <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+            <feDropShadow dx="1.6" dy="3.2" stdDeviation="2.4" style="flood-color: var(--bead-shadow)"/>
+          </filter>
+        </defs>
+        <circle class="ring-halo" cx="160" cy="160" r="120"/>
+        <circle class="ring-line" cx="160" cy="160" r="120"/>
+        <g id="beads"></g>
+        <g id="tassel">
+          <g style="stroke: var(--gold)" stroke-width="1.1" stroke-linecap="round" opacity=".9">
+            <path d="M156 300 L152.5 350"/><path d="M158 300 L156.2 351"/><path d="M160 300 L160 352"/>
+            <path d="M162 300 L163.8 351"/><path d="M164 300 L167.5 350"/><path d="M157 300 L154.5 349" opacity=".6"/>
+            <path d="M163 300 L165.6 349" opacity=".6"/>
+          </g>
+          <rect x="154" y="306" width="12" height="3" rx="1" style="fill: var(--gold-lo)"/>
+          <path d="M155 291 h10 l1.5 10 h-13 z" style="fill: var(--gold-lo)"/>
+        </g>
+        <ellipse cx="160" cy="283" rx="8.5" ry="10.5" fill="url(#amber)" filter="url(#shadow)"/>
+      </svg>
+      <div class="counter">
+        <span class="num" id="num">0</span>
+        <span class="of" id="of">of 33</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="brand">Misbaha</div>
+  <p class="meta" id="meta" aria-live="polite"></p>
+
+  <div class="controls">
+    <button class="chip" id="reset" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span id="resetLabel">Reset</span>
+    </button>
+    <button class="chip" id="target" type="button" title="Change how many times to repeat">Target 33</button>
+    <button class="chip" id="sound" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" hidden/></svg>
+      <span id="soundLabel">Sound on</span>
+    </button>
+    <button class="chip" id="install" type="button" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+      <span>Install app</span>
+    </button>
+  </div>
+
+  <p class="hint" id="hint">Tap the beads to count · Swipe or use ← → to change dhikr</p>
+  <button class="next" id="next" type="button" hidden>Next</button>
+</main>
+
+<script>
+(() => {
+  const AZKAR = [
+    { id: "subhanallah", ar: "سُبْحَانَ ٱللَّهِ", tr: "SubhanAllah", en: "Glory be to Allah", target: 33 },
+    { id: "alhamdulillah", ar: "ٱلْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", en: "All praise is due to Allah", target: 33 },
+    { id: "allahuakbar", ar: "ٱللَّهُ أَكْبَرُ", tr: "Allahu Akbar", en: "Allah is the Greatest", target: 34 },
+    { id: "tahlil", ar: "لَا إِلَٰهَ إِلَّا ٱللَّهُ", tr: "La ilaha illallah", en: "There is no god but Allah", target: 100 },
+    { id: "istighfar", ar: "أَسْتَغْفِرُ ٱللَّهَ", tr: "Astaghfirullah", en: "I seek forgiveness from Allah", target: 100 },
+    { id: "bihamdihi", ar: "سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ", tr: "SubhanAllahi wa bihamdihi", en: "Glory be to Allah, and praise be to Him", target: 100 },
+    { id: "hawqala", ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ", tr: "La hawla wa la quwwata illa billah", en: "There is no power nor strength except through Allah", target: 33 },
+    { id: "salawat", ar: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", tr: "Allahumma salli ala Muhammad", en: "O Allah, send blessings upon Muhammad", target: 10 },
+  ];
+  const TARGETS = [10, 33, 34, 100];
+  const KEY = "misbaha.v1";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- state ---------- */
+  const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  const state = {
+    idx: Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < AZKAR.length ? saved.idx : 0,
+    sound: saved.sound !== false,
+    targets: saved.targets && typeof saved.targets === "object" ? saved.targets : {},
+    counts: saved.counts && typeof saved.counts === "object" ? saved.counts : {},
+    today: saved.today && saved.today.date === dayKey() ? saved.today : { date: dayKey(), total: 0 },
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const cur = () => AZKAR[state.idx];
+  const targetOf = (z) => (TARGETS.includes(state.targets[z.id]) ? state.targets[z.id] : z.target);
+  const rec = (z) => {
+    const r = state.counts[z.id];
+    if (!r || typeof r.count !== "number") state.counts[z.id] = { count: 0, rounds: 0 };
+    return state.counts[z.id];
+  };
+
+  /* ---------- bead geometry ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  const DEG = Math.PI / 180, CX = 160, CY = 160, R = 120;
+  const STEP = 15.6 * DEG;          // spacing between bead centres
+  const RIGHT0 = 77 * DEG;          // lowest bead on the right, beside the tassel
+  const LEFT0 = 103 * DEG;          // lowest bead on the left
+  const HALF = Math.PI / 2, TAU = Math.PI * 2;
+  const norm = (a) => ((((a + HALF) % TAU) + TAU) % TAU) - HALF; // → [-90°, 270°)
+
+  const beadCountFor = (t) => {
+    if (t <= 11) return t;
+    for (const b of [11, 10, 9]) if (t % b === 0) return b;
+    return 11;
+  };
+  const moved = (c, B) => (c === 0 ? 0 : ((c - 1) % B) + 1);
+
+  const layer = $("beads");
+  let beads = [];
+  function buildBeads(B) {
+    layer.replaceChildren();
+    beads = [];
+    for (let j = 0; j < B; j++) {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("filter", "url(#shadow)");
+      g.innerHTML =
+        '<circle r="15" fill="url(#pearl)"/>' +
+        '<ellipse cx="-5" cy="-6.5" rx="4.4" ry="2.6" transform="rotate(-32 -5 -6.5)" style="fill: var(--pearl-1)" opacity=".9"/>';
+      layer.append(g);
+      beads.push({ el: g, a: 0, from: 0, to: 0, t0: 0, dur: 0, active: false, lift: false });
+    }
+  }
+  function place(b, s = 1) {
+    const x = CX + R * Math.cos(b.a), y = CY + R * Math.sin(b.a);
+    b.el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(3)})`);
+  }
+
+  // Beads 0..m-1 sit on the left, the rest on the right. A bead changing side travels over the top.
+  function layout(m, { instant = false, dur = 430 } = {}) {
+    const B = beads.length, now = performance.now();
+    beads.forEach((b, j) => {
+      const goLeft = j < m;
+      let to = goLeft ? LEFT0 + STEP * j : RIGHT0 - STEP * (B - 1 - j);
+      if (b.active && Math.abs(norm(b.to) - norm(to)) < 1e-4) return; // already heading there
+      b.a = norm(b.a);
+      const isLeft = b.a >= HALF;
+      if (goLeft && !isLeft) to -= TAU;
+      else if (!goLeft && isLeft) to += TAU;
+      if (instant || reduce || Math.abs(to - b.a) < 1e-4) {
+        b.a = norm(to); b.active = false; place(b); return;
+      }
+      Object.assign(b, { from: b.a, to, t0: now, dur, active: true, lift: goLeft !== isLeft });
+    });
+    kick();
+  }
+  let raf = 0;
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function tick(now) {
+    raf = 0;
+    let any = false;
+    for (const b of beads) {
+      if (!b.active) continue;
+      const p = Math.min(1, Math.max(0, (now - b.t0) / b.dur));
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      b.a = b.from + (b.to - b.from) * e;
+      place(b, b.lift ? 1 + 0.09 * Math.sin(Math.PI * p) : 1);
+      if (p >= 1) { b.active = false; b.a = norm(b.a); } else any = true;
+    }
+    if (any) kick();
+  }
+
+  /* ---------- feedback ---------- */
+  let ac = null;
+  function audio() {
+    if (!state.sound) return null;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); }
+    catch (e) { ac = null; }
+    return ac;
+  }
+  function clack() {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(2100, t);
+    o.frequency.exponentialRampToValueAtTime(760, t + 0.045);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.08);
+  }
+  function chime() {
+    const a = audio(); if (!a) return;
+    [523.25, 783.99, 1046.5].forEach((f, i) => {
+      const t = a.currentTime + i * 0.13, o = a.createOscillator(), g = a.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1.5);
+    });
+  }
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  let lock = null, counted = false;
+  async function wake() {
+    try {
+      if (!lock && navigator.wakeLock) {
+        lock = await navigator.wakeLock.request("screen");
+        lock.addEventListener("release", () => { lock = null; });
+      }
+    } catch (e) { lock = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (counted && document.visibilityState === "visible") wake(); });
+
+  const anim = (el, frames, opts) => { if (!reduce && el.animate) el.animate(frames, opts); };
+
+  /* ---------- rendering ---------- */
+  const wrap = $("wrap"), stage = $("stage");
+  function renderDots() {
+    const nav = $("dots");
+    nav.replaceChildren(...AZKAR.map((z, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", z.tr);
+      b.addEventListener("click", () => go(i - state.idx, i));
+      return b;
+    }));
+  }
+  function render() {
+    const z = cur(), r = rec(z), T = targetOf(z), done = r.count >= T;
+    $("num").textContent = r.count;
+    $("of").textContent = done ? "Complete" : `of ${T}`;
+    wrap.classList.toggle("done", done);
+    $("target").textContent = `Target ${T}`;
+    const rounds = r.rounds ? ` · ${r.rounds} ${r.rounds === 1 ? "round" : "rounds"} of ${z.tr}` : "";
+    $("meta").textContent = `Today ${state.today.total}${rounds}`;
+    const nz = AZKAR[(state.idx + 1) % AZKAR.length];
+    $("next").textContent = `Next · ${nz.tr}`;
+    $("next").hidden = !done;
+    $("hint").hidden = done;
+    [...$("dots").children].forEach((d, i) => d.setAttribute("aria-current", i === state.idx ? "true" : "false"));
+    stage.setAttribute("aria-label", `Count ${z.tr}: ${r.count} of ${T}`);
+  }
+  function showDhikr(dir = 0) {
+    const z = cur(), r = rec(z), T = targetOf(z);
+    $("ar").textContent = z.ar;
+    $("ar").classList.toggle("long", z.ar.length > 24);
+    $("tr").textContent = z.tr;
+    $("en").textContent = z.en;
+    const B = beadCountFor(T);
+    buildBeads(B);
+    layout(r.count >= T && T % B === 0 ? B : moved(Math.min(r.count, T), B), { instant: true });
+    if (dir) {
+      anim($("dhikr"), [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+      anim(wrap, [{ opacity: 0.4, transform: "scale(.97)" }, { opacity: 1, transform: "none" }],
+        { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+    }
+    render();
+  }
+
+  /* ---------- actions ---------- */
+  let pending = 0;
+  function count() {
+    counted = true; wake();
+    clearTimeout(pending);
+    const z = cur(), r = rec(z), T = targetOf(z), B = beads.length;
+    const prevM = moved(r.count, B);
+    if (r.count >= T) r.count = 0; // start a new round
+    r.count++;
+    state.today.total++;
+    const m = moved(r.count, B);
+    const done = r.count === T;
+    if (done) r.rounds++;
+
+    if (m === prevM + 1) {
+      layout(m);
+    } else {
+      // all beads used: slide the whole string back over the top, then pull the next bead
+      layout(0, { dur: 640 });
+      if (reduce) layout(m); else pending = setTimeout(() => layout(m), 600);
+    }
+
+    anim($("num"), [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+    anim($("tassel"), [{ transform: "rotate(0)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(1deg)" }, { transform: "rotate(0)" }],
+      { duration: 900, easing: "ease-out" });
+    if (done) { chime(); buzz([18, 70, 18, 70, 40]); } else { clack(); buzz(10); }
+    render(); save();
+  }
+
+  function go(delta, abs) {
+    const n = AZKAR.length;
+    const next = abs !== undefined ? abs : (state.idx + delta + n) % n;
+    if (next === state.idx) return;
+    clearTimeout(pending);
+    state.idx = next;
+    showDhikr(delta >= 0 ? 1 : -1);
+    save();
+  }
+
+  /* ---------- input ---------- */
+  let sx = 0, sy = 0, tracking = false, swiped = false;
+  stage.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; tracking = true; swiped = false; });
+  stage.addEventListener("pointercancel", () => { tracking = false; });
+  stage.addEventListener("pointerup", (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go(dx < 0 ? 1 : -1); }
+  });
+  stage.addEventListener("click", () => { if (swiped) { swiped = false; return; } count(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { go(1); e.preventDefault(); return; }
+    if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); return; }
+    const onPage = e.target === document.body || e.target === stage;
+    if (onPage && (e.key === " " || e.key === "Enter")) {
+      e.preventDefault();
+      if (!e.repeat) count();
+    }
+  });
+
+  $("next").addEventListener("click", () => go(1));
+
+  $("target").addEventListener("click", () => {
+    const z = cur(), r = rec(z), T = targetOf(z);
+    const nt = TARGETS[(TARGETS.indexOf(T) + 1) % TARGETS.length];
+    state.targets[z.id] = nt;
+    if (r.count > nt) r.count = nt;
+    clearTimeout(pending);
+    showDhikr(0); save();
+  });
+
+  let armed = 0;
+  const disarm = () => { clearTimeout(armed); armed = 0; $("reset").classList.remove("armed"); $("resetLabel").textContent = "Reset"; };
+  $("reset").addEventListener("click", () => {
+    if (!armed) {
+      armed = setTimeout(disarm, 2600);
+      $("reset").classList.add("armed");
+      $("resetLabel").textContent = "Tap again to reset";
+      return;
+    }
+    disarm();
+    clearTimeout(pending);
+    rec(cur()).count = 0;
+    layout(0, { dur: 640 });
+    render(); save();
+  });
+
+  function renderSound() {
+    $("sound").setAttribute("aria-pressed", String(state.sound));
+    $("soundLabel").textContent = state.sound ? "Sound on" : "Sound off";
+    $("wave").toggleAttribute("hidden", !state.sound);
+    $("mute").toggleAttribute("hidden", state.sound);
+  }
+  $("sound").addEventListener("click", () => { state.sound = !state.sound; renderSound(); save(); if (state.sound) clack(); });
+
+  /* ---------- install + offline ---------- */
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $("install").hidden = false;
+  });
+  $("install").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) {}
+    deferredPrompt = null;
+    $("install").hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { $("install").hidden = true; });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+
+  /* ---------- boot ---------- */
+  renderDots();
+  renderSound();
+  showDhikr(0);
+})();
+</script>
+</body>
+</html>
