@@ -1,7 +1,7 @@
 {
   "name": "Misbaha Azkar",
   "short_name": "Misbaha",
-  "description": "A tap-to-count tasbih for daily azkar.",
+  "description": "A tap-to-count tasbih for daily, after-prayer, morning and evening azkar.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misbaha Azkar</title>
-<meta name="description" content="A tap-to-count tasbih for daily azkar.">
+<meta name="description" content="A tap-to-count tasbih for daily, after-prayer, morning and evening azkar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,6 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Misbaha">
 <link rel="preload" href="fonts/amiri-normal-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Apply a saved Light/Dark choice before first paint so there is no flash.
+  try { var t = (JSON.parse(localStorage.getItem("misbaha.v1")) || {}).theme; if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
 <style>
   @font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap;
     src: url(fonts/amiri-normal-arabic.woff2) format("woff2");
@@ -38,6 +42,7 @@
     --muted: #82796C;
     --line: #D6CDBE;
     --chip: rgba(255, 255, 255, .45);
+    --sheet: #F4F0E9;
     --pattern: rgba(176, 138, 85, .17);
     --gold-hi: #DCC092;
     --gold: #B08A55;
@@ -47,6 +52,7 @@
     --pearl-3: #C9C2B5;
     --pearl-4: #978F82;
     --bead-shadow: rgba(70, 52, 28, .38);
+    --danger: #9A3B2E;
 
     --font-ar: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
     --font-ui: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -54,19 +60,19 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #191713; --bg-glow: #26221B; --fg: #EFE8DB; --muted: #A69C8C; --line: #3B352B;
-      --chip: rgba(255, 255, 255, .04); --pattern: rgba(201, 166, 107, .10);
+      --chip: rgba(255, 255, 255, .04); --sheet: #211E19; --pattern: rgba(201, 166, 107, .10);
       --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
       --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
-      --bead-shadow: rgba(0, 0, 0, .6);
+      --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #191713; --bg-glow: #26221B; --fg: #EFE8DB; --muted: #A69C8C; --line: #3B352B;
-    --chip: rgba(255, 255, 255, .04); --pattern: rgba(201, 166, 107, .10);
+    --chip: rgba(255, 255, 255, .04); --sheet: #211E19; --pattern: rgba(201, 166, 107, .10);
     --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
     --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
-    --bead-shadow: rgba(0, 0, 0, .6);
+    --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B;
     color-scheme: dark;
   }
 
@@ -97,8 +103,31 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
 
+  /* top bar: stats · collection tabs · settings */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 440px; }
+  .icon {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted); cursor: pointer; padding: 0;
+    transition: color .2s, border-color .2s;
+  }
+  .icon:hover { color: var(--fg); border-color: var(--muted); }
+  .icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); }
+  .tabs button {
+    border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 999px;
+    min-height: 30px; padding: 0 11px; font: 400 .78rem/1 var(--font-ui); letter-spacing: .03em; white-space: nowrap;
+    transition: background .2s, color .2s;
+  }
+  .tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+  @media (max-width: 460px) {
+    .top { flex-wrap: wrap; row-gap: 10px; }
+    .tabs { order: 3; margin: 0 auto; flex-wrap: nowrap; }
+    .tabs button { padding: 0 10px; }
+  }
+
   /* page dots */
-  .dots { display: flex; gap: 2px; }
+  .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 440px; margin-top: calc(-1 * clamp(4px, 1.2vh, 12px)); }
   .dots button {
     border: 0; background: none; padding: 8px 5px; cursor: pointer; display: grid; place-items: center;
   }
@@ -106,6 +135,7 @@
     content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line);
     transition: background .25s, transform .25s;
   }
+  .dots button.complete::before { background: var(--gold); }
   .dots button[aria-current="true"]::before { background: var(--fg); transform: scale(1.25); }
 
   /* tap stage: text + ring */
@@ -126,12 +156,15 @@
     text-wrap: balance;
   }
   .ar.long { font-size: clamp(1.8rem, 7.4vw, 2.5rem); }
+  .ar.xlong { font-size: clamp(1.4rem, 5.6vw, 1.8rem); line-height: 1.9; }
+  .ar.xxlong { font-size: clamp(1.15rem, 4.7vw, 1.4rem); line-height: 2.05; text-wrap: pretty; }
+  .ar.latin { font-family: var(--font-ui); font-weight: 300; font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.3; }
   .tr { margin: 0; font-size: 1.32rem; font-weight: 400; letter-spacing: .01em; }
-  .en { margin: 0; font-size: .98rem; font-style: italic; color: var(--muted); }
+  .en { margin: 0; font-size: .98rem; font-style: italic; color: var(--muted); max-width: 36em; text-wrap: balance; }
 
   .ring-wrap {
     position: relative;
-    width: min(84vw, 340px, max(230px, calc((100dvh - 400px) * .889)));
+    width: min(84vw, 340px, max(230px, calc((100dvh - 440px) * .889)));
     max-width: 100%;
     aspect-ratio: 320 / 360;
   }
@@ -155,7 +188,7 @@
     font-weight: 500; font-size: .82rem; letter-spacing: .42em; text-transform: uppercase;
     padding: 0 0 7px .42em; border-bottom: 1px solid var(--line);
   }
-  .meta { margin: -6px 0 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+  .meta { margin: -6px 0 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .03em; text-align: center; }
 
   .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .chip {
@@ -163,19 +196,91 @@
     min-height: 38px; padding: 0 14px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--chip); color: var(--muted);
     font: 400 .8rem/1 var(--font-ui); letter-spacing: .04em; cursor: pointer;
-    transition: color .2s, border-color .2s, background .2s;
+    transition: color .2s, border-color .2s, background .2s, opacity .2s;
   }
   .chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .chip:hover { color: var(--fg); border-color: var(--muted); }
+  .chip:disabled { opacity: .45; cursor: default; color: var(--muted); border-color: var(--line); }
   .chip.armed { color: var(--gold-lo); border-color: var(--gold); }
   :root:not([data-theme="light"]) .chip.armed { color: var(--gold); }
-  .chip:focus-visible, .dots button:focus-visible, .next:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .chip.danger { color: var(--danger); }
+  .chip:focus-visible, .dots button:focus-visible, .next:focus-visible, .icon:focus-visible, .tabs button:focus-visible
+    { outline: 2px solid var(--gold); outline-offset: 3px; }
 
   .hint { margin: 0; font-size: .76rem; color: var(--muted); letter-spacing: .03em; text-align: center; }
   .next {
     border: 0; background: var(--fg); color: var(--bg); border-radius: 999px;
     min-height: 40px; padding: 0 20px; font: 400 .86rem/1 var(--font-ui); letter-spacing: .04em; cursor: pointer;
   }
+
+  .toast {
+    position: fixed; z-index: 20; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    background: var(--fg); color: var(--bg); border-radius: 999px; padding: 11px 18px;
+    font-size: .82rem; letter-spacing: .03em; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+    transition: opacity .25s, transform .25s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* sheets */
+  dialog {
+    border: 0; padding: 0; color: var(--fg); background: var(--sheet);
+    border-radius: 22px; width: min(440px, calc(100vw - 32px)); max-height: min(86dvh, 760px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+  }
+  dialog::backdrop { background: rgba(20, 16, 10, .45); }
+  .sheet { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sheet-head h2 { margin: 0; font-size: .82rem; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; }
+  .sheet h3 { margin: 0 0 8px; font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .sheet p.note { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row.end { justify-content: flex-end; }
+  .row .grow { flex: 1; }
+
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); }
+  .seg button {
+    border: 0; background: none; color: var(--muted); border-radius: 999px; min-height: 32px; padding: 0 14px;
+    font: 400 .8rem/1 var(--font-ui); letter-spacing: .03em; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .chip.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .chip.solid:hover { color: var(--bg); }
+
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .list li:first-child { border-top: 0; }
+  .list .name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .list .name b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .name small { color: var(--muted); font-size: .76rem; }
+  .list .val { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 400; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field span { font-size: .76rem; letter-spacing: .06em; color: var(--muted); }
+  .field input {
+    font: 400 1rem/1.3 var(--font-ui); color: var(--fg); background: var(--chip);
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%;
+  }
+  .field input[lang="ar"] { font-family: var(--font-ar); font-size: 1.25rem; }
+  .field input:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: transparent; }
+  .err { margin: 0; color: var(--danger); font-size: .82rem; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--chip); }
+  .tile b { display: block; font-size: 1.7rem; font-weight: 200; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: .74rem; color: var(--muted); letter-spacing: .05em; }
+
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .chart .cap { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .chart .cap span:last-child { color: var(--muted); }
+  .chart .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: .72rem; color: var(--muted); }
+  .bar { fill: var(--gold); transition: opacity .15s; }
+  .bar.zero { fill: var(--line); }
+  .chart.picking .bar { opacity: .4; }
+  .chart.picking .bar.on { opacity: 1; }
+  .base { stroke: var(--line); stroke-width: 1; }
+  .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before { transition: none !important; }
@@ -200,6 +305,16 @@
 <div class="glow" aria-hidden="true"></div>
 
 <main class="app">
+  <header class="top">
+    <button class="icon" id="statsBtn" type="button" aria-label="History and streaks" title="History and streaks">
+      <svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+    </button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Azkar set"></nav>
+    <button class="icon" id="menuBtn" type="button" aria-label="Settings and your azkar" title="Settings and your azkar">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
   <nav class="dots" id="dots" aria-label="Choose dhikr"></nav>
 
   <section class="stage" id="stage" role="button" tabindex="0" aria-label="Count">
@@ -252,6 +367,10 @@
   <p class="meta" id="meta" aria-live="polite"></p>
 
   <div class="controls">
+    <button class="chip" id="undo" type="button" disabled title="Undo last tap (Backspace)">
+      <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <span>Undo</span>
+    </button>
     <button class="chip" id="reset" type="button">
       <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
       <span id="resetLabel">Reset</span>
@@ -267,13 +386,107 @@
     </button>
   </div>
 
-  <p class="hint" id="hint">Tap the beads to count · Swipe or use ← → to change dhikr</p>
+  <p class="hint" id="hint"></p>
   <button class="next" id="next" type="button" hidden>Next</button>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Settings -->
+<dialog id="menuDlg" aria-labelledby="menuTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="menuTitle">Settings</h2>
+      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <section>
+      <h3>Appearance</h3>
+      <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+        <button type="button" data-theme-opt="auto">Auto</button>
+        <button type="button" data-theme-opt="light">Light</button>
+        <button type="button" data-theme-opt="dark">Dark</button>
+      </div>
+    </section>
+    <section>
+      <h3>Your azkar</h3>
+      <ul class="list" id="customList"></ul>
+      <p class="note" id="customEmpty">Add your own phrases with any target. They appear in the Tasbih set.</p>
+      <div class="row" style="margin-top: 10px">
+        <button class="chip solid" id="addCustom" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add dhikr</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<!-- History & streaks -->
+<dialog id="statsDlg" aria-labelledby="statsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="statsTitle">History</h2>
+      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b id="stToday">0</b><span>Today</span></div>
+      <div class="tile"><b id="stStreak">0</b><span id="stStreakL">Day streak</span></div>
+      <div class="tile"><b id="stBest">0</b><span>Best streak</span></div>
+      <div class="tile"><b id="stAll">0</b><span>All time</span></div>
+    </div>
+    <section class="chart" id="chart">
+      <div class="cap"><span id="chartSel">Last 30 days</span><span id="chartSub"></span></div>
+      <svg id="chartSvg" viewBox="0 0 300 110" role="img"></svg>
+      <div class="axis"><span id="axisFrom"></span><span>Today</span></div>
+    </section>
+    <section>
+      <h3>By dhikr</h3>
+      <ul class="list" id="perDhikr"></ul>
+      <p class="note" id="perEmpty">Nothing counted yet.</p>
+    </section>
+  </div>
+</dialog>
+
+<!-- Target -->
+<dialog id="targetDlg" aria-labelledby="targetTitle">
+  <form class="sheet" id="targetForm">
+    <div class="sheet-head">
+      <h2 id="targetTitle">Target</h2>
+      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="row" id="targetPresets"></div>
+    <label class="field"><span>Custom number (1–9999)</span>
+      <input id="targetInput" type="number" min="1" max="9999" step="1" inputmode="numeric" required>
+    </label>
+    <div class="row end"><button class="chip solid" type="submit">Set target</button></div>
+  </form>
+</dialog>
+
+<!-- Add / edit custom dhikr -->
+<dialog id="editDlg" aria-labelledby="editTitle">
+  <form class="sheet" id="editForm" novalidate>
+    <div class="sheet-head">
+      <h2 id="editTitle">Add dhikr</h2>
+      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label class="field"><span>Arabic</span><input id="fAr" lang="ar" dir="rtl" maxlength="300" autocomplete="off"></label>
+    <label class="field"><span>Transliteration or name</span><input id="fTr" maxlength="80" autocomplete="off"></label>
+    <label class="field"><span>Meaning (optional)</span><input id="fEn" maxlength="200" autocomplete="off"></label>
+    <label class="field"><span>Target</span><input id="fTarget" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
+    <p class="err" id="fErr" hidden></p>
+    <div class="row">
+      <button class="chip danger" id="fDelete" type="button" hidden>Delete</button>
+      <span class="grow"></span>
+      <button class="chip" type="button" data-close>Cancel</button>
+      <button class="chip solid" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 (() => {
-  const AZKAR = [
+  /* ---------- content ---------- */
+  // Free tasbih set: count each dhikr in rounds, at your own pace.
+  const PRESETS = [
     { id: "subhanallah", ar: "سُبْحَانَ ٱللَّهِ", tr: "SubhanAllah", en: "Glory be to Allah", target: 33 },
     { id: "alhamdulillah", ar: "ٱلْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", en: "All praise is due to Allah", target: 33 },
     { id: "allahuakbar", ar: "ٱللَّهُ أَكْبَرُ", tr: "Allahu Akbar", en: "Allah is the Greatest", target: 34 },
@@ -283,29 +496,125 @@
     { id: "hawqala", ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ", tr: "La hawla wa la quwwata illa billah", en: "There is no power nor strength except through Allah", target: 33 },
     { id: "salawat", ar: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", tr: "Allahumma salli ala Muhammad", en: "O Allah, send blessings upon Muhammad", target: 10 },
   ];
+
+  const TAHLIL_FULL = "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ";
+  const TAHLIL_EN = "None has the right to be worshipped but Allah alone, without partner. His is the dominion and the praise, and He is able to do all things";
+
+  // Guided sets: fixed targets, move on automatically. (Sahih Muslim 597 for the after-prayer set.)
+  const PRAYER = [
+    { id: "ap-subhan", ar: "سُبْحَانَ ٱللَّهِ", tr: "SubhanAllah", en: "Glory be to Allah", target: 33 },
+    { id: "ap-hamd", ar: "ٱلْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", en: "All praise is due to Allah", target: 33 },
+    { id: "ap-akbar", ar: "ٱللَّهُ أَكْبَرُ", tr: "Allahu Akbar", en: "Allah is the Greatest", target: 33 },
+    { id: "ap-tahlil", ar: TAHLIL_FULL, tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN + " — completes the hundred", target: 1 },
+  ];
+
+  const KURSI = { ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+    tr: "Ayat al-Kursi", en: "The Verse of the Throne — Al-Baqarah 2:255", target: 1 };
+  const IKHLAS = { ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+    tr: "Surat al-Ikhlas", en: "Say: He is Allah, the One — Surah 112", target: 3 };
+  const FALAQ = { ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    tr: "Surat al-Falaq", en: "Say: I seek refuge in the Lord of daybreak — Surah 113", target: 3 };
+  const NAS = { ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+    tr: "Surat an-Nas", en: "Say: I seek refuge in the Lord of mankind — Surah 114", target: 3 };
+  const SAYYID = { ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    tr: "Sayyid al-Istighfar", en: "The master supplication for forgiveness", target: 1 };
+  const AFINI = { ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ",
+    tr: "Allahumma 'afini fi badani", en: "O Allah, grant me well-being in my body, my hearing and my sight. There is no god but You", target: 3 };
+  const BISMILLAH = { ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    tr: "Bismillahi alladhi la yadurru", en: "In the name of Allah, with whose name nothing on earth or in heaven can cause harm. He is the All-Hearing, the All-Knowing", target: 3 };
+  const RADITU = { ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+    tr: "Raditu billahi rabba", en: "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet", target: 3 };
+  const HASBI = { ar: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    tr: "Hasbiyallahu la ilaha illa huwa", en: "Allah is sufficient for me; there is no god but Him. In Him I trust, and He is Lord of the Mighty Throne", target: 7 };
+  const YAHAYY = { ar: "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+    tr: "Ya Hayyu ya Qayyum", en: "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs and do not leave me to myself even for the blink of an eye", target: 1 };
+  const TAHLIL10 = { ar: TAHLIL_FULL, tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN, target: 10 };
+  const BIHAMDIHI = { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", tr: "SubhanAllahi wa bihamdihi", en: "Glory be to Allah, and praise be to Him", target: 100 };
+
+  const tag = (p, list) => list.map(([k, z]) => ({ ...z, id: `${p}-${k}` }));
+  const MORNING = tag("am", [
+    ["kursi", KURSI], ["ikhlas", IKHLAS], ["falaq", FALAQ], ["nas", NAS],
+    ["asbahna", { ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      tr: "Asbahna wa asbahal-mulku lillah", en: "We have entered the morning, and all dominion belongs to Allah", target: 1 }],
+    ["bika", { ar: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+      tr: "Allahumma bika asbahna", en: "O Allah, by You we enter the morning and by You the evening, by You we live and die, and to You is the resurrection", target: 1 }],
+    ["sayyid", SAYYID], ["afini", AFINI], ["bismillah", BISMILLAH], ["raditu", RADITU],
+    ["hasbi", HASBI], ["yahayy", YAHAYY], ["tahlil", TAHLIL10], ["bihamdihi", BIHAMDIHI],
+  ]);
+  const EVENING = tag("pm", [
+    ["kursi", KURSI], ["ikhlas", IKHLAS], ["falaq", FALAQ], ["nas", NAS],
+    ["amsayna", { ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      tr: "Amsayna wa amsal-mulku lillah", en: "We have entered the evening, and all dominion belongs to Allah", target: 1 }],
+    ["bika", { ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+      tr: "Allahumma bika amsayna", en: "O Allah, by You we enter the evening and by You the morning, by You we live and die, and to You is the final return", target: 1 }],
+    ["sayyid", SAYYID], ["afini", AFINI], ["bismillah", BISMILLAH], ["raditu", RADITU],
+    ["hasbi", HASBI], ["yahayy", YAHAYY],
+    ["kalimat", { ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      tr: "A'udhu bikalimatillahit-tammat", en: "I seek refuge in the perfect words of Allah from the evil of what He has created", target: 3 }],
+    ["tahlil", TAHLIL10], ["bihamdihi", BIHAMDIHI],
+  ]);
+
+  const COLS = [
+    { id: "tasbih", name: "Tasbih", tab: "Tasbih" },
+    { id: "prayer", name: "After-prayer azkar", tab: "After prayer", guided: true, items: PRAYER },
+    { id: "morning", name: "Morning azkar", tab: "Morning", guided: true, daily: true, items: MORNING },
+    { id: "evening", name: "Evening azkar", tab: "Evening", guided: true, daily: true, items: EVENING },
+  ];
   const TARGETS = [10, 33, 34, 100];
   const KEY = "misbaha.v1";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
+  const validTarget = (n) => Number.isInteger(n) && n >= 1 && n <= 9999;
 
   /* ---------- state ---------- */
-  const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+
   const state = {
-    idx: Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < AZKAR.length ? saved.idx : 0,
+    col: COLS.some((c) => c.id === saved.col) ? saved.col : "tasbih",
+    pos: obj(saved.pos),
     sound: saved.sound !== false,
-    targets: saved.targets && typeof saved.targets === "object" ? saved.targets : {},
-    counts: saved.counts && typeof saved.counts === "object" ? saved.counts : {},
-    today: saved.today && saved.today.date === dayKey() ? saved.today : { date: dayKey(), total: 0 },
+    theme: ["light", "dark"].includes(saved.theme) ? saved.theme : "auto",
+    targets: obj(saved.targets),
+    counts: obj(saved.counts),
+    custom: Array.isArray(saved.custom) ? saved.custom.filter((c) => c && typeof c.id === "string") : [],
+    history: obj(saved.history),
   };
+  // migrate v1 data: index-based position and a single-day total
+  if (!saved.pos && Number.isInteger(saved.idx) && PRESETS[saved.idx]) state.pos.tasbih = PRESETS[saved.idx].id;
+  if (saved.today && typeof saved.today.total === "number" && saved.today.date) {
+    const [y, m, d] = String(saved.today.date).split("-").map(Number);
+    if (y && m && d) { const k = `${y}-${pad(m)}-${pad(d)}`; state.history[k] = Math.max(state.history[k] || 0, saved.today.total); }
+  }
+
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const cur = () => AZKAR[state.idx];
-  const targetOf = (z) => (TARGETS.includes(state.targets[z.id]) ? state.targets[z.id] : z.target);
+  const colOf = (id) => COLS.find((c) => c.id === id) || COLS[0];
+  const col = () => colOf(state.col);
+  const items = (c = col()) => (c.items ? c.items : PRESETS.concat(state.custom));
+  const idx = () => Math.max(0, items().findIndex((z) => z.id === state.pos[state.col]));
+  const cur = () => items()[idx()];
+  const findItem = (id) => { for (const c of COLS) { const z = items(c).find((x) => x.id === id); if (z) return { z, c }; } return null; };
+  const isGuided = () => !!col().guided;
+
+  const targetOf = (z) => (z.id.includes("-") && !z.id.startsWith("c-") ? z.target : validTarget(state.targets[z.id]) ? state.targets[z.id] : z.target);
+  const dailyIds = new Set(MORNING.concat(EVENING).map((z) => z.id));
   const rec = (z) => {
-    const r = state.counts[z.id];
-    if (!r || typeof r.count !== "number") state.counts[z.id] = { count: 0, rounds: 0 };
-    return state.counts[z.id];
+    let r = state.counts[z.id];
+    if (!r || typeof r.count !== "number") r = state.counts[z.id] = { count: 0, rounds: 0, total: 0 };
+    if (typeof r.total !== "number") r.total = (r.rounds || 0) * targetOf(z) + r.count; // estimate for v1 data
+    if (dailyIds.has(z.id) && r.day !== dayKey()) { r.count = 0; r.day = dayKey(); }
+    return r;
+  };
+  const todayTotal = () => state.history[dayKey()] || 0;
+  const isDone = (z) => rec(z).count >= targetOf(z);
+  const allDone = (c = col()) => items(c).every(isDone);
+  const nextIncomplete = () => {
+    const L = items(), i = idx();
+    for (let k = 1; k <= L.length; k++) { const j = (i + k) % L.length; if (!isDone(L[j])) return j; }
+    return -1;
   };
 
   /* ---------- bead geometry ---------- */
@@ -423,42 +732,83 @@
 
   const anim = (el, frames, opts) => { if (!reduce && el.animate) el.animate(frames, opts); };
 
+  let toastT = 0;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
   /* ---------- rendering ---------- */
   const wrap = $("wrap"), stage = $("stage");
+  function renderTabs() {
+    $("tabs").replaceChildren(...COLS.map((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = c.tab;
+      b.setAttribute("aria-selected", String(c.id === state.col));
+      b.addEventListener("click", () => setCol(c.id));
+      return b;
+    }));
+  }
   function renderDots() {
-    const nav = $("dots");
-    nav.replaceChildren(...AZKAR.map((z, i) => {
+    $("dots").replaceChildren(...items().map((z, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.setAttribute("aria-label", z.tr);
-      b.addEventListener("click", () => go(i - state.idx, i));
+      b.setAttribute("aria-label", z.tr || z.ar);
+      b.addEventListener("click", () => go(i - idx(), i));
       return b;
     }));
   }
   function render() {
-    const z = cur(), r = rec(z), T = targetOf(z), done = r.count >= T;
+    const z = cur(), r = rec(z), T = targetOf(z), done = r.count >= T, guided = isGuided();
+    const L = items(), finished = guided && allDone();
     $("num").textContent = r.count;
     $("of").textContent = done ? "Complete" : `of ${T}`;
     wrap.classList.toggle("done", done);
     $("target").textContent = `Target ${T}`;
-    const rounds = r.rounds ? ` · ${r.rounds} ${r.rounds === 1 ? "round" : "rounds"} of ${z.tr}` : "";
-    $("meta").textContent = `Today ${state.today.total}${rounds}`;
-    const nz = AZKAR[(state.idx + 1) % AZKAR.length];
-    $("next").textContent = `Next · ${nz.tr}`;
-    $("next").hidden = !done;
-    $("hint").hidden = done;
-    [...$("dots").children].forEach((d, i) => d.setAttribute("aria-current", i === state.idx ? "true" : "false"));
-    stage.setAttribute("aria-label", `Count ${z.tr}: ${r.count} of ${T}`);
+    $("target").hidden = guided;
+
+    if (guided) {
+      const n = L.filter(isDone).length;
+      $("meta").textContent = `${col().tab} · ${n} of ${L.length} complete · Today ${todayTotal()}`;
+      $("hint").textContent = "Tap to count · Moves on when each one is done";
+    } else {
+      const rounds = r.rounds ? ` · ${r.rounds} ${r.rounds === 1 ? "round" : "rounds"} of ${z.tr || "this dhikr"}` : "";
+      $("meta").textContent = `Today ${todayTotal()}${rounds}`;
+      $("hint").textContent = "Tap the beads to count · Swipe or use ← → to change dhikr";
+    }
+
+    const next = $("next");
+    if (finished) { next.textContent = `${col().name} complete · Start again`; next.hidden = false; }
+    else if (guided) { next.textContent = "Next"; next.hidden = !done || advancing; }
+    else { const nz = L[(idx() + 1) % L.length]; next.textContent = `Next · ${nz.tr || "dhikr"}`; next.hidden = !done; }
+    $("hint").hidden = !next.hidden;
+
+    [...$("dots").children].forEach((d, i) => {
+      d.setAttribute("aria-current", i === idx() ? "true" : "false");
+      d.classList.toggle("complete", guided && L[i] && isDone(L[i]));
+    });
+    stage.setAttribute("aria-label", `Count ${z.tr || "dhikr"}: ${r.count} of ${T}`);
+    $("undo").disabled = !undoable();
   }
   function showDhikr(dir = 0) {
     const z = cur(), r = rec(z), T = targetOf(z);
-    $("ar").textContent = z.ar;
-    $("ar").classList.toggle("long", z.ar.length > 24);
-    $("tr").textContent = z.tr;
-    $("en").textContent = z.en;
+    const ar = $("ar"), text = z.ar || z.tr;
+    ar.textContent = text;
+    ar.toggleAttribute("dir", !!z.ar); ar.setAttribute("lang", z.ar ? "ar" : "en");
+    if (z.ar) ar.setAttribute("dir", "rtl");
+    ar.classList.toggle("latin", !z.ar);
+    const len = z.ar ? z.ar.length : 0;
+    ar.classList.toggle("long", len > 24 && len <= 70);
+    ar.classList.toggle("xlong", len > 70 && len <= 220);
+    ar.classList.toggle("xxlong", len > 220);
+    $("tr").textContent = z.ar ? z.tr : "";
+    $("tr").hidden = !z.ar || !z.tr;
+    $("en").textContent = z.en || "";
+    $("en").hidden = !z.en;
     const B = beadCountFor(T);
     buildBeads(B);
-    layout(r.count >= T && T % B === 0 ? B : moved(Math.min(r.count, T), B), { instant: true });
+    layout(moved(Math.min(r.count, T), B), { instant: true });
     if (dir) {
       anim($("dhikr"), [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }],
         { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
@@ -469,15 +819,32 @@
   }
 
   /* ---------- actions ---------- */
-  let pending = 0;
+  let pending = 0, advancing = false, advT = 0;
+  const undoStack = []; // { id, count, rounds, day } snapshots taken before each tap
+  const undoable = () => undoStack.some((u) => u.id === cur().id);
+  const dropUndo = (ids) => { for (let i = undoStack.length - 1; i >= 0; i--) if (ids.includes(undoStack[i].id)) undoStack.splice(i, 1); };
+  const stopAdvance = () => { clearTimeout(advT); advancing = false; };
+
   function count() {
+    if (advancing) return;
+    const z = cur(), r = rec(z), T = targetOf(z), B = beads.length;
+    if (isGuided() && r.count >= T) {
+      // this one is finished: tapping moves on. A finished set restarts only via the "Start again" button.
+      if (allDone()) { buzz(10); anim($("next"), [{ transform: "scale(1.06)" }, { transform: "none" }], { duration: 300 }); }
+      else goTo(nextIncomplete());
+      return;
+    }
     counted = true; wake();
     clearTimeout(pending);
-    const z = cur(), r = rec(z), T = targetOf(z), B = beads.length;
+    const day = dayKey();
+    undoStack.push({ id: z.id, count: r.count, rounds: r.rounds, day });
+    if (undoStack.length > 300) undoStack.shift();
+
     const prevM = moved(r.count, B);
     if (r.count >= T) r.count = 0; // start a new round
     r.count++;
-    state.today.total++;
+    r.total++;
+    state.history[day] = (state.history[day] || 0) + 1;
     const m = moved(r.count, B);
     const done = r.count === T;
     if (done) r.rounds++;
@@ -494,17 +861,61 @@
     anim($("tassel"), [{ transform: "rotate(0)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(1deg)" }, { transform: "rotate(0)" }],
       { duration: 900, easing: "ease-out" });
     if (done) { chime(); buzz([18, 70, 18, 70, 40]); } else { clack(); buzz(10); }
+
+    if (done && isGuided()) {
+      if (allDone()) toast(`${col().name} complete`);
+      else {
+        advancing = true;
+        advT = setTimeout(() => { advancing = false; goTo(nextIncomplete()); }, 1000);
+      }
+    }
     render(); save();
   }
 
-  function go(delta, abs) {
-    const n = AZKAR.length;
-    const next = abs !== undefined ? abs : (state.idx + delta + n) % n;
-    if (next === state.idx) return;
-    clearTimeout(pending);
-    state.idx = next;
-    showDhikr(delta >= 0 ? 1 : -1);
+  function undo() {
+    const z = cur(), r = rec(z);
+    let i = undoStack.length - 1;
+    while (i >= 0 && undoStack[i].id !== z.id) i--;
+    if (i < 0) return;
+    const u = undoStack.splice(i, 1)[0];
+    stopAdvance(); clearTimeout(pending);
+    r.count = u.count; r.rounds = u.rounds;
+    r.total = Math.max(0, r.total - 1);
+    if (state.history[u.day]) state.history[u.day]--;
+    layout(moved(Math.min(r.count, targetOf(z)), beads.length));
+    render(); save();
+  }
+
+  function goTo(i, dir = 1) {
+    if (i < 0) return;
+    stopAdvance(); clearTimeout(pending);
+    state.pos[state.col] = items()[i].id;
+    showDhikr(dir);
     save();
+  }
+  function go(delta, abs) {
+    const n = items().length;
+    const next = abs !== undefined ? abs : (idx() + delta + n) % n;
+    if (next === idx()) return;
+    goTo(next, delta >= 0 ? 1 : -1);
+  }
+  function setCol(id, { quiet = false } = {}) {
+    if (id === state.col && !quiet) return;
+    stopAdvance(); clearTimeout(pending);
+    state.col = id;
+    // a guided set opens on the first unfinished item
+    if (isGuided() && (!state.pos[id] || isDone(cur()))) {
+      const L = items(), j = L.findIndex((z) => !isDone(z));
+      state.pos[id] = L[j >= 0 ? j : 0].id;
+    }
+    renderTabs(); renderDots(); showDhikr(0); save();
+  }
+  function restartCol() {
+    const L = items();
+    L.forEach((z) => { rec(z).count = 0; });
+    dropUndo(L.map((z) => z.id));
+    goTo(0, 1);
+    toast(`${col().name} · started again`);
   }
 
   /* ---------- input ---------- */
@@ -520,6 +931,7 @@
   stage.addEventListener("click", () => { if (swiped) { swiped = false; return; } count(); });
 
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if (e.key === "ArrowRight") { go(1); e.preventDefault(); return; }
     if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); return; }
     const onPage = e.target === document.body || e.target === stage;
@@ -527,18 +939,14 @@
       e.preventDefault();
       if (!e.repeat) count();
     }
+    if (onPage && (e.key === "Backspace" || ((e.metaKey || e.ctrlKey) && e.key === "z"))) { e.preventDefault(); undo(); }
   });
 
-  $("next").addEventListener("click", () => go(1));
-
-  $("target").addEventListener("click", () => {
-    const z = cur(), r = rec(z), T = targetOf(z);
-    const nt = TARGETS[(TARGETS.indexOf(T) + 1) % TARGETS.length];
-    state.targets[z.id] = nt;
-    if (r.count > nt) r.count = nt;
-    clearTimeout(pending);
-    showDhikr(0); save();
+  $("next").addEventListener("click", () => {
+    if (!isGuided()) return go(1);
+    if (allDone()) restartCol(); else goTo(nextIncomplete());
   });
+  $("undo").addEventListener("click", undo);
 
   let armed = 0;
   const disarm = () => { clearTimeout(armed); armed = 0; $("reset").classList.remove("armed"); $("resetLabel").textContent = "Reset"; };
@@ -550,8 +958,10 @@
       return;
     }
     disarm();
-    clearTimeout(pending);
-    rec(cur()).count = 0;
+    stopAdvance(); clearTimeout(pending);
+    const z = cur();
+    rec(z).count = 0;
+    dropUndo([z.id]);
     layout(0, { dur: 640 });
     render(); save();
   });
@@ -563,6 +973,216 @@
     $("mute").toggleAttribute("hidden", state.sound);
   }
   $("sound").addEventListener("click", () => { state.sound = !state.sound; renderSound(); save(); if (state.sound) clack(); });
+
+  /* ---------- dialogs ---------- */
+  document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+  });
+  const open = (id) => { const d = $(id); if (!d.open) d.showModal(); };
+
+  /* target */
+  function setTarget(nt) {
+    const z = cur(), r = rec(z);
+    state.targets[z.id] = nt;
+    if (r.count > nt) r.count = nt;
+    dropUndo([z.id]);
+    clearTimeout(pending);
+    $("targetDlg").close();
+    showDhikr(0); save();
+  }
+  $("target").addEventListener("click", () => {
+    const T = targetOf(cur());
+    $("targetPresets").replaceChildren(...TARGETS.map((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (n === T ? " solid" : ""); b.textContent = n;
+      b.addEventListener("click", () => setTarget(n));
+      return b;
+    }));
+    $("targetInput").value = T;
+    open("targetDlg");
+  });
+  $("targetForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = Number($("targetInput").value);
+    if (validTarget(n)) setTarget(n); else $("targetInput").reportValidity();
+  });
+
+  /* settings + theme */
+  const THEME_COLOR = { light: "#ECE7DE", dark: "#191713" };
+  const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  function applyTheme() {
+    const t = state.theme;
+    if (t === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    metas.forEach((m) => {
+      const own = m.media.includes("dark") ? THEME_COLOR.dark : THEME_COLOR.light;
+      m.setAttribute("content", t === "auto" ? own : THEME_COLOR[t]);
+    });
+    document.querySelectorAll("[data-theme-opt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeOpt === t)));
+  }
+  document.querySelectorAll("[data-theme-opt]").forEach((b) =>
+    b.addEventListener("click", () => { state.theme = b.dataset.themeOpt; applyTheme(); save(); }));
+
+  function renderCustomList() {
+    const list = $("customList");
+    list.replaceChildren(...state.custom.map((c) => {
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.className = "name";
+      const b = document.createElement("b"); b.textContent = c.tr || c.ar;
+      if (!c.tr) { b.lang = "ar"; b.dir = "rtl"; b.style.fontFamily = "var(--font-ar)"; }
+      const s = document.createElement("small"); s.textContent = `Target ${targetOf(c)}`;
+      name.append(b, s);
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.className = "chip"; edit.textContent = "Edit";
+      edit.addEventListener("click", () => openEdit(c.id));
+      li.append(name, edit);
+      return li;
+    }));
+    $("customEmpty").hidden = state.custom.length > 0;
+  }
+  $("menuBtn").addEventListener("click", () => { renderCustomList(); open("menuDlg"); });
+
+  /* add / edit custom dhikr */
+  let editing = null;
+  function openEdit(id) {
+    editing = id;
+    const c = id ? state.custom.find((x) => x.id === id) : null;
+    $("editTitle").textContent = c ? "Edit dhikr" : "Add dhikr";
+    $("fAr").value = c ? c.ar : "";
+    $("fTr").value = c ? c.tr : "";
+    $("fEn").value = c ? c.en : "";
+    $("fTarget").value = c ? targetOf(c) : 33;
+    $("fErr").hidden = true;
+    $("fDelete").hidden = !c;
+    $("menuDlg").close();
+    open("editDlg");
+    $(c ? "fTr" : "fAr").focus();
+  }
+  $("addCustom").addEventListener("click", () => openEdit(null));
+  $("editForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ar = $("fAr").value.trim(), tr = $("fTr").value.trim(), en = $("fEn").value.trim();
+    const target = Number($("fTarget").value);
+    const err = (m) => { $("fErr").textContent = m; $("fErr").hidden = false; };
+    if (!ar && !tr) return err("Enter the Arabic text or a transliteration.");
+    if (!validTarget(target)) return err("Target must be a whole number from 1 to 9999.");
+    let c = editing && state.custom.find((x) => x.id === editing);
+    if (c) {
+      Object.assign(c, { ar, tr, en, target });
+      delete state.targets[c.id];
+      const r = rec(c); if (r.count > target) r.count = target;
+      dropUndo([c.id]);
+    } else {
+      c = { id: "c-" + Date.now().toString(36), ar, tr, en, target };
+      state.custom.push(c);
+    }
+    $("editDlg").close();
+    state.pos.tasbih = c.id;
+    if (state.col !== "tasbih") state.col = "tasbih";
+    renderTabs(); renderDots(); showDhikr(0); save();
+    toast(editing ? "Dhikr updated" : "Dhikr added");
+  });
+  $("fDelete").addEventListener("click", () => {
+    const c = state.custom.find((x) => x.id === editing);
+    if (!c || !confirm(`Delete “${c.tr || c.ar}”? Its counts will be removed.`)) return;
+    state.custom = state.custom.filter((x) => x.id !== c.id);
+    delete state.counts[c.id]; delete state.targets[c.id];
+    dropUndo([c.id]);
+    if (state.pos.tasbih === c.id) state.pos.tasbih = PRESETS[0].id;
+    $("editDlg").close();
+    if (state.col === "tasbih") { renderDots(); showDhikr(0); }
+    save();
+    toast("Dhikr deleted");
+  });
+
+  /* history & streaks */
+  const dateOf = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const daysBetween = (a, b) => Math.round((b - a) / 864e5);
+  function streaks() {
+    const keys = Object.keys(state.history).filter((k) => state.history[k] > 0 && /^\d{4}-\d\d-\d\d$/.test(k)).sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of keys) {
+      const d = dateOf(k);
+      run = prev && daysBetween(prev, d) === 1 ? run + 1 : 1;
+      best = Math.max(best, run); prev = d;
+    }
+    let current = 0;
+    const d = new Date();
+    if (!state.history[dayKey(d)]) d.setDate(d.getDate() - 1); // today not started yet: streak still alive
+    while (state.history[dayKey(d)] > 0) { current++; d.setDate(d.getDate() - 1); }
+    return { current, best };
+  }
+  const fmtDay = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const fmtN = (n) => n.toLocaleString();
+
+  function renderStats() {
+    const { current, best } = streaks();
+    const all = Object.values(state.history).reduce((s, n) => s + (n > 0 ? n : 0), 0);
+    $("stToday").textContent = fmtN(todayTotal());
+    $("stStreak").textContent = current;
+    $("stStreakL").textContent = current === 1 ? "Day streak" : "Days streak";
+    $("stBest").textContent = best;
+    $("stAll").textContent = fmtN(all);
+
+    // 30-day bars: one series, one hue; tap or hover a day to read its value
+    const days = [];
+    for (let i = 29; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ d, n: state.history[dayKey(d)] || 0 }); }
+    const max = Math.max(1, ...days.map((x) => x.n));
+    const sum = days.reduce((s, x) => s + x.n, 0);
+    const W = 300, H = 104, SLOT = W / 30, BW = 7, RR = 3;
+    let s = `<line class="grid" x1="0" x2="${W}" y1="4" y2="4"/><line class="base" x1="0" x2="${W}" y1="${H}" y2="${H}"/>`;
+    days.forEach((x, i) => {
+      const cx = i * SLOT + SLOT / 2, x0 = cx - BW / 2;
+      if (x.n > 0) {
+        const h = Math.max(3, (x.n / max) * (H - 4)), y = H - h, r = Math.min(RR, h);
+        s += `<path class="bar" data-i="${i}" d="M${x0} ${H}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}h${BW - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${H}z"/>`;
+      } else {
+        s += `<rect class="bar zero" data-i="${i}" x="${x0}" y="${H - 2}" width="${BW}" height="2" rx="1"/>`;
+      }
+      s += `<rect data-hit="${i}" x="${i * SLOT}" y="0" width="${SLOT}" height="${H + 6}" fill="transparent"/>`;
+    });
+    const svg = $("chartSvg");
+    svg.innerHTML = s;
+    svg.setAttribute("aria-label", `Daily counts for the last 30 days: ${fmtN(sum)} in total, highest ${fmtN(max)} in one day.`);
+    $("axisFrom").textContent = fmtDay(days[0].d);
+    const chart = $("chart");
+    const summary = () => {
+      chart.classList.remove("picking");
+      svg.querySelectorAll(".bar.on").forEach((b) => b.classList.remove("on"));
+      $("chartSel").textContent = "Last 30 days";
+      $("chartSub").textContent = `${fmtN(sum)} total · peak ${fmtN(sum ? max : 0)}`;
+    };
+    const pick = (i) => {
+      summary();
+      chart.classList.add("picking");
+      svg.querySelector(`[data-i="${i}"]`).classList.add("on");
+      $("chartSel").textContent = `${i === 29 ? "Today" : fmtDay(days[i].d)} · ${fmtN(days[i].n)}`;
+    };
+    svg.onpointerover = svg.onclick = (e) => { const t = e.target.closest("[data-hit]"); if (t) pick(Number(t.dataset.hit)); };
+    svg.onpointerleave = (e) => { if (e.pointerType === "mouse") summary(); };
+    summary();
+
+    // lifetime per dhikr, across every set
+    const rows = [];
+    for (const c of COLS) for (const z of items(c)) {
+      const r = state.counts[z.id];
+      if (r && r.total > 0) rows.push({ z, c, r });
+    }
+    rows.sort((a, b) => b.r.total - a.r.total);
+    $("perDhikr").replaceChildren(...rows.map(({ z, c, r }) => {
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.className = "name";
+      const b = document.createElement("b"); b.textContent = z.tr || z.ar;
+      const sm = document.createElement("small");
+      sm.textContent = c.guided ? c.tab : `${r.rounds || 0} ${r.rounds === 1 ? "round" : "rounds"}`;
+      name.append(b, sm);
+      const v = document.createElement("span"); v.className = "val"; v.textContent = fmtN(r.total);
+      li.append(name, v);
+      return li;
+    }));
+    $("perEmpty").hidden = rows.length > 0;
+  }
+  $("statsBtn").addEventListener("click", () => { renderStats(); open("statsDlg"); });
 
   /* ---------- install + offline ---------- */
   let deferredPrompt = null;
@@ -583,10 +1203,16 @@
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
 
+  // Midnight passes while open: refresh so daily sets and today's total roll over.
+  let lastDay = dayKey();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && dayKey() !== lastDay) { lastDay = dayKey(); setCol(state.col, { quiet: true }); }
+  });
+
   /* ---------- boot ---------- */
-  renderDots();
+  applyTheme();
   renderSound();
-  showDhikr(0);
+  setCol(state.col, { quiet: true });
 })();
 </script>
 </body>

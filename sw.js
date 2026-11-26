@@ -1,5 +1,5 @@
 // Bump VERSION whenever any file changes so installed apps pick up the update.
-const VERSION = "misbaha-v1";
+const VERSION = "misbaha-v2";
 const FILES = [
   "./",
   "index.html",
