@@ -1,9 +1,12 @@
 // Bump VERSION whenever any file changes so installed apps pick up the update.
-const VERSION = "misbaha-v2";
+const VERSION = "misbaha-v3";
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
+  "vendor/adhan.min.js",
+  "vendor/capacitor.js",
+  "audio/azan.mp3",
   "fonts/amiri-normal-arabic.woff2",
   "fonts/amiri-normal-latin.woff2",
   "fonts/jost-normal-latin.woff2",

@@ -1,0 +1,20 @@
+{
+  "name": "misbaha",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Misbaha: tasbih counter, azkar and azan",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1",
+    "adhan": "4.4.3"
+  }
+}
