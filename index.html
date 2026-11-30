@@ -845,6 +845,8 @@
   const $ = (id) => document.getElementById(id);
   const CAP = window.capacitorExports || null;
   const NATIVE = !!(CAP && CAP.Capacitor && CAP.Capacitor.isNativePlatform());
+  // Chrome extension popup: the background worker plays the azan, using settings mirrored to chrome.storage.
+  const EXT = location.protocol === "chrome-extension:" && !!(window.chrome && chrome.storage && chrome.storage.local);
   const validTarget = (n) => Number.isInteger(n) && n >= 1 && n <= 9999;
 
   /* ---------- state ---------- */
@@ -873,7 +875,14 @@
     if (y && m && d) { const k = `${y}-${pad(m)}-${pad(d)}`; state.history[k] = Math.max(state.history[k] || 0, saved.today.total); }
   }
 
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  let extMirror = "";
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (EXT) {
+      const p = JSON.stringify(state.prayer);
+      if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: state.prayer }); } catch (e) {} }
+    }
+  };
   const colOf = (id) => COLS.find((c) => c.id === id) || COLS[0];
   const col = () => colOf(state.col);
   const items = (c = col()) => (c.items ? c.items : PRESETS.concat(state.custom));
@@ -1482,7 +1491,7 @@
     $("install").hidden = true;
   });
   window.addEventListener("appinstalled", () => { $("install").hidden = true; });
-  if ("serviceWorker" in navigator && !NATIVE) {
+  if ("serviceWorker" in navigator && !NATIVE && !EXT) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
 
@@ -1743,6 +1752,7 @@
   }
   function stopAzan() {
     if (AzanNative) AzanNative.stop().catch(() => {});
+    if (EXT) try { chrome.runtime.sendMessage({ type: "stop-azan" }); } catch (e) {}
     if (azanAudio) { azanAudio.pause(); azanAudio.currentTime = 0; }
     hideBar();
   }
@@ -1755,7 +1765,7 @@
   });
 
   function checkWebAzan() {
-    if (NATIVE || !P.loc) return;
+    if (NATIVE || EXT || !P.loc) return;
     const now = Date.now();
     for (const p of timesFor(new Date())) {
       if (p.noAzan || !P.azan[p.k]) continue;
@@ -1788,8 +1798,14 @@
   }
   function renderAzanStatus() {
     const st = $("azanStatus"), any = Object.values(P.azan).some(Boolean);
-    $("getApk").hidden = NATIVE;
+    $("getApk").hidden = NATIVE || EXT;
     $("azanFix").hidden = true;
+    if (EXT) {
+      st.textContent = !P.loc ? "Set your location first."
+        : !any ? "Azan is off for every prayer. Tap a bell above to turn it on."
+        : "The azan plays at each prayer time while Chrome is running, even with this popup closed. The toolbar icon shows the time to the next prayer.";
+      return;
+    }
     if (!NATIVE) {
       st.textContent = !P.loc ? "Set your location first."
         : !any ? "Azan is off for every prayer. Tap a bell above to turn it on."

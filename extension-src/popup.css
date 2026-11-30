@@ -1,0 +1,10 @@
+/* Toolbar popup: fixed size (Chrome allows up to 800×600), tighter spacing, smaller bead ring. */
+html { width: 400px; height: 600px; }
+.app { justify-content: flex-start; gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+.ring-wrap { width: 200px; }
+.ar { font-size: 2.2rem; }
+.ar.long { font-size: 1.7rem; }
+.ar.xlong { font-size: 1.35rem; }
+.ar.xxlong { font-size: 1.1rem; }
+.num { font-size: 3.4rem; }
+.hint { display: none; }
