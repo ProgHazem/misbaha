@@ -32,8 +32,9 @@ html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_, code) => {
   return `<script src="js/inline-${n}.js"></script>`;
 });
 html = html.replace(/\s*<link rel="manifest"[^>]*>/, "");
-html = html.replace("</head>", '<link rel="stylesheet" href="popup.css">\n</head>');
-writeFileSync(join(out, "index.html"), html);
+// New Tab page: the full-size app. Toolbar popup: the same page with popup sizing.
+writeFileSync(join(out, "newtab.html"), html);
+writeFileSync(join(out, "index.html"), html.replace("</head>", '<link rel="stylesheet" href="popup.css">\n</head>'));
 
 execFileSync("zip", ["-qr", join(dist, "misbaha-extension.zip"), "."], { cwd: out });
 console.log(`Extension built: dist/extension (${n} inline scripts moved), dist/misbaha-extension.zip, version ${pkg.version}`);

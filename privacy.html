@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misbaha Privacy Policy</title>
+<meta name="description" content="How Misbaha handles your data: everything stays on your device.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+  @font-face { font-family: "Jost"; font-style: normal; font-weight: 200 500; font-display: swap; src: url(fonts/jost-normal-latin.woff2) format("woff2"); }
+  :root { --bg: #ECE7DE; --sheet: #F4F0E9; --fg: #2F2A24; --muted: #6F675B; --line: #D6CDBE; --accent: #7A5B30; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #191713; --sheet: #211E19; --fg: #EFE8DB; --muted: #A69C8C; --line: #3B352B; --accent: #DCC092; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 300 17px/1.65 "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px max(20px, env(safe-area-inset-right, 0px)) 72px max(20px, env(safe-area-inset-left, 0px)); }
+  .brand { font-weight: 500; font-size: .8rem; letter-spacing: .42em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-weight: 300; font-size: 2.3rem; line-height: 1.15; margin: 10px 0 6px; text-wrap: balance; }
+  .date { color: var(--muted); font-size: .92rem; margin: 0 0 28px; }
+  .lead { font-size: 1.15rem; padding: 18px 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 30px; }
+  h2 { font-weight: 400; font-size: 1.15rem; margin: 32px 0 6px; }
+  p, li { margin: 0 0 10px; }
+  ul { padding-left: 1.2em; margin: 0 0 10px; }
+  a { color: var(--accent); }
+  strong { font-weight: 500; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Misbaha</div>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated 30 November 2026. Applies to the Misbaha website, Android app and Chrome extension.</p>
+
+  <p class="lead">Misbaha has no accounts, no analytics and no ads. Your counts, settings and location stay on your device and are never sent to us.</p>
+
+  <h2>What Misbaha stores, and where</h2>
+  <ul>
+    <li><strong>Your tasbih counts, azkar progress, history and settings</strong> are saved in your browser or on your phone, so they are there next time you open Misbaha.</li>
+    <li><strong>Your location</strong>, if you choose “Use my location” or pick a city, is used only to calculate prayer times on your device. It is saved on your device with your other settings. It is never sent to us or to anyone else.</li>
+    <li><strong>In the Chrome extension</strong>, your prayer settings are also kept in Chrome’s extension storage so the extension can play the azan when its window is closed. This storage stays on your computer.</li>
+  </ul>
+
+  <h2>What leaves your device</h2>
+  <ul>
+    <li><strong>Quran recitation.</strong> When you press play in the Quran, the audio for each ayah is downloaded from cdn.islamic.network (Al Quran Cloud). Like any web request, this reveals your IP address to that service. Nothing else about you is sent. The Quran text itself is bundled with Misbaha and needs no connection.</li>
+    <li><strong>Nothing else.</strong> Prayer times are calculated on your device, and the azan recordings are bundled with Misbaha.</li>
+  </ul>
+
+  <h2>Permissions the Chrome extension uses</h2>
+  <ul>
+    <li><strong>Alarms</strong>: to play the azan at each prayer time and update the countdown on the toolbar icon.</li>
+    <li><strong>Notifications</strong>: to show “It’s time for … prayer” with a button to stop the azan.</li>
+    <li><strong>Offscreen</strong>: to play the azan and the Quran recitation when Misbaha’s window is closed.</li>
+    <li><strong>Storage</strong>: to keep your prayer settings and what is currently playing.</li>
+    <li><strong>Geolocation</strong>: only when you tap “Use my location”, to calculate prayer times.</li>
+    <li><strong>New tab page</strong>: Misbaha replaces Chrome’s new tab page. You can switch it off in Chrome’s extension settings.</li>
+  </ul>
+
+  <h2>Sharing and selling</h2>
+  <p>Misbaha does not sell, share or transfer your data, and does not use it for advertising, credit or any purpose other than the features described above.</p>
+
+  <h2>Deleting your data</h2>
+  <p>Clear the site data for Misbaha in your browser, clear the Android app’s storage, or remove the Chrome extension. That deletes everything Misbaha stored.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or concerns: open an issue at <a href="https://github.com/hazemsabika/misbaha/issues">github.com/hazemsabika/misbaha/issues</a>.</p>
+</main>
+</body>
+</html>

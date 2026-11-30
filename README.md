@@ -4,6 +4,8 @@ A tasbih counter with after-prayer, morning and evening azkar, prayer times with
 
 - **Web app:** https://hazemsabika.github.io/misbaha/ (installable, works offline)
 - **Android app:** [misbaha.apk](https://github.com/hazemsabika/misbaha/releases/latest/download/misbaha.apk). It plays the azan at each prayer time even when the app is closed.
+- **Chrome extension:** Misbaha as the New Tab page and a toolbar popup; plays the azan and Quran recitation while Chrome runs. Build with `npm run build:extension`; store listing material is in [`store/`](store/LISTING.md).
+- **Privacy policy:** https://hazemsabika.github.io/misbaha/privacy.html
 
 ## Prayer times and azan
 
