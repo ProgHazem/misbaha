@@ -1,19 +1,102 @@
-// Hidden page that plays the azan for the background worker (service workers can't play audio).
-const audio = new Audio();
-const ended = () => chrome.runtime.sendMessage({ type: "azan-ended" });
-audio.addEventListener("ended", ended);
-audio.addEventListener("error", ended);
+// Hidden page that plays audio for the extension (service workers and closed popups can't).
+// It plays the azan, and the Quran recitation so listening continues after the popup closes.
+// Offscreen pages can only use chrome.runtime, so state goes out as messages; the background stores it.
+const send = (m) => chrome.runtime.sendMessage(m).catch(() => {});
 
-function play(src) {
-  audio.src = src;
-  audio.currentTime = 0;
-  audio.play().catch(ended);
+/* ---------- azan ---------- */
+const azan = new Audio();
+let azanOn = false;
+function azanDone() {
+  if (!azanOn) return;
+  azanOn = false;
+  send({ type: "azan-ended" });
+  maybeIdle();
+}
+azan.addEventListener("ended", azanDone);
+azan.addEventListener("error", azanDone);
+function playAzan(src) {
+  if (q.on) qPause(); // the azan takes over; the recitation stays paused until you resume it
+  azanOn = true;
+  azan.src = src;
+  azan.currentTime = 0;
+  azan.play().catch(azanDone);
+}
+function stopAzan() {
+  azan.pause();
+  azanDone();
 }
 
-const first = decodeURIComponent(location.hash.slice(1));
-if (first) play(first);
+/* ---------- Quran ---------- */
+const q = { cur: null, on: false, a: null, pre: null, cfg: null };
+const starts = []; // starts[s] = global number of ayah 1 of surah s
+function setCfg(m) {
+  q.cfg = { reciter: m.reciter, br: m.br, counts: m.counts, titles: m.titles };
+  let g = 1;
+  m.counts.forEach((n, i) => { starts[i + 1] = g; g += n; });
+}
+const hasBism = (s) => s !== 1 && s !== 9;
+const urlOf = (p) => `https://cdn.islamic.network/quran/audio/${q.cfg.br}/${q.cfg.reciter}/${p.v === 0 ? 1 : starts[p.s] + p.v - 1}.mp3`;
+const nextOf = (p) => (p.v < q.cfg.counts[p.s - 1] ? { s: p.s, v: p.v + 1 } : p.s < 114 ? { s: p.s + 1, v: hasBism(p.s + 1) ? 0 : 1 } : null);
+const keyOf = (p) => `${p.s}:${p.v}|${q.cfg.reciter}`;
+
+function state() {
+  send(q.cur
+    ? { type: "quran-state", s: q.cur.s, v: q.cur.v, playing: q.on, title: q.cfg.titles[q.cur.s - 1], reciter: q.cfg.reciter }
+    : { type: "quran-state", stopped: true });
+}
+function playCur() {
+  const k = keyOf(q.cur);
+  const a = q.pre && q.pre.dataset.key === k ? q.pre : new Audio(urlOf(q.cur));
+  q.pre = null;
+  if (q.a && q.a !== a) { q.a.onended = q.a.onerror = null; q.a.pause(); }
+  q.a = a;
+  a.dataset.key = k;
+  a.onended = () => {
+    if (a !== q.a) return;
+    const n = nextOf(q.cur);
+    if (!n) { qStop(); return; }
+    q.cur = n;
+    playCur();
+  };
+  a.onerror = () => { if (a === q.a) { q.on = false; state(); } };
+  q.on = true;
+  a.play().catch(() => { if (a === q.a) { q.on = false; state(); } });
+  const n = nextOf(q.cur);
+  if (n) { q.pre = new Audio(urlOf(n)); q.pre.preload = "auto"; q.pre.dataset.key = keyOf(n); }
+  state();
+}
+function qPause() {
+  if (q.a) q.a.pause();
+  q.on = false;
+  state();
+}
+function qStop() {
+  if (q.a) { q.a.onended = q.a.onerror = null; q.a.pause(); }
+  q.a = q.pre = null; q.cur = null; q.on = false;
+  state();
+  maybeIdle();
+}
+function maybeIdle() {
+  if (!azanOn && !q.cur) send({ type: "offscreen-idle" });
+}
 
 chrome.runtime.onMessage.addListener((m) => {
   if (!m || m.target !== "offscreen") return;
-  if (m.type === "play") play(m.src);
+  if (m.type === "azan-play") playAzan(m.src);
+  else if (m.type === "azan-stop") stopAzan();
+  else if (m.type === "quran") {
+    const same = q.a && q.cur && q.cfg && q.cur.s === m.s && q.cur.v === m.v && q.cfg.reciter === m.reciter;
+    if (m.cmd === "play" || (m.cmd === "resume" && !same)) {
+      if (azanOn) stopAzan();
+      setCfg(m);
+      q.cur = { s: m.s, v: m.v };
+      playCur();
+    } else if (m.cmd === "resume") {
+      if (azanOn) stopAzan();
+      q.on = true;
+      q.a.play().catch(() => { q.on = false; state(); });
+      state();
+    } else if (m.cmd === "pause") qPause();
+    else if (m.cmd === "stop") qStop();
+  }
 });

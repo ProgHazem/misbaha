@@ -68,6 +68,21 @@ async function badge(P) {
   await chrome.action.setTitle({ title: `Misbaha · ${np.name} ${fmtTime(np.t)} · in ${left}` });
 }
 
+// One hidden offscreen page plays all audio: the azan and the Quran recitation.
+let creating = null;
+async function ensureOffscreen() {
+  if (await chrome.offscreen.hasDocument()) return;
+  if (!creating) {
+    creating = chrome.offscreen.createDocument({
+      url: "offscreen.html",
+      reasons: ["AUDIO_PLAYBACK"],
+      justification: "Play the azan at prayer time and the Quran recitation.",
+    }).finally(() => { creating = null; });
+  }
+  await creating;
+}
+const toOffscreen = (m) => chrome.runtime.sendMessage({ ...m, target: "offscreen" }).catch(() => {});
+
 async function playAzan(n) {
   chrome.notifications.create("azan", {
     type: "basic",
@@ -77,27 +92,36 @@ async function playAzan(n) {
     buttons: [{ title: "Stop azan" }],
     priority: 2,
   });
-  const src = `audio/azan-${n.voice}.mp3`;
-  if (await chrome.offscreen.hasDocument()) {
-    chrome.runtime.sendMessage({ target: "offscreen", type: "play", src });
-  } else {
-    await chrome.offscreen.createDocument({
-      url: `offscreen.html#${encodeURIComponent(src)}`,
-      reasons: ["AUDIO_PLAYBACK"],
-      justification: "Play the azan at prayer time.",
-    });
-  }
+  await ensureOffscreen();
+  await toOffscreen({ type: "azan-play", src: `audio/azan-${n.voice}.mp3` });
 }
 
 async function stopAzan() {
   chrome.notifications.clear("azan");
-  if (await chrome.offscreen.hasDocument()) await chrome.offscreen.closeDocument().catch(() => {});
+  if (await chrome.offscreen.hasDocument()) await toOffscreen({ type: "azan-stop" });
+}
+
+// Quran commands come from the popup; the offscreen page reports what is playing.
+async function quranCommand(m) {
+  const has = await chrome.offscreen.hasDocument();
+  if (!has && (m.cmd === "pause" || m.cmd === "stop")) {
+    if (m.cmd === "stop") await chrome.storage.session.remove("quranNow");
+    return;
+  }
+  await ensureOffscreen();
+  await toOffscreen(m);
+}
+async function quranState(m) {
+  if (m.stopped) await chrome.storage.session.remove("quranNow");
+  else await chrome.storage.session.set({ quranNow: { s: m.s, v: m.v, playing: m.playing, title: m.title, reciter: m.reciter } });
 }
 
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name === "azan") {
     const { nextAzan } = await chrome.storage.local.get("nextAzan");
-    if (nextAzan && Date.now() - nextAzan.t < LATE_LIMIT_MS) await playAzan(nextAzan);
+    const late = nextAzan ? Date.now() - nextAzan.t : Infinity;
+    // play only at its time: not early (stale alarm), not long after (computer was asleep)
+    if (late > -60000 && late < LATE_LIMIT_MS) await playAzan(nextAzan);
     await refresh(Math.max(Date.now(), nextAzan ? nextAzan.t + 1000 : 0));
   } else if (a.name === "tick") {
     await badge();
@@ -110,7 +134,11 @@ chrome.notifications.onButtonClicked.addListener((id) => { if (id === "azan") st
 chrome.notifications.onClicked.addListener((id) => { if (id === "azan") stopAzan(); });
 chrome.runtime.onMessage.addListener((m) => {
   if (!m || m.target === "offscreen") return;
-  if (m.type === "stop-azan" || m.type === "azan-ended") stopAzan();
+  if (m.type === "stop-azan") stopAzan();
+  else if (m.type === "azan-ended") chrome.notifications.clear("azan");
+  else if (m.type === "offscreen-idle") chrome.offscreen.closeDocument().catch(() => {});
+  else if (m.type === "quran") quranCommand(m);
+  else if (m.type === "quran-state") quranState(m);
 });
 chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && changes.prayer) refresh(); });
 

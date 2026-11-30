@@ -2031,8 +2031,25 @@
   const qStartOf = (s) => ({ s, v: hasBism(s) ? 0 : 1 });
   const qNextOf = (p) => (p.v < chap(p.s).v.length ? { s: p.s, v: p.v + 1 } : p.s < 114 ? qStartOf(p.s + 1) : null);
 
+  // Chrome extension: the recitation plays in the extension's hidden audio page, so it keeps going
+  // after the popup closes. The popup sends commands and follows the "quran-state" messages it sends back.
+  let qNowTitle = "";
+  const qTitleOf = (s) => (QD ? chap(s).tr : qNowTitle || "Quran");
+  const extQuran = (cmd, p) => {
+    const r = reciter(), m = { type: "quran", cmd };
+    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => c.tr) });
+    try { chrome.runtime.sendMessage(m).catch(() => {}); } catch (e) {}
+  };
+
   function qPlayFrom(p) {
     if (azanAudio && !azanAudio.paused) stopAzan();
+    if (EXT) {
+      qCur = p; qOn = true;
+      extQuran("play", p);
+      if (p.v > 0) setLast(p.s, p.v);
+      markPlaying(true); renderQPlayer();
+      return;
+    }
     if (qa) { qa.onended = qa.onerror = null; qa.pause(); }
     qCur = p; qOn = true;
     playCur();
@@ -2077,16 +2094,19 @@
   }
   if (AzanNative) AzanNative.addListener("quranControl", (d) => { if (d && d.action === "pause") qPause(); }).catch(() => {});
   function qPause() {
+    if (EXT) { if (qCur) extQuran("pause"); qOn = false; renderQPlayer(); return; }
     if (qa && !qa.paused) qa.pause();
     qOn = false; renderQPlayer(); qNative();
   }
   function qResume() {
+    if (EXT) { if (!qCur || !QD) return; qOn = true; extQuran("resume", qCur); renderQPlayer(); return; }
     if (!qa) return;
     qOn = true;
     qa.play().catch(() => { qOn = false; renderQPlayer(); qNative(); });
     renderQPlayer(); qNative();
   }
   function qStopAll() {
+    if (EXT) { extQuran("stop"); qCur = null; qOn = false; markPlaying(false); renderQPlayer(); return; }
     if (qa) { qa.onended = qa.onerror = null; qa.pause(); }
     qa = qpre = null; qCur = null; qOn = false;
     markPlaying(false); renderQPlayer(); qNative();
@@ -2108,14 +2128,33 @@
     $("qPlayIcon").setAttribute("d", qOn ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l12 7-12 7z");
     $("qPlay").setAttribute("aria-label", qOn ? "Pause recitation" : "Play recitation");
     let st;
-    if (qCur) st = `${qOn ? "Playing" : "Paused"} · ${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`;
+    if (qCur) st = `${qOn ? "Playing" : "Paused"} · ${qTitleOf(qCur.s)} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`;
     else if (qSel !== null) st = qSel === 0 ? "Play from the Bismillah" : `Play from ayah ${qSel}`;
     else st = "Tap an ayah to start from it";
     $("qStatus").textContent = st;
-    $("quranPillText").textContent = qCur && qOn ? `Listening · ${chap(qCur.s).tr}` : "Quran";
+    $("quranPillText").textContent = qCur && qOn ? `Listening · ${qTitleOf(qCur.s)}` : "Quran";
+  }
+  if (EXT) {
+    // follow the hidden player: ayah changes, pauses (e.g. for the azan), the end of the Quran
+    const follow = (n) => {
+      if (!n || n.stopped) { qCur = null; qOn = false; }
+      else {
+        const moved = !qCur || qCur.s !== n.s || qCur.v !== n.v;
+        qCur = { s: n.s, v: n.v }; qOn = !!n.playing; qNowTitle = n.title || qNowTitle;
+        if (n.reciter && n.reciter !== QS.reciter && RECITERS.some((r) => r.id === n.reciter)) { QS.reciter = n.reciter; $("qReciter").value = n.reciter; }
+        if (moved && QD) {
+          if (n.v > 0) setLast(n.s, n.v);
+          if ($("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, Math.max(1, n.v));
+        }
+      }
+      markPlaying(true); renderQPlayer();
+    };
+    chrome.runtime.onMessage.addListener((m) => { if (m && m.type === "quran-state") follow(m); });
+    // reopening the popup: pick up what is already playing
+    chrome.storage.session.get("quranNow").then(({ quranNow }) => { if (quranNow) follow(quranNow); }).catch(() => {});
   }
   function qMedia() {
-    if (!("mediaSession" in navigator) || !qCur || typeof MediaMetadata === "undefined") return;
+    if (EXT || !("mediaSession" in navigator) || !qCur || typeof MediaMetadata === "undefined") return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`,
@@ -2131,7 +2170,8 @@
 
   $("qPlay").addEventListener("click", () => {
     if (qOn) return qPause();
-    if (qCur && !qa) return qPlayFrom(qCur); // reciter changed while paused
+    if (EXT && qCur && qSel === null && (qMode !== "read" || qCur.s === qSurah)) return qResume();
+    if (!EXT && qCur && !qa) return qPlayFrom(qCur); // reciter changed while paused
     if (qa && qCur && qSel === null && (qMode !== "read" || qCur.s === qSurah)) return qResume();
     if (qMode !== "read") return;
     let p;
