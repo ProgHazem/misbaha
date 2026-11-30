@@ -41,7 +41,7 @@ THE QURAN
 PRIVATE BY DESIGN
 No account, no ads, no analytics. Your counts, settings and location stay on your device.
 
-Also available as a website (hazemsabika.github.io/misbaha) and an Android app.
+Also available as a website (proghazem.github.io/misbaha) and an Android app.
 ```
 
 **Images** (all in this folder):
@@ -52,8 +52,8 @@ Also available as a website (hazemsabika.github.io/misbaha) and an Android app.
 | Screenshots (1280×800), in this order | `screenshot-1-new-tab.png`, `screenshot-2-prayer-times.png`, `screenshot-3-azan.png`, `screenshot-4-quran.png`, `screenshot-5-popup.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png` |
 
-**Official URL / Homepage:** https://hazemsabika.github.io/misbaha/
-**Support URL:** https://github.com/hazemsabika/misbaha/issues
+**Official URL / Homepage:** https://proghazem.github.io/misbaha/
+**Support URL:** https://github.com/ProgHazem/misbaha/issues
 
 ## Privacy practices tab
 
@@ -80,7 +80,7 @@ Misbaha helps Muslims with daily worship: counting tasbih and azkar, knowing pra
 - Tick **Location** (used on the device to calculate prayer times; never transmitted).
 - Tick all three certifications: not sold to third parties; not used for purposes unrelated to the single purpose; not used for creditworthiness or lending.
 
-**Privacy policy URL:** https://hazemsabika.github.io/misbaha/privacy.html
+**Privacy policy URL:** https://proghazem.github.io/misbaha/privacy.html
 
 ## Distribution tab
 
