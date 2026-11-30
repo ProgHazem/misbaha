@@ -34,12 +34,26 @@ public class AzanService extends Service {
     private AudioFocusRequest focus;
     private String name = "Azan";
     private String time = "";
+    private String sound = "";
 
-    static void start(Context c, String name, String time) {
+    static void start(Context c, String name, String time, String sound) {
         Intent i = new Intent(c, AzanService.class).setAction(ACTION_PLAY)
                 .putExtra(AzanScheduler.EXTRA_NAME, name)
-                .putExtra(AzanScheduler.EXTRA_TIME, time);
+                .putExtra(AzanScheduler.EXTRA_TIME, time)
+                .putExtra(AzanScheduler.EXTRA_SOUND, sound);
         ContextCompat.startForegroundService(c, i);
+    }
+
+    /** Azan voices bundled in res/raw. Unknown ids fall back to the Egyptian azan. */
+    private static int soundRes(String id) {
+        if (id == null) return R.raw.azan_egypt;
+        switch (id) {
+            case "makkah": return R.raw.azan_makkah;
+            case "basit": return R.raw.azan_basit;
+            case "minshawi": return R.raw.azan_minshawi;
+            case "aaqib": return R.raw.azan_aaqib;
+            default: return R.raw.azan_egypt;
+        }
     }
 
     static void stop(Context c) {
@@ -52,6 +66,7 @@ public class AzanService extends Service {
         if (ACTION_PLAY.equals(action)) {
             name = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_NAME), "Azan");
             time = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_TIME), "");
+            sound = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_SOUND), "egypt");
             ensureChannel();
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -80,7 +95,7 @@ public class AzanService extends Service {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).build();
             audio.requestAudioFocus(focus);
         }
-        try (AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.azan)) {
+        try (AssetFileDescriptor afd = getResources().openRawResourceFd(soundRes(sound))) {
             player = new MediaPlayer();
             player.setAudioAttributes(attrs);
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);

@@ -27,6 +27,32 @@ import org.json.JSONObject;
         permissions = { @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }) }
 )
 public class AzanPlugin extends Plugin {
+    private static AzanPlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    /** Tell the web app that a notification button was pressed (e.g. Pause on the Quran notification). */
+    static void emitQuran(String action) {
+        if (instance == null) return;
+        JSObject d = new JSObject();
+        d.put("action", action);
+        instance.notifyListeners("quranControl", d);
+    }
+
+    @PluginMethod
+    public void quranPlaying(PluginCall call) {
+        QuranService.update(getContext(), call.getString("title", "Quran"), call.getString("text", ""));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void quranStopped(PluginCall call) {
+        QuranService.stop(getContext());
+        call.resolve();
+    }
 
     /** items: [{ t: epochMs, name: "Asr", time: "2:35 PM" }] — replaces the whole schedule. */
     @PluginMethod
@@ -43,6 +69,7 @@ public class AzanPlugin extends Plugin {
                 c.put("t", t);
                 c.put("name", o.optString("name", "Prayer"));
                 c.put("time", o.optString("time", ""));
+                c.put("sound", o.optString("sound", ""));
                 clean.put(c);
             }
         } catch (JSONException e) {
@@ -62,7 +89,7 @@ public class AzanPlugin extends Plugin {
 
     @PluginMethod
     public void test(PluginCall call) {
-        AzanService.start(getContext(), call.getString("name", "Azan"), "");
+        AzanService.start(getContext(), call.getString("name", "Azan"), "", call.getString("sound", ""));
         call.resolve();
     }
 

@@ -30,6 +30,9 @@
     src: url(fonts/jost-normal-latin.woff2) format("woff2"); }
   @font-face { font-family: "Jost"; font-style: italic; font-weight: 300; font-display: swap;
     src: url(fonts/jost-italic-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Amiri Quran"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(fonts/amiri-quran-arabic.woff2) format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
 
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -54,7 +57,9 @@
     --bead-shadow: rgba(70, 52, 28, .38);
     --danger: #9A3B2E;
     --accent-text: #7A5B30;
+    --hl: rgba(176, 138, 85, .18);
 
+    --font-quran: "Amiri Quran", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
     --font-ar: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
     --font-ui: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   }
@@ -64,7 +69,7 @@
       --chip: rgba(255, 255, 255, .04); --sheet: #211E19; --pattern: rgba(201, 166, 107, .10);
       --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
       --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
-      --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B; --accent-text: #DCC092;
+      --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B; --accent-text: #DCC092; --hl: rgba(201, 166, 107, .2);
       color-scheme: dark;
     }
   }
@@ -73,7 +78,7 @@
     --chip: rgba(255, 255, 255, .04); --sheet: #211E19; --pattern: rgba(201, 166, 107, .10);
     --gold-hi: #E8CD9A; --gold: #C9A66B; --gold-lo: #8A6A3A;
     --pearl-1: #FBF8F2; --pearl-2: #DDD7CC; --pearl-3: #A59E91; --pearl-4: #625B50;
-    --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B; --accent-text: #DCC092;
+    --bead-shadow: rgba(0, 0, 0, .6); --danger: #E08A7B; --accent-text: #DCC092; --hl: rgba(201, 166, 107, .2);
     color-scheme: dark;
   }
 
@@ -289,8 +294,8 @@
     min-height: 34px; padding: 0 14px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--chip); color: var(--fg);
     font: 400 .8rem/1 var(--font-ui); letter-spacing: .03em; cursor: pointer; font-variant-numeric: tabular-nums;
-    margin-top: calc(-1 * clamp(2px, .8vh, 8px));
   }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; margin-top: calc(-1 * clamp(2px, .8vh, 8px)); }
   .pray-pill svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .pray-pill .left { color: var(--muted); }
   .pray-pill:hover { border-color: var(--muted); }
@@ -321,6 +326,105 @@
   .sheet p.credit { font-size: .74rem; }
   .sheet a { color: var(--accent-text); }
   .sheet a.chip { text-decoration: none; color: var(--muted); }
+
+  /* azan voices */
+  .voices li { padding: 6px 0; }
+  .voice {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 4px 0;
+    border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+  }
+  .voice .dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); }
+  .voice[aria-pressed="true"] .dot { border-color: var(--gold); background: var(--gold); box-shadow: inset 0 0 0 3.5px var(--sheet); }
+  .voice .name { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .voice .name b { font-weight: 400; }
+  .voice .name small { color: var(--muted); font-size: .76rem; }
+  .voice .name small[lang="ar"] { font-family: var(--font-ar); font-size: .95rem; }
+  .voice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+  /* Quran */
+  dialog.full {
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0;
+    background: var(--bg); box-shadow: none;
+  }
+  dialog.full::backdrop { background: var(--bg); }
+  .q-wrap { height: 100%; display: flex; flex-direction: column; }
+  .q-head {
+    flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line);
+    padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-bottom: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .q-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .q-title b { font-family: var(--font-ar); font-size: 1.4rem; font-weight: 400; line-height: 1.25; }
+  .q-title small { color: var(--muted); font-size: .74rem; letter-spacing: .05em; }
+  .q-spacer { flex: none; width: 38px; }
+  .q-body {
+    flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding-top: 14px; padding-bottom: 28px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .q-col { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .q-continue {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 14px;
+    border: 1px solid var(--gold); background: var(--chip); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+  }
+  .q-continue span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .q-continue small { color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+  .q-continue svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .surahs { list-style: none; margin: 0; padding: 0; }
+  .surahs button {
+    width: 100%; display: flex; align-items: center; gap: 16px; padding: 12px 4px;
+    border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+  }
+  .surahs li:first-child button { border-top: 0; }
+  .surahs button:focus-visible, .q-continue:focus-visible, .ayah:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .s-num {
+    flex: none; width: 30px; height: 30px; margin: 0 4px; display: grid; place-items: center;
+    border: 1px solid var(--gold); border-radius: 7px; transform: rotate(45deg);
+  }
+  .s-num span { transform: rotate(-45deg); font-size: .76rem; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+  .s-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .s-name b { font-weight: 400; }
+  .s-name small { color: var(--muted); font-size: .76rem; }
+  .s-ar { flex: none; font-family: var(--font-ar); font-size: 1.35rem; }
+  .q-empty { color: var(--muted); text-align: center; padding: 24px 0; margin: 0; }
+
+  .q-surah-head {
+    text-align: center; padding: 14px 12px; border: 1px solid var(--gold); border-radius: 14px;
+    outline: 1px solid var(--gold); outline-offset: 3px; margin: 4px 4px 4px;
+  }
+  .q-surah-head b { display: block; font-family: var(--font-quran); font-weight: 400; font-size: 2rem; line-height: 1.6; }
+  .q-surah-head small { color: var(--muted); font-size: .78rem; letter-spacing: .05em; }
+  .q-bism { margin: 0; text-align: center; font-family: var(--font-quran); font-size: calc(var(--q-size, 1.7rem) * 1.02); line-height: 2; }
+  .q-text {
+    margin: 0; direction: rtl; font-family: var(--font-quran); font-size: var(--q-size, 1.7rem); line-height: 2.3;
+    text-align: justify; text-align-last: center; word-spacing: .04em;
+  }
+  .ayah { cursor: pointer; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .25s; }
+  .ayah.sel { background: var(--chip); box-shadow: 0 0 0 1px var(--line); }
+  .ayah.playing, .q-bism.playing { background: var(--hl); }
+  .ayah .anum { color: var(--accent-text); white-space: nowrap; }
+  .q-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .q-credit { font-size: .74rem; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
+  .q-credit summary { cursor: pointer; }
+  .q-credit p { margin: 6px 0 0; }
+
+  .q-player {
+    flex: none; display: flex; align-items: center; gap: 10px; background: var(--sheet); border-top: 1px solid var(--line);
+    padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .q-player .q-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .q-player select {
+    width: 100%; font: 400 .84rem/1.2 var(--font-ui); color: var(--fg); background: var(--chip);
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px;
+  }
+  .q-status { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+  .q-play {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--fg); color: var(--bg);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .q-play svg { width: 18px; height: 18px; fill: currentColor; }
+  .q-play:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
   .azan-bar {
     position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
@@ -368,10 +472,16 @@
     </button>
   </header>
 
-  <button class="pray-pill" id="prayerPill" type="button" aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-    <span id="pillText">Prayer times &amp; azan</span>
-  </button>
+  <div class="pills">
+    <button class="pray-pill" id="prayerPill" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <span id="pillText">Prayer times &amp; azan</span>
+    </button>
+    <button class="pray-pill" id="quranPill" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg>
+      <span id="quranPillText">Quran</span>
+    </button>
+  </div>
 
   <nav class="dots" id="dots" aria-label="Choose dhikr"></nav>
 
@@ -492,6 +602,11 @@
     </section>
 
     <section>
+      <h3>Azan voice</h3>
+      <ul class="list voices" id="voiceList"></ul>
+    </section>
+
+    <section>
       <h3>Azan</h3>
       <p class="note" id="azanStatus"></p>
       <div class="row" id="azanFix" style="margin-top: 10px" hidden>
@@ -500,14 +615,11 @@
         <button class="chip" id="fixBattery" type="button" hidden>Allow in background</button>
       </div>
       <div class="row" style="margin-top: 10px">
-        <button class="chip" id="azanTest" type="button">
-          <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Play azan now</span>
-        </button>
         <a class="chip" id="getApk" href="https://github.com/hazemsabika/misbaha/releases/latest/download/misbaha.apk" hidden>
           <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Get the Android app</span>
         </a>
       </div>
-      <p class="note credit" style="margin-top: 12px">Azan recording: “The Adhan” recited by Aaqib Azeez, uploaded by Atcovi to
+      <p class="note credit" style="margin-top: 12px">Aaqib Azeez recording: “The Adhan”, uploaded by Atcovi to
         <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Wikimedia Commons</a>,
         licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     </section>
@@ -602,6 +714,49 @@
       <button class="chip solid" type="submit">Save</button>
     </div>
   </form>
+</dialog>
+
+<!-- Quran -->
+<dialog id="quranDlg" class="full" aria-labelledby="qTitle">
+  <div class="q-wrap">
+    <header class="q-head">
+      <button class="icon" id="qBack" type="button" aria-label="Close Quran">
+        <svg viewBox="0 0 24 24"><path id="qBackIcon" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="q-title"><b id="qTitle" lang="ar">القرآن الكريم</b><small id="qSub">The Noble Quran · 114 surahs</small></div>
+      <button class="icon" id="qSize" type="button" aria-label="Text size" title="Text size" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M5 14h6"/><path d="M14 18l3.5-8 3.5 8M15.2 15.5h4.6"/></svg>
+      </button>
+      <span class="q-spacer" id="qSpacer"></span>
+    </header>
+    <div class="q-body" id="qBody">
+      <div class="q-col" id="qList">
+        <button class="q-continue" id="qContinue" type="button" hidden>
+          <span><small>Continue reading</small><b id="qContinueText"></b></span>
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <label class="field"><span>Search by name or number</span>
+          <input id="qSearch" type="search" autocomplete="off" placeholder="Al-Kahf, Yasin, 36, الملك">
+        </label>
+        <ul class="surahs" id="qSurahs"></ul>
+        <p class="q-empty" id="qNone" hidden>No surah matches that search.</p>
+        <details class="q-credit">
+          <summary>Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network and need an internet connection.</summary>
+          <p id="qNotice"></p>
+        </details>
+      </div>
+      <div class="q-col" id="qRead" hidden></div>
+    </div>
+    <footer class="q-player" id="qPlayer" hidden>
+      <div class="q-info">
+        <select id="qReciter" aria-label="Reciter"></select>
+        <span class="q-status" id="qStatus">Tap an ayah to start from it</span>
+      </div>
+      <button class="q-play" id="qPlay" type="button" aria-label="Play recitation">
+        <svg viewBox="0 0 24 24"><path id="qPlayIcon" d="M8 5l12 7-12 7z"/></svg>
+      </button>
+    </footer>
+  </div>
 </dialog>
 
 <script src="vendor/adhan.min.js"></script>
@@ -709,6 +864,7 @@
     custom: Array.isArray(saved.custom) ? saved.custom.filter((c) => c && typeof c.id === "string") : [],
     history: obj(saved.history),
     prayer: obj(saved.prayer),
+    quran: obj(saved.quran),
   };
   // migrate v1 data: index-based position and a single-day total
   if (!saved.pos && Number.isInteger(saved.idx) && PRESETS[saved.idx]) state.pos.tasbih = PRESETS[saved.idx].id;
@@ -1471,6 +1627,7 @@
     $("ptCity").value = P.loc && P.loc.city ? P.loc.city : "";
     $("ptMethod").value = P.method;
     document.querySelectorAll("[data-madhab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.madhab === P.madhab)));
+    renderVoices();
     renderAzanStatus();
   }
 
@@ -1523,12 +1680,60 @@
   }));
 
   /* playback: web plays while the page is open; the Android app plays from a native alarm */
+  const VOICES = [
+    { id: "egypt", name: "Egypt", note: "أذان مصر" },
+    { id: "makkah", name: "Makkah", note: "أذان مكة المكرمة" },
+    { id: "basit", name: "Abdul-Basit Abdul-Samad", note: "الشيخ عبد الباسط عبد الصمد" },
+    { id: "minshawi", name: "Mohamed Siddiq El-Minshawi", note: "الشيخ محمد صديق المنشاوي" },
+    { id: "aaqib", name: "Aaqib Azeez", note: "Wikimedia Commons · CC BY-SA 4.0" },
+  ];
+  if (!VOICES.some((v) => v.id === P.voice)) P.voice = "egypt";
+  let previewing = null;
+
+  function renderVoices() {
+    const playSvg = '<svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>';
+    const stopSvg = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+    $("voiceList").replaceChildren(...VOICES.map((v) => {
+      const li = document.createElement("li");
+      const pick = document.createElement("button");
+      pick.type = "button"; pick.className = "voice";
+      pick.setAttribute("aria-pressed", String(P.voice === v.id));
+      const dot = document.createElement("span"); dot.className = "dot";
+      const name = document.createElement("span"); name.className = "name";
+      const b = document.createElement("b"); b.textContent = v.name;
+      const sm = document.createElement("small"); sm.textContent = v.note;
+      if (/[؀-ۿ]/.test(v.note)) sm.lang = "ar";
+      name.append(b, sm); pick.append(dot, name);
+      pick.addEventListener("click", () => {
+        if (P.voice === v.id) return;
+        P.voice = v.id; save(); renderVoices(); scheduleNative();
+        toast(`Azan voice: ${v.name}`);
+      });
+      const pv = document.createElement("button");
+      pv.type = "button"; pv.className = "bell";
+      const on = previewing === v.id;
+      pv.innerHTML = on ? stopSvg : playSvg;
+      pv.setAttribute("aria-label", on ? `Stop ${v.name}` : `Listen to ${v.name}`);
+      pv.addEventListener("click", () => {
+        if (previewing === v.id) { stopAzan(); return; }
+        previewing = v.id; playAzan("Azan", v.id); renderVoices();
+      });
+      li.append(pick, pv);
+      return li;
+    }));
+  }
+
   let azanAudio = null, blocked = false;
   function showBar(text, btn = "Stop") { $("azanBarText").textContent = text; $("azanBarStop").textContent = btn; $("azanBar").hidden = false; }
-  function hideBar() { $("azanBar").hidden = true; blocked = false; }
-  function playAzan(label) {
-    if (AzanNative) { AzanNative.test({ name: label }).catch(() => toast("Couldn't play the azan")); return; }
-    if (!azanAudio) { azanAudio = new Audio("audio/azan.mp3"); azanAudio.addEventListener("ended", hideBar); }
+  function hideBar() {
+    $("azanBar").hidden = true; blocked = false;
+    if (previewing) { previewing = null; if ($("prayerDlg").open) renderVoices(); }
+  }
+  function playAzan(label, voice = P.voice) {
+    if (typeof qPause === "function") qPause();
+    if (AzanNative) { AzanNative.test({ name: label, sound: voice }).catch(() => toast("Couldn't play the azan")); return; }
+    if (!azanAudio) { azanAudio = new Audio(); azanAudio.addEventListener("ended", hideBar); }
+    azanAudio.src = `audio/azan-${voice}.mp3`;
     azanAudio.currentTime = 0;
     const text = label === "Azan" ? "Azan" : `It's time for ${label}`;
     showBar(text);
@@ -1548,7 +1753,6 @@
     }
     stopAzan();
   });
-  $("azanTest").addEventListener("click", () => playAzan("Azan"));
 
   function checkWebAzan() {
     if (NATIVE || !P.loc) return;
@@ -1570,7 +1774,7 @@
         const items = [], now = Date.now();
         if (P.loc) for (let i = 0; i < 30; i++) {
           const d = new Date(); d.setDate(d.getDate() + i);
-          for (const p of timesFor(d)) if (!p.noAzan && P.azan[p.k] && +p.t > now) items.push({ t: +p.t, name: p.en, time: fmtTime(p.t) });
+          for (const p of timesFor(d)) if (!p.noAzan && P.azan[p.k] && +p.t > now) items.push({ t: +p.t, name: p.en, time: fmtTime(p.t), sound: P.voice });
         }
         nativeStatus = await AzanNative.schedule({ items });
       } catch (e) { nativeStatus = null; }
@@ -1619,12 +1823,344 @@
     if ($("prayerDlg").open) renderPrayer();
   }, 15000);
 
-  // Android back button: close an open sheet first, otherwise leave the app running in the background.
+  /* ---------- Quran ---------- */
+  // Text: Tanzil Uthmani (verbatim), bundled in quran/quran.json and loaded on first open.
+  // Recitation: streamed ayah by ayah from cdn.islamic.network, so the playing ayah can be highlighted.
+  const RECITERS = [
+    { id: "ar.abdulbasitmurattal", name: "Abdul-Basit Abdul-Samad", br: 64 },
+    { id: "ar.minshawi", name: "Mohamed Siddiq El-Minshawi", br: 128 },
+    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary", br: 64 },
+    { id: "ar.alafasy", name: "Mishary Rashid Alafasy", br: 64 },
+  ];
+  const Q_SIZES = [1.4, 1.7, 2, 2.4, 2.85];
+  const QS = state.quran;
+  if (!RECITERS.some((r) => r.id === QS.reciter)) QS.reciter = RECITERS[0].id;
+  if (!(Number.isInteger(QS.size) && QS.size >= 0 && QS.size < Q_SIZES.length)) QS.size = 1;
+  if (!(QS.last && Number.isInteger(QS.last.s) && Number.isInteger(QS.last.v))) QS.last = null;
+
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+  let QD = null, qLoading = null;
+  const qStart = []; // qStart[s] = global number of ayah 1 of surah s (1..6236), for the audio URLs
+  let qMode = "list", qSurah = 0, qSel = null;
+
+  function loadQuran() {
+    if (QD) return Promise.resolve(QD);
+    if (!qLoading) {
+      qLoading = fetch("quran/quran.json")
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then((d) => {
+          QD = d;
+          let g = 1;
+          d.chapters.forEach((c) => { qStart[c.n] = g; g += c.v.length; });
+          $("qNotice").textContent = d.notice;
+          return d;
+        })
+        .catch((e) => { qLoading = null; throw e; });
+    }
+    return qLoading;
+  }
+  const chap = (s) => QD.chapters[s - 1];
+  const hasBism = (s) => s !== 1 && s !== 9;
+  // Tanzil's text carries the Bismillah as the first four words of ayah 1 (95 and 97 write it بِّسْمِ).
+  // Show it as its own line, mushaf style, using each surah's own spelling; the words are not altered.
+  const splitBism = (s) => {
+    if (!hasBism(s)) return null;
+    const w = chap(s).v[0].split(" "), ref = chap(1).v[0].split(" ");
+    return w.length > 4 && w[1] === ref[1] && w[2] === ref[2] && w[3] === ref[3]
+      ? { bism: w.slice(0, 4).join(" "), rest: w.slice(4).join(" ") } : null;
+  };
+  const verseText = (s, v) => {
+    const sp = v === 1 ? splitBism(s) : null;
+    return sp ? sp.rest : chap(s).v[v - 1];
+  };
+  const typeName = (t) => (t === "meccan" ? "Meccan" : "Medinan");
+  function setLast(s, v) {
+    if (QS.last && QS.last.s === s && QS.last.v === v) return;
+    QS.last = { s, v }; save();
+  }
+
+  function renderQList() {
+    const raw = $("qSearch").value.trim();
+    const norm = (x) => x.toLowerCase().replace(/[\s'`’-]/g, "").replace(/aa/g, "a").replace(/ee/g, "i");
+    const f = norm(raw);
+    const list = QD.chapters.filter((c) => !f || String(c.n) === raw || norm(c.tr).includes(f) || norm(c.en).includes(f) || c.ar.includes(raw));
+    $("qSurahs").replaceChildren(...list.map((c) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = '<span class="s-num"><span></span></span><span class="s-name"><b></b><small></small></span><span class="s-ar" lang="ar"></span>';
+      b.querySelector(".s-num span").textContent = c.n;
+      b.querySelector("b").textContent = c.tr;
+      b.querySelector("small").textContent = `${c.en} · ${typeName(c.type)} · ${c.v.length} ayahs`;
+      b.querySelector(".s-ar").textContent = c.ar;
+      b.addEventListener("click", () => openSurah(c.n));
+      li.append(b);
+      return li;
+    }));
+    $("qNone").hidden = list.length > 0;
+    const L = QS.last;
+    $("qContinue").hidden = !L || !!raw;
+    if (L) $("qContinueText").textContent = `${chap(L.s).tr} · Ayah ${L.v}`;
+  }
+
+  function setQHead(read) {
+    $("qBackIcon").setAttribute("d", read ? "M15 6l-6 6 6 6" : "M6 6l12 12M18 6L6 18");
+    $("qBack").setAttribute("aria-label", read ? "Back to surah list" : "Close Quran");
+    $("qSize").hidden = !read;
+    $("qSpacer").hidden = read;
+    $("qList").hidden = read;
+    $("qRead").hidden = !read;
+  }
+  function showQList() {
+    qMode = "list"; qSurah = 0; qSel = null;
+    $("qTitle").textContent = "القرآن الكريم";
+    $("qSub").textContent = "The Noble Quran · 114 surahs";
+    setQHead(false); renderQList(); renderQPlayer();
+    $("qBody").scrollTop = 0;
+  }
+
+  function openSurah(s, v = 0) {
+    qMode = "read"; qSurah = s; qSel = null;
+    const c = chap(s), col = $("qRead");
+    $("qTitle").textContent = c.ar;
+    $("qSub").textContent = `${c.tr} · ${c.v.length} ayahs`;
+
+    const head = document.createElement("div");
+    head.className = "q-surah-head";
+    head.innerHTML = '<b lang="ar" dir="rtl"></b><small></small>';
+    head.querySelector("b").textContent = `سُورَةُ ${c.ar}`;
+    head.querySelector("small").textContent = `${c.n}. ${c.tr} · ${c.en} · ${typeName(c.type)}`;
+    const parts = [head];
+    const sb = splitBism(s);
+    if (sb) {
+      const b = document.createElement("p");
+      b.className = "q-bism"; b.lang = "ar"; b.dir = "rtl"; b.dataset.v = "0"; b.textContent = sb.bism;
+      parts.push(b);
+    }
+    const p = document.createElement("p");
+    p.className = "q-text"; p.lang = "ar"; p.dir = "rtl";
+    const frag = document.createDocumentFragment();
+    for (let n = 1; n <= c.v.length; n++) {
+      const sp = document.createElement("span");
+      sp.className = "ayah"; sp.dataset.v = n;
+      sp.textContent = verseText(s, n) + " ";
+      const num = document.createElement("span");
+      num.className = "anum"; num.textContent = "۝" + arNum(n);
+      sp.append(num);
+      frag.append(sp, " ");
+    }
+    p.append(frag);
+    parts.push(p);
+
+    const nav = document.createElement("div");
+    nav.className = "q-nav";
+    const nb = (label, to) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = label;
+      b.addEventListener("click", () => openSurah(to));
+      return b;
+    };
+    nav.append(s > 1 ? nb(`Previous · ${chap(s - 1).tr}`, s - 1) : document.createElement("span"));
+    if (s < 114) nav.append(nb(`Next · ${chap(s + 1).tr}`, s + 1));
+    parts.push(nav);
+
+    col.replaceChildren(...parts);
+    col.style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
+    setQHead(true);
+    const body = $("qBody");
+    body.scrollTop = 0;
+    if (v > 1) {
+      const el = col.querySelector(`.ayah[data-v="${v}"]`);
+      if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+    }
+    setLast(s, Math.max(1, v));
+    markPlaying(false);
+    renderQPlayer();
+  }
+
+  // tap an ayah: choose where recitation starts (or jump there while playing)
+  $("qRead").addEventListener("click", (e) => {
+    const a = e.target.closest(".ayah, .q-bism");
+    if (!a) return;
+    const v = Number(a.dataset.v);
+    if (qCur && qOn) { qPlayFrom({ s: qSurah, v }); return; }
+    $("qRead").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel"));
+    if (qSel === v) qSel = null;
+    else { qSel = v; a.classList.add("sel"); if (v > 0) setLast(qSurah, v); }
+    renderQPlayer();
+  });
+
+  // remember the ayah at the top of the screen as "continue reading"
+  let qScrollT = 0;
+  $("qBody").addEventListener("scroll", () => {
+    if (qMode !== "read") return;
+    clearTimeout(qScrollT);
+    qScrollT = setTimeout(() => {
+      const top = $("qBody").getBoundingClientRect().top + 40;
+      for (const el of $("qRead").querySelectorAll(".ayah")) {
+        if (el.getBoundingClientRect().bottom > top) { setLast(qSurah, Number(el.dataset.v)); break; }
+      }
+    }, 400);
+  }, { passive: true });
+
+  /* recitation */
+  let qa = null, qpre = null, qCur = null, qOn = false;
+  const reciter = () => RECITERS.find((r) => r.id === QS.reciter) || RECITERS[0];
+  const qKey = (p) => `${p.s}:${p.v}|${QS.reciter}`;
+  const ayahUrl = (p) => {
+    const r = reciter(), g = p.v === 0 ? 1 : qStart[p.s] + p.v - 1; // the Bismillah is recited from al-Fatiha 1:1
+    return `https://cdn.islamic.network/quran/audio/${r.br}/${r.id}/${g}.mp3`;
+  };
+  const qStartOf = (s) => ({ s, v: hasBism(s) ? 0 : 1 });
+  const qNextOf = (p) => (p.v < chap(p.s).v.length ? { s: p.s, v: p.v + 1 } : p.s < 114 ? qStartOf(p.s + 1) : null);
+
+  function qPlayFrom(p) {
+    if (azanAudio && !azanAudio.paused) stopAzan();
+    if (qa) { qa.onended = qa.onerror = null; qa.pause(); }
+    qCur = p; qOn = true;
+    playCur();
+  }
+  function playCur() {
+    const key = qKey(qCur);
+    const a = qpre && qpre.dataset.key === key ? qpre : new Audio(ayahUrl(qCur));
+    qpre = null; qa = a;
+    a.onended = () => {
+      if (a !== qa) return;
+      const n = qNextOf(qCur);
+      if (!n) { qStopAll(); toast("Sadaqa Allahu al-Azim"); return; }
+      qCur = n;
+      if ($("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, 1);
+      playCur();
+    };
+    a.onerror = () => {
+      if (a !== qa) return;
+      toast("The recitation couldn't load. Check your internet connection.");
+      qPause();
+    };
+    a.play().catch((e) => {
+      if (a !== qa || e.name === "AbortError") return;
+      qOn = false; renderQPlayer(); qNative();
+    });
+    const n = qNextOf(qCur);
+    if (n) { qpre = new Audio(ayahUrl(n)); qpre.preload = "auto"; qpre.dataset.key = qKey(n); }
+    if (qCur.v > 0) setLast(qCur.s, qCur.v);
+    markPlaying(true); renderQPlayer(); qMedia(); qNative();
+  }
+  // Android app: a foreground service keeps network access alive with the screen off, and shows a Pause button.
+  let qAskedNotif = false;
+  function qNative() {
+    if (!AzanNative) return;
+    if (qCur && qOn) {
+      if (!qAskedNotif) { qAskedNotif = true; AzanNative.requestNotifications().catch(() => {}); }
+      AzanNative.quranPlaying({
+        title: `${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`,
+        text: reciter().name,
+      }).catch(() => {});
+    } else AzanNative.quranStopped().catch(() => {});
+  }
+  if (AzanNative) AzanNative.addListener("quranControl", (d) => { if (d && d.action === "pause") qPause(); }).catch(() => {});
+  function qPause() {
+    if (qa && !qa.paused) qa.pause();
+    qOn = false; renderQPlayer(); qNative();
+  }
+  function qResume() {
+    if (!qa) return;
+    qOn = true;
+    qa.play().catch(() => { qOn = false; renderQPlayer(); qNative(); });
+    renderQPlayer(); qNative();
+  }
+  function qStopAll() {
+    if (qa) { qa.onended = qa.onerror = null; qa.pause(); }
+    qa = qpre = null; qCur = null; qOn = false;
+    markPlaying(false); renderQPlayer(); qNative();
+  }
+  function markPlaying(scroll) {
+    const col = $("qRead");
+    col.querySelectorAll(".playing").forEach((x) => x.classList.remove("playing"));
+    if (!qCur || qMode !== "read" || qCur.s !== qSurah) return;
+    const el = col.querySelector(`[data-v="${qCur.v}"]`);
+    if (!el) return;
+    el.classList.add("playing");
+    if (scroll && $("quranDlg").open) {
+      const r = el.getBoundingClientRect(), b = $("qBody").getBoundingClientRect();
+      if (r.top < b.top + 20 || r.bottom > b.bottom - 20) el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+  function renderQPlayer() {
+    $("qPlayer").hidden = !(qMode === "read" || qCur);
+    $("qPlayIcon").setAttribute("d", qOn ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l12 7-12 7z");
+    $("qPlay").setAttribute("aria-label", qOn ? "Pause recitation" : "Play recitation");
+    let st;
+    if (qCur) st = `${qOn ? "Playing" : "Paused"} · ${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`;
+    else if (qSel !== null) st = qSel === 0 ? "Play from the Bismillah" : `Play from ayah ${qSel}`;
+    else st = "Tap an ayah to start from it";
+    $("qStatus").textContent = st;
+    $("quranPillText").textContent = qCur && qOn ? `Listening · ${chap(qCur.s).tr}` : "Quran";
+  }
+  function qMedia() {
+    if (!("mediaSession" in navigator) || !qCur || typeof MediaMetadata === "undefined") return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`,
+        artist: reciter().name, album: "Quran",
+        artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+      });
+      navigator.mediaSession.setActionHandler("play", qResume);
+      navigator.mediaSession.setActionHandler("pause", qPause);
+      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = qCur && qNextOf(qCur); if (n) qPlayFrom(n); });
+      navigator.mediaSession.setActionHandler("previoustrack", () => { if (qCur && qCur.v > 1) qPlayFrom({ s: qCur.s, v: qCur.v - 1 }); });
+    } catch (e) {}
+  }
+
+  $("qPlay").addEventListener("click", () => {
+    if (qOn) return qPause();
+    if (qCur && !qa) return qPlayFrom(qCur); // reciter changed while paused
+    if (qa && qCur && qSel === null && (qMode !== "read" || qCur.s === qSurah)) return qResume();
+    if (qMode !== "read") return;
+    let p;
+    if (qSel !== null) p = { s: qSurah, v: qSel };
+    else if (QS.last && QS.last.s === qSurah && QS.last.v > 1) p = { s: qSurah, v: QS.last.v };
+    else p = qStartOf(qSurah);
+    qSel = null;
+    $("qRead").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel"));
+    qPlayFrom(p);
+  });
+  $("qReciter").append(...RECITERS.map((r) => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; return o; }));
+  $("qReciter").value = QS.reciter;
+  $("qReciter").addEventListener("change", (e) => {
+    QS.reciter = e.target.value; save();
+    qpre = null;
+    if (qCur && qOn) qPlayFrom(qCur);
+    else if (qa) { qa.onended = qa.onerror = null; qa = null; }
+  });
+  $("qSize").addEventListener("click", () => {
+    QS.size = (QS.size + 1) % Q_SIZES.length; save();
+    $("qRead").style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
+    const keep = QS.last && QS.last.s === qSurah && $("qRead").querySelector(`.ayah[data-v="${QS.last.v}"]`);
+    if (keep) keep.scrollIntoView({ block: "start" });
+    toast(`Text size ${QS.size + 1} of ${Q_SIZES.length}`);
+  });
+  $("qSearch").addEventListener("input", () => { if (QD) renderQList(); });
+  $("qContinue").addEventListener("click", () => { if (QS.last) openSurah(QS.last.s, QS.last.v); });
+  $("qBack").addEventListener("click", () => { if (qMode === "read") showQList(); else $("quranDlg").close(); });
+  $("quranPill").addEventListener("click", async () => {
+    open("quranDlg");
+    try { await loadQuran(); }
+    catch (e) { $("quranDlg").close(); toast("Couldn't load the Quran text. Try again."); return; }
+    if (qCur && (qMode !== "read" || qSurah !== qCur.s)) openSurah(qCur.s, Math.max(1, qCur.v));
+    else if (qMode !== "read") showQList();
+    else markPlaying(true);
+  });
+
+  // Android back button: from a surah go back to the list, close an open sheet, otherwise leave the app running.
   if (NATIVE) {
     const App = CAP.registerPlugin("App");
     App.addListener("backButton", () => {
       const d = document.querySelector("dialog[open]");
-      if (d) d.close(); else App.minimizeApp();
+      if (d && d.id === "quranDlg" && qMode === "read") showQList();
+      else if (d) d.close();
+      else App.minimizeApp();
     }).catch(() => {});
   }
 

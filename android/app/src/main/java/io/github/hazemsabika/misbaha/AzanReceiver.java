@@ -16,7 +16,8 @@ public class AzanReceiver extends BroadcastReceiver {
         if (at > 0 && now - at < LATE_LIMIT_MS) {
             AzanService.start(context,
                     intent.getStringExtra(AzanScheduler.EXTRA_NAME),
-                    intent.getStringExtra(AzanScheduler.EXTRA_TIME));
+                    intent.getStringExtra(AzanScheduler.EXTRA_TIME),
+                    intent.getStringExtra(AzanScheduler.EXTRA_SOUND));
         }
         AzanScheduler.scheduleNext(context, Math.max(now, at));
     }

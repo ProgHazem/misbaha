@@ -22,6 +22,7 @@ final class AzanScheduler {
     static final String EXTRA_AT = "at";     // epoch milliseconds
     static final String EXTRA_NAME = "name"; // e.g. "Asr"
     static final String EXTRA_TIME = "time"; // formatted local time, e.g. "2:35 PM"
+    static final String EXTRA_SOUND = "sound"; // azan voice id, e.g. "egypt"
 
     private AzanScheduler() {}
 
@@ -79,7 +80,8 @@ final class AzanScheduler {
         long at = next.optLong("t");
         intent.putExtra(EXTRA_AT, at)
                 .putExtra(EXTRA_NAME, next.optString("name", "Prayer"))
-                .putExtra(EXTRA_TIME, next.optString("time", ""));
+                .putExtra(EXTRA_TIME, next.optString("time", ""))
+                .putExtra(EXTRA_SOUND, next.optString("sound", ""));
         PendingIntent pi = PendingIntent.getBroadcast(c, REQUEST_ALARM, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

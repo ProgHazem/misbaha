@@ -1,6 +1,6 @@
 # Misbaha
 
-A tasbih counter with after-prayer, morning and evening azkar, prayer times and the azan.
+A tasbih counter with after-prayer, morning and evening azkar, prayer times with a choice of azan, and the Quran with recitation.
 
 - **Web app:** https://hazemsabika.github.io/misbaha/ (installable, works offline)
 - **Android app:** [misbaha.apk](https://github.com/hazemsabika/misbaha/releases/latest/download/misbaha.apk). It plays the azan at each prayer time even when the app is closed.
@@ -11,6 +11,14 @@ Prayer times are calculated on the device with [adhan-js](https://github.com/bat
 
 - **Web:** the azan plays only while the page is open.
 - **Android:** the app passes 30 days of prayer times to a native exact alarm (`AzanScheduler`). At each time `AzanReceiver` starts `AzanService`, which plays `res/raw/azan.mp3` on the alarm volume with a "Stop azan" notification, then arms the next alarm. `BootReceiver` re-arms after a reboot or app update. Opening the app refreshes the 30 days.
+
+Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi and Aaqib Azeez (`audio/azan-*.mp3`, and `res/raw/azan_*.mp3` in the Android app).
+
+## Quran
+
+- Text: the full Tanzil Uthmani text (6,236 ayahs) in `quran/quran.json`, bundled so reading works offline. The Bismillah at the start of each surah is shown as its own line; the text itself is not changed.
+- Recitation: streamed ayah by ayah from `cdn.islamic.network` (Abdul-Basit, Minshawi, Husary, Alafasy), so the playing ayah is highlighted. Needs an internet connection.
+- Android: while recitation plays, `QuranService` keeps the app in the foreground so playback continues with the screen off, and shows a notification with a Pause button.
 
 ## Building
 
@@ -27,5 +35,8 @@ When you change web files, bump `VERSION` in `sw.js` so installed web apps updat
 ## Credits
 
 - Azan recording: "The Adhan – Muslim Call to Prayer", recited by Aaqib Azeez, uploaded by Atcovi to [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used unmodified.
-- Fonts: Amiri and Jost (SIL Open Font License).
+- Quran text: [Tanzil Project](https://tanzil.net), Uthmani text, used verbatim under its [terms](https://tanzil.net/docs/text_license) (Creative Commons Attribution 3.0; changing the text is not allowed). The full Tanzil copyright notice is in `quran/quran.json` and shown in the app. Retrieved via the [quran-json](https://github.com/risan/quran-json) dataset, which confirms the Uthmani text is unmodified from Tanzil.
+- Quran recitations: streamed from [Al Quran Cloud](https://alquran.cloud)'s CDN (`cdn.islamic.network`).
+- Azan voices for Egypt, Makkah, Abdul-Basit and Minshawi: supplied by the app owner.
+- Fonts: Amiri, Amiri Quran and Jost (SIL Open Font License).
 - Libraries: adhan-js (MIT), Capacitor (MIT).
