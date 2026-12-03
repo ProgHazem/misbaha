@@ -113,7 +113,7 @@ async function quranCommand(m) {
 }
 async function quranState(m) {
   if (m.stopped) await chrome.storage.session.remove("quranNow");
-  else await chrome.storage.session.set({ quranNow: { s: m.s, v: m.v, playing: m.playing, title: m.title, reciter: m.reciter } });
+  else await chrome.storage.session.set({ quranNow: { s: m.s, v: m.v, playing: m.playing, title: m.title, reciter: m.reciter, queue: m.queue } });
 }
 
 chrome.alarms.onAlarm.addListener(async (a) => {

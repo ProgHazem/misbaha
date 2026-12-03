@@ -22,6 +22,16 @@ Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi 
 - Recitation: streamed ayah by ayah from `cdn.islamic.network` (Abdul-Basit, Minshawi, Husary, Alafasy), so the playing ayah is highlighted. Needs an internet connection.
 - Android: while recitation plays, `QuranService` keeps the app in the foreground so playback continues with the screen off, and shows a notification with a Pause button.
 
+## Daily Wird (memorisation plan)
+
+In the Quran screen, **Daily Wird** sets up a memorisation plan:
+
+- **Goal:** Juz Amma (short surahs first), the whole Quran from Juz Amma or from Al-Baqarah, or one surah.
+- **Daily amount:** about 3 lines, 5 lines, half a page or a page, and which days add new memorisation (other days are review only). The plan shows an estimated finish date.
+- **Each day:** one new portion, the last 5 portions again, and a rotation through all older ones (each comes back within about a month). Portions marked "Needs work" come back daily until they are recited well.
+- **Practice:** each ayah is recited 1, 3, 5 or 10 times, then the whole portion once. Text can be shown, reduced to the first word of each ayah, or hidden for recall.
+- Portions are whole ayahs and follow surah boundaries. Progress is stored as memorised ayahs, so a missed day only delays the plan and a changed plan keeps everything already memorised.
+
 ## Building
 
 ```sh

@@ -403,6 +403,25 @@
   .ayah.sel { background: var(--chip); box-shadow: 0 0 0 1px var(--line); }
   .ayah.playing, .q-bism.playing { background: var(--hl); }
   .ayah .anum { color: var(--accent-text); white-space: nowrap; }
+  /* wird */
+  #qWird section > h3 { margin: 10px 0 4px; font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  #qWird .note { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+  #qWird .tile b { font-size: 1.5rem; }
+  .w-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; padding: 4px 0; }
+  .w-open b { font-weight: 400; font-size: 1rem; }
+  .w-open small { color: var(--muted); font-size: .78rem; }
+  .w-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+  .w-done .w-open b { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--gold); }
+  .w-complete, .w-est { margin: 0; padding: 12px 16px; border: 1px solid var(--gold); border-radius: 14px; background: var(--chip); line-height: 1.5; }
+  .w-tools { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .w-tools .seg { align-self: flex-start; }
+  .w-tools .seg button { padding: 0 12px; }
+  .w-text { display: flex; flex-direction: column; gap: 8px; }
+  .w-surah { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: .78rem; letter-spacing: .05em; }
+  .w-text:not([data-veil="show"]) .ayah { background: var(--chip); box-shadow: 0 0 0 1px var(--line); }
+  .w-text:not([data-veil="show"]) .ayah.playing { background: var(--hl); }
+  .w-text:not([data-veil="show"]) .ayah:not(.shown) .w-rest, .w-text[data-veil="hide"] .ayah:not(.shown) .w-first { opacity: 0; }
+  .w-actions { justify-content: center; margin-top: 8px; }
   .q-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
   .q-credit { font-size: .74rem; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
   .q-credit summary { cursor: pointer; }
@@ -480,6 +499,10 @@
     <button class="pray-pill" id="quranPill" type="button" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg>
       <span id="quranPillText">Quran</span>
+    </button>
+    <button class="pray-pill" id="wirdPill" type="button" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
+      <span id="wirdPillText">Wird</span>
     </button>
   </div>
 
@@ -731,6 +754,10 @@
     </header>
     <div class="q-body" id="qBody">
       <div class="q-col" id="qList">
+        <button class="q-continue" id="qWirdBtn" type="button">
+          <span><small>Daily Wird</small><b id="qWirdText">Memorise the Quran, a little every day</b></span>
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
         <button class="q-continue" id="qContinue" type="button" hidden>
           <span><small>Continue reading</small><b id="qContinueText"></b></span>
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -746,6 +773,8 @@
         </details>
       </div>
       <div class="q-col" id="qRead" hidden></div>
+      <div class="q-col" id="qWird" hidden></div>
+      <div class="q-col" id="qPractice" hidden></div>
     </div>
     <footer class="q-player" id="qPlayer" hidden>
       <div class="q-info">
@@ -867,6 +896,7 @@
     history: obj(saved.history),
     prayer: obj(saved.prayer),
     quran: obj(saved.quran),
+    wird: obj(saved.wird),
   };
   // migrate v1 data: index-based position and a single-day total
   if (!saved.pos && Number.isInteger(saved.idx) && PRESETS[saved.idx]) state.pos.tasbih = PRESETS[saved.idx].id;
@@ -1917,22 +1947,29 @@
     $("qNone").hidden = list.length > 0;
     const L = QS.last;
     $("qContinue").hidden = !L || !!raw;
+    $("qWirdBtn").hidden = !!raw;
+    $("qWirdText").textContent = !W.goal ? "Memorise the Quran, a little every day"
+      : W.today && W.today.d === dayKey() ? (tasksLeft() ? `${tasksLeft()} left today` : "Done for today") : "Today's portion is ready";
     if (L) $("qContinueText").textContent = `${chap(L.s).tr} · Ayah ${L.v}`;
   }
 
-  function setQHead(read) {
-    $("qBackIcon").setAttribute("d", read ? "M15 6l-6 6 6 6" : "M6 6l12 12M18 6L6 18");
-    $("qBack").setAttribute("aria-label", read ? "Back to surah list" : "Close Quran");
-    $("qSize").hidden = !read;
-    $("qSpacer").hidden = read;
-    $("qList").hidden = read;
-    $("qRead").hidden = !read;
+  // screens: list of surahs, read a surah, wird (plan), practice (one portion of the plan)
+  function setQHead() {
+    const list = qMode === "list", text = qMode === "read" || qMode === "practice";
+    $("qBackIcon").setAttribute("d", list ? "M6 6l12 12M18 6L6 18" : "M15 6l-6 6 6 6");
+    $("qBack").setAttribute("aria-label", list ? "Close Quran" : "Back");
+    $("qSize").hidden = !text;
+    $("qSpacer").hidden = text;
+    $("qList").hidden = !list;
+    $("qRead").hidden = qMode !== "read";
+    $("qWird").hidden = qMode !== "wird";
+    $("qPractice").hidden = qMode !== "practice";
   }
   function showQList() {
     qMode = "list"; qSurah = 0; qSel = null;
     $("qTitle").textContent = "القرآن الكريم";
     $("qSub").textContent = "The Noble Quran · 114 surahs";
-    setQHead(false); renderQList(); renderQPlayer();
+    setQHead(); renderQList(); renderQPlayer();
     $("qBody").scrollTop = 0;
   }
 
@@ -1983,7 +2020,7 @@
 
     col.replaceChildren(...parts);
     col.style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
-    setQHead(true);
+    setQHead();
     const body = $("qBody");
     body.scrollTop = 0;
     if (v > 1) {
@@ -2022,6 +2059,7 @@
 
   /* recitation */
   let qa = null, qpre = null, qCur = null, qOn = false;
+  let qQueue = null; // { id, list: [{ s, v }], i } while practising a Wird portion; null = play on through the Quran
   const reciter = () => RECITERS.find((r) => r.id === QS.reciter) || RECITERS[0];
   const qKey = (p) => `${p.s}:${p.v}|${QS.reciter}`;
   const ayahUrl = (p) => {
@@ -2031,22 +2069,25 @@
   const qStartOf = (s) => ({ s, v: hasBism(s) ? 0 : 1 });
   const qNextOf = (p) => (p.v < chap(p.s).v.length ? { s: p.s, v: p.v + 1 } : p.s < 114 ? qStartOf(p.s + 1) : null);
 
+  const qPeek = () => (qQueue ? qQueue.list[qQueue.i + 1] || null : qNextOf(qCur));
+
   // Chrome extension: the recitation plays in the extension's hidden audio page, so it keeps going
   // after the popup closes. The popup sends commands and follows the "quran-state" messages it sends back.
   let qNowTitle = "";
   const qTitleOf = (s) => (QD ? chap(s).tr : qNowTitle || "Quran");
   const extQuran = (cmd, p) => {
     const r = reciter(), m = { type: "quran", cmd };
-    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => c.tr) });
+    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => c.tr), queue: qQueue });
     try { chrome.runtime.sendMessage(m).catch(() => {}); } catch (e) {}
   };
 
-  function qPlayFrom(p) {
+  function qPlayFrom(p, queue = null) {
     if (azanAudio && !azanAudio.paused) stopAzan();
+    qQueue = queue;
     if (EXT) {
       qCur = p; qOn = true;
       extQuran("play", p);
-      if (p.v > 0) setLast(p.s, p.v);
+      if (p.v > 0 && !qQueue) setLast(p.s, p.v);
       markPlaying(true); renderQPlayer();
       return;
     }
@@ -2060,10 +2101,11 @@
     qpre = null; qa = a;
     a.onended = () => {
       if (a !== qa) return;
-      const n = qNextOf(qCur);
-      if (!n) { qStopAll(); toast("Sadaqa Allahu al-Azim"); return; }
+      const n = qPeek();
+      if (!n) { const done = qQueue ? "Portion finished. Now try it with the text hidden." : "Sadaqa Allahu al-Azim"; qStopAll(); toast(done); return; }
+      if (qQueue) qQueue.i++;
       qCur = n;
-      if ($("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, 1);
+      if (!qQueue && $("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, 1);
       playCur();
     };
     a.onerror = () => {
@@ -2075,9 +2117,9 @@
       if (a !== qa || e.name === "AbortError") return;
       qOn = false; renderQPlayer(); qNative();
     });
-    const n = qNextOf(qCur);
+    const n = qPeek();
     if (n) { qpre = new Audio(ayahUrl(n)); qpre.preload = "auto"; qpre.dataset.key = qKey(n); }
-    if (qCur.v > 0) setLast(qCur.s, qCur.v);
+    if (qCur.v > 0 && !qQueue) setLast(qCur.s, qCur.v);
     markPlaying(true); renderQPlayer(); qMedia(); qNative();
   }
   // Android app: a foreground service keeps network access alive with the screen off, and shows a Pause button.
@@ -2106,16 +2148,16 @@
     renderQPlayer(); qNative();
   }
   function qStopAll() {
-    if (EXT) { extQuran("stop"); qCur = null; qOn = false; markPlaying(false); renderQPlayer(); return; }
+    if (EXT) { extQuran("stop"); qCur = null; qQueue = null; qOn = false; markPlaying(false); renderQPlayer(); return; }
     if (qa) { qa.onended = qa.onerror = null; qa.pause(); }
-    qa = qpre = null; qCur = null; qOn = false;
+    qa = qpre = null; qCur = null; qQueue = null; qOn = false;
     markPlaying(false); renderQPlayer(); qNative();
   }
   function markPlaying(scroll) {
-    const col = $("qRead");
-    col.querySelectorAll(".playing").forEach((x) => x.classList.remove("playing"));
-    if (!qCur || qMode !== "read" || qCur.s !== qSurah) return;
-    const el = col.querySelector(`[data-v="${qCur.v}"]`);
+    $("qBody").querySelectorAll(".playing").forEach((x) => x.classList.remove("playing"));
+    if (!qCur) return;
+    const el = qMode === "practice" ? $("qPractice").querySelector(`[data-s="${qCur.s}"][data-v="${qCur.v}"]`)
+      : qMode === "read" && qCur.s === qSurah ? $("qRead").querySelector(`[data-v="${qCur.v}"]`) : null;
     if (!el) return;
     el.classList.add("playing");
     if (scroll && $("quranDlg").open) {
@@ -2124,11 +2166,12 @@
     }
   }
   function renderQPlayer() {
-    $("qPlayer").hidden = !(qMode === "read" || qCur);
+    $("qPlayer").hidden = !(qMode === "read" || qMode === "practice" || qCur);
     $("qPlayIcon").setAttribute("d", qOn ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l12 7-12 7z");
     $("qPlay").setAttribute("aria-label", qOn ? "Pause recitation" : "Play recitation");
     let st;
     if (qCur) st = `${qOn ? "Playing" : "Paused"} · ${qTitleOf(qCur.s)} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`;
+    else if (qMode === "practice") st = W.rep > 1 ? `Each ayah ${W.rep} times, then all together` : "Plays the portion once";
     else if (qSel !== null) st = qSel === 0 ? "Play from the Bismillah" : `Play from ayah ${qSel}`;
     else st = "Tap an ayah to start from it";
     $("qStatus").textContent = st;
@@ -2137,12 +2180,12 @@
   if (EXT) {
     // follow the hidden player: ayah changes, pauses (e.g. for the azan), the end of the Quran
     const follow = (n) => {
-      if (!n || n.stopped) { qCur = null; qOn = false; }
+      if (!n || n.stopped) { qCur = null; qQueue = null; qOn = false; }
       else {
         const moved = !qCur || qCur.s !== n.s || qCur.v !== n.v;
-        qCur = { s: n.s, v: n.v }; qOn = !!n.playing; qNowTitle = n.title || qNowTitle;
+        qCur = { s: n.s, v: n.v }; qOn = !!n.playing; qQueue = n.queue || null; qNowTitle = n.title || qNowTitle;
         if (n.reciter && n.reciter !== QS.reciter && RECITERS.some((r) => r.id === n.reciter)) { QS.reciter = n.reciter; $("qReciter").value = n.reciter; }
-        if (moved && QD) {
+        if (moved && QD && !qQueue) {
           if (n.v > 0) setLast(n.s, n.v);
           if ($("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, Math.max(1, n.v));
         }
@@ -2163,16 +2206,20 @@
       });
       navigator.mediaSession.setActionHandler("play", qResume);
       navigator.mediaSession.setActionHandler("pause", qPause);
-      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = qCur && qNextOf(qCur); if (n) qPlayFrom(n); });
-      navigator.mediaSession.setActionHandler("previoustrack", () => { if (qCur && qCur.v > 1) qPlayFrom({ s: qCur.s, v: qCur.v - 1 }); });
+      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = qCur && qPeek(); if (n) { if (qQueue) qQueue.i++; qPlayFrom(n, qQueue); } });
+      navigator.mediaSession.setActionHandler("previoustrack", () => { if (qCur && !qQueue && qCur.v > 1) qPlayFrom({ s: qCur.s, v: qCur.v - 1 }); });
     } catch (e) {}
   }
 
   $("qPlay").addEventListener("click", () => {
     if (qOn) return qPause();
-    if (EXT && qCur && qSel === null && (qMode !== "read" || qCur.s === qSurah)) return qResume();
-    if (!EXT && qCur && !qa) return qPlayFrom(qCur); // reciter changed while paused
-    if (qa && qCur && qSel === null && (qMode !== "read" || qCur.s === qSurah)) return qResume();
+    // on a screen of its own text, Play means that text: resume only what belongs to it
+    const own = qMode === "practice" ? isPracticeQueue() : qMode === "read" ? !qQueue && qCur && qCur.s === qSurah && qSel === null : true;
+    if (qCur && own) {
+      if (EXT || qa) return qResume();
+      return qPlayFrom(qCur, qQueue); // reciter changed while paused
+    }
+    if (qMode === "practice") return playPractice();
     if (qMode !== "read") return;
     let p;
     if (qSel !== null) p = { s: qSurah, v: qSel };
@@ -2187,35 +2234,384 @@
   $("qReciter").addEventListener("change", (e) => {
     QS.reciter = e.target.value; save();
     qpre = null;
-    if (qCur && qOn) qPlayFrom(qCur);
+    if (qCur && qOn) qPlayFrom(qCur, qQueue);
     else if (qa) { qa.onended = qa.onerror = null; qa = null; }
   });
   $("qSize").addEventListener("click", () => {
     QS.size = (QS.size + 1) % Q_SIZES.length; save();
-    $("qRead").style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
-    const keep = QS.last && QS.last.s === qSurah && $("qRead").querySelector(`.ayah[data-v="${QS.last.v}"]`);
+    for (const id of ["qRead", "qPractice"]) $(id).style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
+    const keep = qMode === "read" && QS.last && QS.last.s === qSurah && $("qRead").querySelector(`.ayah[data-v="${QS.last.v}"]`);
     if (keep) keep.scrollIntoView({ block: "start" });
     toast(`Text size ${QS.size + 1} of ${Q_SIZES.length}`);
   });
   $("qSearch").addEventListener("input", () => { if (QD) renderQList(); });
   $("qContinue").addEventListener("click", () => { if (QS.last) openSurah(QS.last.s, QS.last.v); });
-  $("qBack").addEventListener("click", () => { if (qMode === "read") showQList(); else $("quranDlg").close(); });
+  $("qBack").addEventListener("click", () => { if (!qStepBack()) $("quranDlg").close(); });
   $("quranPill").addEventListener("click", async () => {
     open("quranDlg");
     try { await loadQuran(); }
     catch (e) { $("quranDlg").close(); toast("Couldn't load the Quran text. Try again."); return; }
-    if (qCur && (qMode !== "read" || qSurah !== qCur.s)) openSurah(qCur.s, Math.max(1, qCur.v));
-    else if (qMode !== "read") showQList();
+    if (qCur && !qQueue && (qMode !== "read" || qSurah !== qCur.s)) openSurah(qCur.s, Math.max(1, qCur.v));
+    else if (qMode === "list") showQList();
     else markPlaying(true);
   });
+
+  /* ---------- Wird: daily memorisation plan ---------- */
+  // Each day: one new portion, the last few portions again, and a rotation through everything older.
+  // Progress is kept as memorised ayah ranges, so a missed day or a changed plan never skips or loses anything.
+  const W = state.wird;
+  const WORDS_PER_LINE = 8.6; // Madinah mushaf: about 77,400 words over 604 pages of 15 lines
+  const W_GOALS = [
+    ["amma", "Juz Amma, short surahs first"],
+    ["end", "Whole Quran, starting from Juz Amma"],
+    ["start", "Whole Quran, starting from Al-Baqarah"],
+    ["surah", "One surah"],
+  ];
+  const W_LINES = [[3, "3 lines"], [5, "5 lines"], [7.5, "Half page"], [15, "1 page"]];
+  const W_DAYS = [[6, "Sat"], [0, "Sun"], [1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"]];
+  const W_REPS = [1, 3, 5, 10];
+  const W_RECENT = 5, W_CYCLE = 30; // recent portions reviewed daily; days to get through the older ones
+  if (!W_GOALS.some((g) => g[0] === W.goal)) W.goal = "";
+  if (!W_LINES.some((l) => l[0] === W.lines)) W.lines = 3;
+  if (!(Number.isInteger(W.surah) && W.surah >= 1 && W.surah <= 114)) W.surah = 67;
+  if (!W_REPS.includes(W.rep)) W.rep = 3;
+  W.days = Array.isArray(W.days) ? W.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : [];
+  if (!W.days.length) W.days = [0, 1, 2, 3, 4, 5, 6];
+  W.parts = Array.isArray(W.parts) ? W.parts.filter((p) => p && Array.isArray(p.g) && p.g.length) : [];
+  W.log = obj(W.log);
+  if (!Number.isInteger(W.seq)) W.seq = W.parts.reduce((m, p) => Math.max(m, p.id || 0), 0);
+  if (!(W.today && W.today.d && Array.isArray(W.today.rv) && W.today.done && W.today.prev)) W.today = null;
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; };
+
+  const wordsIn = (s, v) => verseText(s, v).split(" ").filter((w) => /[ء-يٱ]/.test(w)).length;
+  const goalSurahs = (goal, surah) => {
+    const down = (a, b) => Array.from({ length: a - b + 1 }, (_, i) => a - i);
+    if (goal === "amma") return down(114, 78);
+    if (goal === "end") return [1, ...down(114, 2)];
+    if (goal === "surah") return [surah];
+    return down(114, 1).reverse();
+  };
+  const ayahsOf = (g) => g.flatMap(([s, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => ({ s, v: a + i })));
+  const countOf = (g) => g.reduce((n, [, a, b]) => n + b - a + 1, 0);
+  const knownSet = () => new Set(W.parts.flatMap((p) => ayahsOf(p.g).map((x) => x.s * 1000 + x.v)));
+
+  function remaining(plan) {
+    const known = knownSet(), out = [];
+    for (const s of goalSurahs(plan.goal, plan.surah))
+      for (let v = 1; v <= chap(s).v.length; v++) if (!known.has(s * 1000 + v)) out.push({ s, v });
+    return out;
+  }
+  // Whole ayahs, close to the chosen length, always at least one. Portions follow surah boundaries:
+  // a short surah that fits is taken whole, a full portion stops where a surah ends rather than
+  // taking one ayah of the next, and a small tail of a surah is not left for another day.
+  function cut(list, i, lines) {
+    const target = lines * WORDS_PER_LINE;
+    const restOfSurah = (j) => { let k = j, w = 0; while (k < list.length && list[k].s === list[j].s) w += wordsIn(list[k].s, list[k++].v); return { k, w }; };
+    let sum = 0, j = i;
+    while (j < list.length) {
+      if (j > i && list[j].s !== list[j - 1].s) {
+        const r = restOfSurah(j);
+        if (sum + r.w <= target * (sum < target * 0.4 ? 1.6 : 1.25)) { sum += r.w; j = r.k; continue; }
+        if (sum >= target * 0.4) break;
+      }
+      const w = wordsIn(list[j].s, list[j].v);
+      if (j > i && sum + w / 2 > target) {
+        const r = restOfSurah(j);
+        if (list[j].s === list[j - 1].s && r.w <= target * 0.4) j = r.k;
+        break;
+      }
+      sum += w; j++;
+    }
+    return j;
+  }
+  function toRanges(list) {
+    const g = [];
+    for (const { s, v } of list) {
+      const l = g[g.length - 1];
+      if (l && l[0] === s && l[2] === v - 1) l[2] = v; else g.push([s, v, v]);
+    }
+    return g;
+  }
+  const nextPortion = () => { const r = remaining(W); return r.length ? toRanges(r.slice(0, cut(r, 0, W.lines))) : null; };
+  const rangeName = ([s, a, b]) => (a === 1 && b === chap(s).v.length ? chap(s).tr : `${chap(s).tr} ${a === b ? a : `${a}–${b}`}`);
+  const portionName = (g) => (g.length <= 2 ? g.map(rangeName).join(", ") : `${rangeName(g[0])} to ${rangeName(g[g.length - 1])}`);
+  const nAyahs = (n) => `${fmtN(n)} ${n === 1 ? "ayah" : "ayahs"}`;
+
+  function estimate(plan) {
+    const r = remaining(plan);
+    let portions = 0;
+    for (let i = 0; i < r.length; i = cut(r, i, plan.lines)) portions++;
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    if (W.today && W.today.d === dayKey() && W.today.done.new) d.setDate(d.getDate() + 1);
+    for (let left = portions; left > 0;) { if (plan.days.includes(d.getDay())) left--; if (left > 0) d.setDate(d.getDate() + 1); }
+    return { portions, ayahs: r.length, end: d };
+  }
+  const fmtEnd = (d) => d.toLocaleDateString(undefined, { month: "short", year: "numeric", ...(d - Date.now() < 120 * 864e5 ? { day: "numeric" } : {}) });
+
+  // Today's tasks are fixed once per day, so the list doesn't shift while you work through it.
+  function ensureToday() {
+    if (W.today && W.today.d === dayKey()) return;
+    const weak = W.parts.filter((p) => p.w).slice(0, 5);
+    const recent = W.parts.slice(-W_RECENT).filter((p) => !weak.includes(p));
+    const older = W.parts.filter((p) => !weak.includes(p) && !recent.includes(p)).sort((a, b) => ((a.r || a.d) < (b.r || b.d) ? -1 : (a.r || a.d) > (b.r || b.d) ? 1 : a.id - b.id));
+    const turn = older.slice(0, Math.max(2, Math.ceil(older.length / W_CYCLE)));
+    W.today = { d: dayKey(), nw: W.days.includes(new Date().getDay()) ? nextPortion() : null, rv: [...weak, ...recent, ...turn].map((p) => p.id), done: {}, prev: {} };
+    save();
+  }
+  const partOf = (id) => W.parts.find((p) => p.id === id);
+  const tasksLeft = () => (W.today.nw && !W.today.done.new ? 1 : 0) + W.today.rv.filter((id) => !W.today.done[id]).length;
+  function logDay() {
+    const any = Object.keys(W.today.done).length > 0;
+    if (any && tasksLeft() === 0) W.log[W.today.d] = 1; else delete W.log[W.today.d];
+  }
+  function wirdStreak() {
+    let n = 0;
+    const d = new Date();
+    if (!W.log[dayKey(d)]) d.setDate(d.getDate() - 1); // today can still be finished
+    for (let i = 0; i < 3660; i++, d.setDate(d.getDate() - 1)) {
+      if (W.log[dayKey(d)]) n++;
+      else if (W.days.includes(d.getDay())) break; // a rest day neither counts nor breaks the streak
+    }
+    return n;
+  }
+
+  function finishNew(known) {
+    const part = { id: ++W.seq, g: W.today.nw, d: dayKey(), w: 0 };
+    W.parts.push(part);
+    if (known) W.today.nw = nextPortion();
+    else { W.today.done.new = 1; W.today.prev.new = part.id; }
+    logDay(); save(); renderWirdPill();
+  }
+  function finishReview(id, weak) {
+    const p = partOf(id);
+    if (!p) return;
+    if (!W.today.done[id]) W.today.prev[id] = { r: p.r || "", w: p.w };
+    p.r = dayKey(); p.w = weak ? 1 : 0;
+    W.today.done[id] = 1;
+    logDay(); save(); renderWirdPill();
+  }
+  function undoTask(key) {
+    if (key === "new") W.parts = W.parts.filter((p) => p.id !== W.today.prev.new);
+    else { const p = partOf(key), b = W.today.prev[key]; if (p && b) { p.r = b.r; p.w = b.w; } }
+    delete W.today.done[key]; delete W.today.prev[key];
+    logDay(); save(); renderWirdPill(); renderWird();
+  }
+
+  function renderWirdPill() {
+    const on = !!W.goal;
+    $("wirdPill").hidden = !on;
+    if (!on) return;
+    const n = W.today && W.today.d === dayKey() ? tasksLeft() : -1;
+    $("wirdPillText").textContent = n < 0 ? "Today's Wird" : n ? `Wird · ${n} left` : "Wird done";
+  }
+
+  function showWird() {
+    qMode = "wird"; qSurah = 0; qSel = null; practice = null;
+    $("qTitle").textContent = "الوِرد اليومي";
+    $("qSub").textContent = "Daily Wird · Memorise the Quran";
+    setQHead(); renderWird(); renderQPlayer();
+    $("qBody").scrollTop = 0;
+  }
+  let wEditing = false;
+  function renderWird() {
+    if (!W.goal || wEditing) return renderWirdForm();
+    ensureToday(); renderWirdPill();
+    const T = W.today, est = estimate(W);
+    const total = goalSurahs(W.goal, W.surah).reduce((n, s) => n + chap(s).v.length, 0);
+    const pct = Math.floor(((total - est.ayahs) / total) * 100);
+
+    const tiles = el("div", "tiles");
+    const streak = wirdStreak();
+    [[fmtN(knownSet().size), "Ayahs memorised"], [`${pct}%`, "Of your goal"], [streak, streak === 1 ? "Day streak" : "Days streak"],
+      [est.portions ? fmtEnd(est.end) : "Complete", est.portions ? "Finish at this pace" : "Goal reached"]].forEach(([b, s]) => {
+      const t = el("div", "tile"); t.append(el("b", "", b), el("span", "", s)); tiles.append(t);
+    });
+
+    const row = (key, g, sub, done) => {
+      const li = el("li"), name = btn("w-open", undefined, () => openPractice(key));
+      name.append(el("b", "", portionName(g)), el("small", "", sub));
+      li.className = done ? "w-done" : "";
+      li.append(name, done ? btn("chip", "Undo", () => undoTask(key)) : btn("chip solid", key === "new" ? "Learn" : "Review", () => openPractice(key)));
+      return li;
+    };
+    const section = (title, ...kids) => { const s = el("section"); s.append(el("h3", "", title), ...kids); return s; };
+    const list = (...rows) => { const u = el("ul", "list"); u.append(...rows); return u; };
+
+    const parts = [tiles];
+    if (T.nw) parts.push(section("New today", list(row("new", T.nw, nAyahs(countOf(T.nw)), !!T.done.new))));
+    else parts.push(section("New today", el("p", "note", est.portions ? "Rest day: review only." : "You have memorised everything in this goal. Keep reviewing, or choose a new goal below.")));
+    const rv = T.rv.map(partOf).filter(Boolean);
+    parts.push(section("Review", rv.length
+      ? list(...rv.map((p) => row(p.id, p.g, `${nAyahs(countOf(p.g))}${p.w ? " · Needs work" : ""}`, !!T.done[p.id])))
+      : el("p", "note", "Nothing to review yet. Portions you memorise come back here from the next day.")));
+    if (Object.keys(T.done).length && tasksLeft() === 0) parts.push(el("p", "w-complete", "Today's Wird is complete."));
+    const foot = el("div", "row");
+    foot.append(btn("chip", "Change plan", () => { wEditing = true; renderWird(); $("qBody").scrollTop = 0; }));
+    parts.push(foot);
+    $("qWird").replaceChildren(...parts);
+  }
+
+  function renderWirdForm() {
+    const plan = { goal: W.goal || "amma", surah: W.surah, lines: W.lines, days: [...W.days] };
+    const intro = el("p", "note", "Choose a goal and a small daily amount. Each day gives you one new portion and the older ones to review. If you miss a day, your portion waits for you.");
+    const field = (label, ctl) => { const l = el("label", "field"); l.append(el("span", "", label), ctl); return l; };
+    const select = (id, opts, val) => { const s = el("select"); s.id = id; s.append(...opts.map(([v, t]) => { const o = el("option", "", t); o.value = v; return o; })); s.value = val; return s; };
+    const goal = select("wGoal", W_GOALS, plan.goal);
+    const surah = select("wSurah", QD.chapters.map((c) => [c.n, `${c.n}. ${c.tr}`]), plan.surah);
+    const surahField = field("Surah", surah);
+    const group = (label, opts, isOn, onPick) => {
+      const f = el("div", "field"), r = el("div", "row"), bs = [];
+      r.setAttribute("role", "group"); r.setAttribute("aria-label", label);
+      const paint = () => bs.forEach(([b, v]) => { b.classList.toggle("solid", isOn(v)); b.setAttribute("aria-pressed", String(isOn(v))); });
+      opts.forEach(([v, t]) => { const b = btn("chip", t, () => { onPick(v); paint(); update(); }); bs.push([b, v]); r.append(b); });
+      paint(); f.append(el("span", "", label), r);
+      return f;
+    };
+    const amount = group("New each day, about", W_LINES, (v) => plan.lines === v, (v) => { plan.lines = v; });
+    const days = group("Days for new memorisation", W_DAYS, (v) => plan.days.includes(v), (v) => {
+      if (!plan.days.includes(v)) plan.days.push(v);
+      else if (plan.days.length > 1) plan.days = plan.days.filter((d) => d !== v);
+    });
+    const est = el("p", "w-est");
+    const update = () => {
+      plan.goal = goal.value; plan.surah = Number(surah.value);
+      surahField.hidden = plan.goal !== "surah";
+      const e = estimate(plan);
+      est.textContent = e.portions ? `${nAyahs(e.ayahs)} to go in ${fmtN(e.portions)} ${e.portions === 1 ? "portion" : "portions"}, finishing around ${fmtEnd(e.end)}.` : "You have already memorised all of this.";
+    };
+    goal.addEventListener("change", update); surah.addEventListener("change", update);
+    update();
+    const foot = el("div", "row");
+    foot.append(btn("chip solid", W.goal ? "Save plan" : "Start my Wird", () => {
+      Object.assign(W, plan); wEditing = false;
+      // keep what is already done today; only an unfinished new portion follows the new plan
+      if (W.today && W.today.d === dayKey() && !W.today.done.new) W.today.nw = W.days.includes(new Date().getDay()) ? nextPortion() : null;
+      save(); renderWird(); $("qBody").scrollTop = 0;
+    }));
+    if (W.goal) {
+      foot.append(btn("chip", "Cancel", () => { wEditing = false; renderWird(); }));
+      let armedW = false;
+      const del = btn("chip danger", "Remove plan", () => {
+        if (!armedW) { armedW = true; del.textContent = "Tap again to erase plan and progress"; setTimeout(() => { armedW = false; del.textContent = "Remove plan"; }, 3500); return; }
+        Object.assign(W, { goal: "", parts: [], log: {}, today: null, seq: 0 });
+        wEditing = false; save(); renderWirdPill(); renderWird();
+      });
+      foot.append(del);
+    }
+    $("qWird").replaceChildren(intro, field("Goal", goal), surahField, amount, days, est, foot,
+      el("p", "note", "Lines are approximate and portions always end at the end of an ayah. Recite to a teacher when you can: an app can't hear mistakes in tajweed."));
+  }
+
+  /* practice: listen with repetition, then hide the text and recite */
+  let practice = null, veil = "show";
+  function practiceQueue(from) {
+    const ay = ayahsOf(practice.g), list = [];
+    ay.forEach((p) => {
+      if (p.v === 1 && hasBism(p.s)) list.push({ s: p.s, v: 0 });
+      for (let i = 0; i < W.rep; i++) list.push(p);
+    });
+    if (W.rep > 1 && ay.length > 1) list.push(...ay); // then the whole portion once, joined up
+    const i = from ? Math.max(0, list.findIndex((p) => p.s === from.s && p.v === from.v)) : 0;
+    return { id: `${practice.key}:${JSON.stringify(practice.g)}`, list, i };
+  }
+  const isPracticeQueue = () => !!(practice && qQueue && qQueue.id === `${practice.key}:${JSON.stringify(practice.g)}`);
+  const playPractice = (from) => { const q = practiceQueue(from); qPlayFrom(q.list[q.i], q); };
+
+  function openPractice(key) {
+    const g = key === "new" ? W.today.nw : (partOf(key) || {}).g;
+    if (!g) return;
+    practice = { key, g }; qMode = "practice"; qSurah = 0; qSel = null; veil = key === "new" ? "show" : "first";
+    $("qTitle").textContent = key === "new" ? "حفظ جديد" : "مراجعة";
+    $("qSub").textContent = `${key === "new" ? "New" : "Review"} · ${portionName(g)}`;
+
+    const seg = (label, opts, get, set) => {
+      const w = el("div", "field"), s = el("div", "seg"), bs = [];
+      s.setAttribute("role", "group"); s.setAttribute("aria-label", label);
+      const paint = () => bs.forEach(([b, v]) => b.setAttribute("aria-pressed", String(get() === v)));
+      opts.forEach(([v, t]) => { const b = btn("", t, () => { set(v); paint(); }); bs.push([b, v]); s.append(b); });
+      paint(); w.append(el("span", "", label), s);
+      return w;
+    };
+    const text = el("div", "w-text");
+    const applyVeil = () => { text.dataset.veil = veil; text.querySelectorAll(".shown").forEach((x) => x.classList.remove("shown")); };
+    const tools = el("div", "w-tools");
+    tools.append(
+      seg("Repeat each ayah", W_REPS.map((n) => [n, `${n}×`]), () => W.rep, (n) => {
+        W.rep = n; save();
+        if (isPracticeQueue() && qOn) playPractice(qCur); else if (isPracticeQueue()) qStopAll(); else renderQPlayer();
+      }),
+      seg("Text", [["show", "Show"], ["first", "First word"], ["hide", "Hide"]], () => veil, (v) => { veil = v; applyVeil(); }));
+
+    g.forEach(([s, a, b]) => {
+      text.append(el("p", "w-surah", `${chap(s).n}. ${chap(s).tr}`));
+      const sb = a === 1 ? splitBism(s) : null;
+      if (sb) { const p = el("p", "q-bism", sb.bism); p.lang = "ar"; p.dir = "rtl"; p.dataset.s = s; p.dataset.v = 0; text.append(p); }
+      const p = el("p", "q-text"); p.lang = "ar"; p.dir = "rtl";
+      for (let v = a; v <= b; v++) {
+        const sp = el("span", "ayah"), t = verseText(s, v), k = t.indexOf(" ");
+        sp.dataset.s = s; sp.dataset.v = v;
+        sp.append(el("span", "w-first", k < 0 ? t : t.slice(0, k)), el("span", "w-rest", `${k < 0 ? "" : t.slice(k)} `), el("span", "anum", "۝" + arNum(v)));
+        p.append(sp, " ");
+      }
+      text.append(p);
+    });
+    text.addEventListener("click", (e) => {
+      const x = e.target.closest(".ayah, .q-bism");
+      if (!x) return;
+      if (veil !== "show" && x.classList.contains("ayah")) { x.classList.toggle("shown"); return; }
+      playPractice({ s: Number(x.dataset.s), v: Number(x.dataset.v) });
+    });
+    applyVeil();
+
+    const foot = el("div", "row w-actions");
+    const back = () => { if (isPracticeQueue()) qStopAll(); showWird(); };
+    if (key === "new" && !W.today.done.new) {
+      foot.append(
+        btn("chip solid", "I memorised it", () => { finishNew(false); back(); toast("Portion memorised"); }),
+        btn("chip", "I already know this", () => {
+          if (isPracticeQueue()) qStopAll();
+          finishNew(true);
+          if (W.today.nw) { openPractice("new"); toast("Added to your review. Here is the next portion."); } else showWird();
+        }));
+    } else if (key !== "new") {
+      foot.append(
+        btn("chip solid", "Recited well", () => { finishReview(key, false); back(); }),
+        btn("chip", "Needs work", () => { finishReview(key, true); back(); toast("It will come back every day until it is strong"); }));
+    }
+    $("qPractice").replaceChildren(tools, text, foot);
+    $("qPractice").style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
+    setQHead(); markPlaying(false); renderQPlayer();
+    $("qBody").scrollTop = 0;
+  }
+
+  async function openWird() {
+    open("quranDlg");
+    try { await loadQuran(); }
+    catch (e) { $("quranDlg").close(); toast("Couldn't load the Quran text. Try again."); return; }
+    showWird();
+  }
+  $("wirdPill").addEventListener("click", openWird);
+  $("qWirdBtn").addEventListener("click", showWird);
+
+  // one step back inside the Quran screen; false when there is nowhere to go but out
+  function qStepBack() {
+    if (qMode === "practice") showWird();
+    else if (qMode === "wird" && wEditing) { wEditing = false; renderWird(); }
+    else if (qMode !== "list") showQList();
+    else return false;
+    return true;
+  }
 
   // Android back button: from a surah go back to the list, close an open sheet, otherwise leave the app running.
   if (NATIVE) {
     const App = CAP.registerPlugin("App");
     App.addListener("backButton", () => {
       const d = document.querySelector("dialog[open]");
-      if (d && d.id === "quranDlg" && qMode === "read") showQList();
-      else if (d) d.close();
+      if (d && d.id === "quranDlg" && qStepBack()) return;
+      if (d) d.close();
       else App.minimizeApp();
     }).catch(() => {});
   }
@@ -2224,7 +2620,7 @@
   let lastDay = dayKey();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
-    if (dayKey() !== lastDay) { lastDay = dayKey(); setCol(state.col, { quiet: true }); }
+    if (dayKey() !== lastDay) { lastDay = dayKey(); setCol(state.col, { quiet: true }); renderWirdPill(); if (QD && qMode === "wird") renderWird(); }
     renderPill(); checkWebAzan(); scheduleNative();
   });
 
@@ -2233,6 +2629,7 @@
   renderSound();
   setCol(state.col, { quiet: true });
   renderPill();
+  renderWirdPill();
   checkWebAzan();
   scheduleNative();
 })();
