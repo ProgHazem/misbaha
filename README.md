@@ -1,6 +1,6 @@
 # Misbaha
 
-A tasbih counter with after-prayer, morning and evening azkar, prayer times with a choice of azan, and the Quran with recitation.
+A tasbih counter with after-prayer, morning, evening, before-sleep and waking-up azkar, prayer times with a choice of azan, and the Quran with recitation.
 
 - **Web app:** https://proghazem.github.io/misbaha/ (installable, works offline)
 - **Android app:** [misbaha.apk](https://github.com/ProgHazem/misbaha/releases/latest/download/misbaha.apk). It plays the azan at each prayer time even when the app is closed.

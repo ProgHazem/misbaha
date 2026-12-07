@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misbaha Azkar</title>
-<meta name="description" content="A tap-to-count tasbih for daily, after-prayer, morning and evening azkar.">
+<meta name="description" content="A tap-to-count tasbih for daily, after-prayer, morning, evening, sleep and waking azkar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -134,7 +134,9 @@
   .tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
   @media (max-width: 460px) {
     .top { flex-wrap: wrap; row-gap: 10px; }
-    .tabs { order: 3; margin: 0 auto; flex-wrap: nowrap; }
+    .tabs { order: 3; margin: 0 auto; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; }
     /* always break before the tabs, even when (shorter) Arabic labels would fit beside the icons */
     .top::after { content: ""; order: 2; flex-basis: 100%; height: 0; margin-top: -10px; }
     .tabs button { padding: 0 10px; }
@@ -909,11 +911,46 @@
     ["tahlil", TAHLIL10], ["bihamdihi", BIHAMDIHI],
   ]);
 
+  // Before sleep and on waking (Hisn al-Muslim; Quran text from Tanzil, simple script).
+  const SLEEP = tag("sl", [
+    ["kursi", KURSI],
+    ["baqarah", { ar: "آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+      nm: "خواتيم سورة البقرة", tr: "Amana ar-Rasul", en: "The last two verses of Al-Baqarah — 2:285–286. Whoever recites them at night, they suffice him", target: 1, ayat: [{ s: 2, v: 285 }, { s: 2, v: 286 }] }],
+    ["ikhlas", IKHLAS], ["falaq", FALAQ], ["nas", NAS],
+    ["wadatu", { ar: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+      nm: "باسمك ربي وضعت جنبي", tr: "Bismika rabbi wada'tu janbi", en: "In Your name, my Lord, I lie down and in Your name I rise. If You take my soul, have mercy on it; if You send it back, protect it as You protect Your righteous servants", target: 1 }],
+    ["qini", { ar: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+      nm: "اللهم قني عذابك", tr: "Allahumma qini 'adhabaka", en: "O Allah, protect me from Your punishment on the Day You resurrect Your servants", target: 3 }],
+    ["subhan", { ar: "سُبْحَانَ ٱللَّهِ", tr: "SubhanAllah", en: "Glory be to Allah", target: 33 }],
+    ["hamd", { ar: "ٱلْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", en: "All praise is due to Allah", target: 33 }],
+    ["akbar", { ar: "ٱللَّهُ أَكْبَرُ", tr: "Allahu Akbar", en: "Allah is the Greatest", target: 34 }],
+    ["amutu", { ar: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+      nm: "باسمك اللهم أموت وأحيا", tr: "Bismika Allahumma amutu wa ahya", en: "In Your name, O Allah, I die and I live", target: 1 }],
+    ["aslamtu", { ar: "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+      nm: "اللهم أسلمت نفسي إليك", tr: "Allahumma aslamtu nafsi ilayk", en: "O Allah, I submit myself to You, entrust my affair to You, turn my face to You and rely on You, in hope and in awe of You. There is no refuge and no escape from You except to You. I believe in Your Book that You revealed and Your Prophet whom You sent. Make these your last words", target: 1 }],
+  ]);
+  const WAKING = tag("wk", [
+    ["ahyana", { ar: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+      nm: "الحمد لله الذي أحيانا", tr: "Alhamdulillahil-ladhi ahyana", en: "Praise be to Allah who gave us life after He caused us to die, and to Him is the resurrection", target: 1 }],
+    ["taarra", { ar: TAHLIL_FULL + "، الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي",
+      nm: "لا إله إلا الله وحده… اللهم اغفر لي", tr: "La ilaha illallahu wahdahu … Allahummaghfir li", en: TAHLIL_EN + ". Praise be to Allah, glory be to Allah, there is no god but Allah, Allah is the Greatest, there is no power nor strength except through Allah. O Allah, forgive me. Said on waking in the night", target: 1 }],
+    ["afani", { ar: "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ",
+      nm: "الحمد لله الذي عافاني في جسدي", tr: "Alhamdulillahil-ladhi 'afani fi jasadi", en: "Praise be to Allah who gave health to my body, returned my soul to me, and allowed me to remember Him", target: 1 }],
+    ["imran1", { ar: "إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِأُولِي الْأَلْبَابِ ۝ الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ ۝ رَبَّنَا إِنَّكَ مَنْ تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ ۖ وَمَا لِلظَّالِمِينَ مِنْ أَنْصَارٍ ۝ رَبَّنَا إِنَّنَا سَمِعْنَا مُنَادِيًا يُنَادِي لِلْإِيمَانِ أَنْ آمِنُوا بِرَبِّكُمْ فَآمَنَّا ۚ رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الْأَبْرَارِ ۝ رَبَّنَا وَآتِنَا مَا وَعَدْتَنَا عَلَىٰ رُسُلِكَ وَلَا تُخْزِنَا يَوْمَ الْقِيَامَةِ ۗ إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ",
+      nm: "خواتيم آل عمران ١٩٠–١٩٤", tr: "Inna fi khalqis-samawati wal-ard", en: "The last ten verses of Al Imran, part 1 of 3 — 3:190–194", target: 1, ayat: [190, 191, 192, 193, 194].map((v) => ({ s: 3, v })) }],
+    ["imran2", { ar: "فَاسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّي لَا أُضِيعُ عَمَلَ عَامِلٍ مِنْكُمْ مِنْ ذَكَرٍ أَوْ أُنْثَىٰ ۖ بَعْضُكُمْ مِنْ بَعْضٍ ۖ فَالَّذِينَ هَاجَرُوا وَأُخْرِجُوا مِنْ دِيَارِهِمْ وَأُوذُوا فِي سَبِيلِي وَقَاتَلُوا وَقُتِلُوا لَأُكَفِّرَنَّ عَنْهُمْ سَيِّئَاتِهِمْ وَلَأُدْخِلَنَّهُمْ جَنَّاتٍ تَجْرِي مِنْ تَحْتِهَا الْأَنْهَارُ ثَوَابًا مِنْ عِنْدِ اللَّهِ ۗ وَاللَّهُ عِنْدَهُ حُسْنُ الثَّوَابِ",
+      nm: "خواتيم آل عمران ١٩٥", tr: "Fastajaba lahum rabbuhum", en: "The last ten verses of Al Imran, part 2 of 3 — 3:195", target: 1, ayat: [{ s: 3, v: 195 }] }],
+    ["imran3", { ar: "لَا يَغُرَّنَّكَ تَقَلُّبُ الَّذِينَ كَفَرُوا فِي الْبِلَادِ ۝ مَتَاعٌ قَلِيلٌ ثُمَّ مَأْوَاهُمْ جَهَنَّمُ ۚ وَبِئْسَ الْمِهَادُ ۝ لَٰكِنِ الَّذِينَ اتَّقَوْا رَبَّهُمْ لَهُمْ جَنَّاتٌ تَجْرِي مِنْ تَحْتِهَا الْأَنْهَارُ خَالِدِينَ فِيهَا نُزُلًا مِنْ عِنْدِ اللَّهِ ۗ وَمَا عِنْدَ اللَّهِ خَيْرٌ لِلْأَبْرَارِ ۝ وَإِنَّ مِنْ أَهْلِ الْكِتَابِ لَمَنْ يُؤْمِنُ بِاللَّهِ وَمَا أُنْزِلَ إِلَيْكُمْ وَمَا أُنْزِلَ إِلَيْهِمْ خَاشِعِينَ لِلَّهِ لَا يَشْتَرُونَ بِآيَاتِ اللَّهِ ثَمَنًا قَلِيلًا ۗ أُولَٰئِكَ لَهُمْ أَجْرُهُمْ عِنْدَ رَبِّهِمْ ۗ إِنَّ اللَّهَ سَرِيعُ الْحِسَابِ ۝ يَا أَيُّهَا الَّذِينَ آمَنُوا اصْبِرُوا وَصَابِرُوا وَرَابِطُوا وَاتَّقُوا اللَّهَ لَعَلَّكُمْ تُفْلِحُونَ",
+      nm: "خواتيم آل عمران ١٩٦–٢٠٠", tr: "La yaghurrannaka", en: "The last ten verses of Al Imran, part 3 of 3 — 3:196–200", target: 1, ayat: [196, 197, 198, 199, 200].map((v) => ({ s: 3, v })) }],
+  ]);
+
   const COLS = [
     { id: "tasbih", name: "Tasbih", tab: "Tasbih" },
     { id: "prayer", name: "After-prayer azkar", tab: "After prayer", guided: true, items: PRAYER },
     { id: "morning", name: "Morning azkar", tab: "Morning", guided: true, daily: true, items: MORNING },
     { id: "evening", name: "Evening azkar", tab: "Evening", guided: true, daily: true, items: EVENING },
+    { id: "sleep", name: "Before-sleep azkar", tab: "Sleep", guided: true, daily: true, items: SLEEP },
+    { id: "waking", name: "Waking-up azkar", tab: "Waking", guided: true, daily: true, items: WAKING },
   ];
   const TARGETS = [10, 33, 34, 100];
   const KEY = "misbaha.v1";
@@ -944,7 +981,8 @@
       reset: "Reset", resetArm: "Tap again to reset", targetTitle: "Change how many times to repeat", targetN: "Target {n}",
       soundOn: "Sound on", soundOff: "Sound off", install: "Install app", next: "Next", close: "Close",
       col_tasbih: "Tasbih", col_prayer: "After-prayer azkar", col_morning: "Morning azkar", col_evening: "Evening azkar",
-      tab_tasbih: "Tasbih", tab_prayer: "After prayer", tab_morning: "Morning", tab_evening: "Evening",
+      col_sleep: "Before-sleep azkar", col_waking: "Waking-up azkar",
+      tab_tasbih: "Tasbih", tab_prayer: "After prayer", tab_morning: "Morning", tab_evening: "Evening", tab_sleep: "Sleep", tab_waking: "Waking",
       complete: "Complete", ofN: "of {n}",
       metaGuided: "{set} · {n} of {total} complete · Today {today}", metaTasbih: "Today {today}", roundsOf: " · {rounds} of {name}",
       rounds: ({ n }) => plEn(n, "round", "rounds"),
@@ -1038,7 +1076,8 @@
       reset: "تصفير", resetArm: "اضغط مرة أخرى للتصفير", targetTitle: "غيّر عدد مرات التكرار", targetN: "العدد {n}",
       soundOn: "الصوت يعمل", soundOff: "الصوت مغلق", install: "تثبيت التطبيق", next: "التالي", close: "إغلاق",
       col_tasbih: "التسبيح", col_prayer: "أذكار بعد الصلاة", col_morning: "أذكار الصباح", col_evening: "أذكار المساء",
-      tab_tasbih: "التسبيح", tab_prayer: "بعد الصلاة", tab_morning: "الصباح", tab_evening: "المساء",
+      col_sleep: "أذكار النوم", col_waking: "أذكار الاستيقاظ",
+      tab_tasbih: "التسبيح", tab_prayer: "بعد الصلاة", tab_morning: "الصباح", tab_evening: "المساء", tab_sleep: "النوم", tab_waking: "الاستيقاظ",
       complete: "اكتمل", ofN: "من {n}",
       metaGuided: "{set} · اكتمل {n} من {total} · اليوم {today}", metaTasbih: "اليوم {today}", roundsOf: " · {rounds} من {name}",
       rounds: ({ n }) => plAr(n, "جولة واحدة", "جولتان", "جولات", "جولة"),
@@ -1204,7 +1243,7 @@
   const isGuided = () => !!col().guided;
 
   const targetOf = (z) => (z.id.includes("-") && !z.id.startsWith("c-") ? z.target : validTarget(state.targets[z.id]) ? state.targets[z.id] : z.target);
-  const dailyIds = new Set(MORNING.concat(EVENING).map((z) => z.id));
+  const dailyIds = new Set(COLS.filter((c) => c.daily).flatMap((c) => c.items.map((z) => z.id)));
   const rec = (z) => {
     let r = state.counts[z.id];
     if (!r || typeof r.count !== "number") r = state.counts[z.id] = { count: 0, rounds: 0, total: 0 };
@@ -1353,6 +1392,9 @@
       b.addEventListener("click", () => setCol(c.id));
       return b;
     }));
+    // narrow screens scroll the tabs: keep the chosen one in view
+    const on = $("tabs").querySelector('[aria-selected="true"]');
+    if (on && $("tabs").scrollWidth > $("tabs").clientWidth) on.scrollIntoView({ block: "nearest", inline: "center" });
   }
   function renderDots() {
     $("dots").replaceChildren(...items().map((z, i) => {
