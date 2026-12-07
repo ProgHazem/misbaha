@@ -388,6 +388,20 @@
   .q-title b { font-family: var(--font-ar); font-size: 1.4rem; font-weight: 400; line-height: 1.25; }
   .q-title small { color: var(--muted); font-size: .74rem; letter-spacing: .05em; }
   .q-spacer { flex: none; width: 38px; }
+  #qBm[aria-pressed="true"] { color: var(--accent-text); border-color: var(--gold); }
+  #qBm[aria-pressed="true"] svg { fill: var(--gold); stroke: var(--gold); }
+  /* bookmarks on the surah list */
+  .q-bms h3 { margin: 0 0 4px; font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .q-bms ul { list-style: none; margin: 0; padding: 0; }
+  .q-bms li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+  .q-bms li:first-child { border-top: 0; }
+  .q-bms .bm-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 2px; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+  .q-bms .bm-open > svg { flex: none; width: 16px; height: 16px; fill: var(--gold); stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; }
+  .q-bms .bm-open span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .q-bms .bm-open b { font-weight: 400; font-size: .98rem; }
+  .q-bms .bm-open small { font-family: var(--font-quran); color: var(--muted); font-size: 1rem; direction: rtl; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-bms .bm-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+  .q-bms .bell svg { width: 14px; height: 14px; }
   .q-body {
     flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     padding-top: 14px; padding-bottom: 28px;
@@ -434,6 +448,11 @@
   .ayah.sel { background: var(--chip); box-shadow: 0 0 0 1px var(--line); }
   .ayah.playing, .q-bism.playing { background: var(--hl); }
   .ayah .anum { color: var(--accent-text); white-space: nowrap; }
+  /* a bookmarked ayah: a small gold ribbon after its number */
+  .ayah.bm .anum::after {
+    content: ""; display: inline-block; width: .42em; height: .62em; margin-inline-start: .18em; vertical-align: .1em; background: var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  }
   /* with a translation: one block per ayah */
   .q-verse { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
   .q-verse .q-text { text-align: start; text-align-last: auto; }
@@ -853,6 +872,9 @@
       <button class="icon" id="qSize" type="button" aria-label="Text size" title="Text size" data-i18n-aria="textSize" data-i18n-title="textSize" hidden>
         <svg viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M5 14h6"/><path d="M14 18l3.5-8 3.5 8M15.2 15.5h4.6"/></svg>
       </button>
+      <button class="icon" id="qBm" type="button" aria-label="Bookmark" title="Bookmark" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg>
+      </button>
       <button class="icon" id="qTr" type="button" aria-label="Translation" title="Translation" data-i18n-aria="translation" data-i18n-title="translation" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c1 3.6 3.4 6.2 6.5 7.5M10 5c-1 3.6-3.4 6.2-6.5 7.5"/><path d="M12.5 21l4-9.5 4 9.5M14 17.5h5"/></svg>
       </button>
@@ -868,6 +890,10 @@
           <span><small data-i18n="continueReading">Continue reading</small><b id="qContinueText"></b></span>
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
         </button>
+        <section class="q-bms" id="qBms" hidden>
+          <h3 data-i18n="bookmarks">Bookmarks</h3>
+          <ul id="qBmList"></ul>
+        </section>
         <label class="field"><span data-i18n="searchLabel">Search by name or number</span>
           <input id="qSearch" type="search" autocomplete="off" placeholder="Al-Kahf, Yasin, 36, الملك" data-i18n-ph="searchPh">
         </label>
@@ -1074,6 +1100,8 @@
       qStill: "North is at the top. Face {d}° from north, using a compass or a map.",
       qNoSensor: "No compass was found on this device. Face {d}° from north, using a compass or a map.",
       qDenied: "Compass access was not allowed. Face {d}° from north, using a compass or a map.",
+      bookmark: "Bookmark this ayah", bookmarks: "Bookmarks", bmAdded: "Bookmarked {name} · Ayah {v}", bmRemoved: "Bookmark removed: {name} · Ayah {v}",
+      bmRemove: "Remove the bookmark on {name} · Ayah {v}", bmUnmark: "Remove this bookmark",
       translation: "Translation", trOff: "Translation off", trOn: "Showing {name}", trLoading: "Loading the translation…", trFail: "The translation could not be loaded. Check your connection.",
       "tr_en.sahih": "English · Saheeh International", "tr_ar.muyassar": "Arabic · Tafsir al-Muyassar",
       trCredit: "Translations: Saheeh International (English) and Tafsir al-Muyassar by the King Fahd Quran Complex (Arabic), from Tanzil (tanzil.net), for non-commercial use.",
@@ -1176,6 +1204,8 @@
       qStill: "الشمال في الأعلى. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qNoSensor: "لم يُعثر على بوصلة في هذا الجهاز. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qDenied: "لم يُسمح بالوصول إلى البوصلة. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      bookmark: "ضع علامة على هذه الآية", bookmarks: "العلامات", bmAdded: "وُضعت علامة: {name} · الآية {v}", bmRemoved: "أُزيلت العلامة: {name} · الآية {v}",
+      bmRemove: "أزل العلامة عن {name} · الآية {v}", bmUnmark: "أزل هذه العلامة",
       translation: "الترجمة والتفسير", trOff: "أُخفيت الترجمة", trOn: "يُعرض الآن: {name}", trLoading: "جارٍ تحميل الترجمة…", trFail: "تعذّر تحميل الترجمة. تحقّق من الاتصال.",
       "tr_en.sahih": "الإنجليزية · صحيح إنترناشونال", "tr_ar.muyassar": "التفسير الميسّر",
       trCredit: "الترجمة: صحيح إنترناشونال (بالإنجليزية)، والتفسير الميسّر من مجمع الملك فهد لطباعة المصحف الشريف، من موقع تنزيل (tanzil.net)، للاستخدام غير التجاري.",
@@ -2484,6 +2514,10 @@
   if (!RECITERS.some((r) => r.id === QS.reciter)) QS.reciter = RECITERS[0].id;
   if (!(Number.isInteger(QS.size) && QS.size >= 0 && QS.size < Q_SIZES.length)) QS.size = 1;
   if (!(QS.last && Number.isInteger(QS.last.s) && Number.isInteger(QS.last.v))) QS.last = null;
+  // Bookmarks: [{ s, v, t }], newest first
+  QS.bm = (Array.isArray(QS.bm) ? QS.bm : []).filter((b, i, a) => b && Number.isInteger(b.s) && b.s >= 1 && b.s <= 114 && Number.isInteger(b.v) && b.v >= 1
+    && a.findIndex((x) => x && x.s === b.s && x.v === b.v) === i);
+  const bmIndex = (s, v) => QS.bm.findIndex((b) => b.s === s && b.v === v);
   // Translation under each ayah (Tanzil): quran/tr-<id>.json, loaded the first time it is turned on.
   const TRS = ["en.sahih", "ar.muyassar"];
   if (!TRS.includes(QS.tr)) QS.tr = "";
@@ -2565,6 +2599,7 @@
       return li;
     }));
     $("qNone").hidden = list.length > 0;
+    renderBmList(!!raw);
     const L = QS.last;
     $("qContinue").hidden = !L || !!raw;
     $("qWirdBtn").hidden = !!raw;
@@ -2580,6 +2615,7 @@
     $("qBack").setAttribute("aria-label", tx(list ? "closeQuran" : "back"));
     $("qSize").hidden = !text;
     $("qTr").hidden = qMode !== "read";
+    $("qBm").hidden = qMode !== "read";
     $("qTr").setAttribute("aria-pressed", String(!!QS.tr));
     $("qSpacer").hidden = text;
     $("qList").hidden = !list;
@@ -2595,7 +2631,7 @@
     $("qBody").scrollTop = 0;
   }
 
-  function openSurah(s, v = 0) {
+  function openSurah(s, v = 0, { select = false } = {}) {
     qMode = "read"; qSurah = s; qSel = null;
     const c = chap(s), col = $("qRead");
     $("qTitle").textContent = c.ar;
@@ -2615,7 +2651,7 @@
     }
     const ayahSpan = (n) => {
       const sp = document.createElement("span");
-      sp.className = "ayah"; sp.dataset.v = n;
+      sp.className = bmIndex(s, n) >= 0 ? "ayah bm" : "ayah"; sp.dataset.v = n;
       sp.textContent = verseText(s, n) + " ";
       const num = document.createElement("span");
       num.className = "anum"; num.textContent = "۝" + arNum(n);
@@ -2645,7 +2681,7 @@
       p.append(frag);
       parts.push(p);
       // the translation is on but not loaded yet: load it, then redraw at the same place
-      if (QS.tr) loadTr(QS.tr).then(() => { if (qMode === "read" && qSurah === s) openSurah(s, topAyah() || v); }).catch(() => toast(tx("trFail")));
+      if (QS.tr) loadTr(QS.tr).then(() => { if (qMode === "read" && qSurah === s) openSurah(s, select ? v : topAyah() || v, { select }); }).catch(() => toast(tx("trFail")));
     }
 
     const nav = document.createElement("div");
@@ -2670,7 +2706,9 @@
       if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
     }
     setLast(s, Math.max(1, v));
+    if (select && v > 0) { const el = col.querySelector(`.ayah[data-v="${v}"]`); if (el) { qSel = v; el.classList.add("sel"); } }
     markPlaying(false);
+    renderBmBtn();
     renderQPlayer();
   }
 
@@ -2683,7 +2721,7 @@
     $("qRead").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel"));
     if (qSel === v) qSel = null;
     else { qSel = v; a.classList.add("sel"); if (v > 0) setLast(qSurah, v); }
-    renderQPlayer();
+    renderQPlayer(); renderBmBtn();
   });
 
   // remember the ayah at the top of the screen as "continue reading"
@@ -2691,7 +2729,7 @@
   $("qBody").addEventListener("scroll", () => {
     if (qMode !== "read") return;
     clearTimeout(qScrollT);
-    qScrollT = setTimeout(() => { const v = topAyah(); if (v) setLast(qSurah, v); }, 400);
+    qScrollT = setTimeout(() => { const v = topAyah(); if (v) setLast(qSurah, v); renderBmBtn(); }, 400);
   }, { passive: true });
   // the ayah at the top of the reading screen
   function topAyah() {
@@ -2700,6 +2738,50 @@
       if (el.getBoundingClientRect().bottom > top) return Number(el.dataset.v);
     }
     return 0;
+  }
+
+  /* bookmarks */
+  // the ayah the button acts on: the one tapped, else the one being recited here, else the one at the top
+  const bmTarget = () => (qSel > 0 ? qSel : qCur && qCur.s === qSurah && qCur.v > 0 ? qCur.v : topAyah() || 1);
+  function renderBmBtn() {
+    if (qMode !== "read") return;
+    const on = bmIndex(qSurah, bmTarget()) >= 0;
+    $("qBm").setAttribute("aria-pressed", String(on));
+    const label = tx(on ? "bmUnmark" : "bookmark");
+    $("qBm").setAttribute("aria-label", label); $("qBm").title = label;
+  }
+  function toggleBm(s, v) {
+    const i = bmIndex(s, v), name = sName(s);
+    if (i >= 0) QS.bm.splice(i, 1); else QS.bm.unshift({ s, v, t: Date.now() });
+    save();
+    const el = qMode === "read" && qSurah === s ? $("qRead").querySelector(`.ayah[data-v="${v}"]`) : null;
+    if (el) el.classList.toggle("bm", i < 0);
+    renderBmBtn();
+    toast(tx(i >= 0 ? "bmRemoved" : "bmAdded", { name, v: fmtN(v) }));
+    if (i < 0) buzz(10);
+  }
+  $("qBm").addEventListener("click", () => { if (qMode === "read") toggleBm(qSurah, bmTarget()); });
+  function renderBmList(searching) {
+    $("qBms").hidden = searching || !QS.bm.length;
+    const icon = '<svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg>';
+    $("qBmList").replaceChildren(...QS.bm.map((b) => {
+      const li = document.createElement("li");
+      const open = document.createElement("button");
+      open.type = "button"; open.className = "bm-open";
+      open.innerHTML = icon + "<span><b></b><small lang=\"ar\" dir=\"rtl\"></small></span>";
+      open.querySelector("b").textContent = tx("nameAyah", { name: sName(b.s), v: fmtN(b.v) });
+      const words = verseText(b.s, b.v).split(" ");
+      open.querySelector("small").textContent = words.slice(0, 7).join(" ") + (words.length > 7 ? " …" : "");
+      open.addEventListener("click", () => openSurah(b.s, b.v, { select: true }));
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "bell";
+      del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      const lbl = tx("bmRemove", { name: sName(b.s), v: fmtN(b.v) });
+      del.setAttribute("aria-label", lbl); del.title = lbl;
+      del.addEventListener("click", () => { toggleBm(b.s, b.v); renderBmList(false); });
+      li.append(open, del);
+      return li;
+    }));
   }
 
   // translation button: off → the one in the interface language → the other → off
@@ -2823,6 +2905,7 @@
   }
   function markPlaying(scroll) {
     $("qBody").querySelectorAll(".playing").forEach((x) => x.classList.remove("playing"));
+    renderBmBtn(); // the bookmark button follows the ayah being recited
     if (!qCur) return;
     const el = qMode === "practice" ? $("qPractice").querySelector(`[data-s="${qCur.s}"][data-v="${qCur.v}"]`)
       : qMode === "read" && qCur.s === qSurah ? $("qRead").querySelector(`[data-v="${qCur.v}"]`) : null;
