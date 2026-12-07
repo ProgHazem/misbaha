@@ -14,9 +14,13 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -97,6 +101,40 @@ public class AzanPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("open", MainActivity.takeOpen());
         call.resolve(r);
+    }
+
+    /** Backup: let the user pick where to save a file (Android's "Save to" screen), then write data there. */
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) {
+            call.reject("Nothing to save.");
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(call.getString("mime", "application/json"))
+                .putExtra(Intent.EXTRA_TITLE, call.getString("name", "misbaha-backup.json"));
+        startActivityForResult(call, intent, "saveFileResult");
+    }
+
+    @ActivityCallback
+    private void saveFileResult(PluginCall call, ActivityResult result) {
+        JSObject r = new JSObject();
+        Intent data = result.getData();
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || data == null || data.getData() == null) {
+            r.put("saved", false);
+            call.resolve(r);
+            return;
+        }
+        try (OutputStream out = getContext().getContentResolver().openOutputStream(data.getData(), "wt")) {
+            if (out == null) throw new java.io.IOException("no stream");
+            out.write(call.getString("data", "").getBytes(StandardCharsets.UTF_8));
+            r.put("saved", true);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("The backup could not be saved.");
+        }
     }
 
     @PluginMethod

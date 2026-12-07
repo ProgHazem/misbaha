@@ -281,6 +281,8 @@
   .field input[lang="ar"] { font-family: var(--font-ar); font-size: 1.25rem; }
   .field input:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: transparent; }
   .err { margin: 0; color: var(--danger); font-size: .82rem; }
+  .bk-confirm { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 14px; background: var(--chip); }
+  .bk-confirm p { margin: 0 0 10px; line-height: 1.55; font-size: .92rem; }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--chip); }
@@ -832,6 +834,28 @@
         </button>
       </div>
     </section>
+    <section id="backupSec">
+      <h3 data-i18n="backup">Backup</h3>
+      <p class="note" data-i18n="backupNote">Save everything to a file: counts and history, your azkar, prayer and reminder settings, bookmarks and Wird progress. Restore it here or on another device.</p>
+      <div class="row" style="margin-top: 10px">
+        <button class="chip solid" id="bkSave" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span data-i18n="bkSave">Save backup</span>
+        </button>
+        <button class="chip" id="bkLoad" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg><span data-i18n="bkLoad">Restore from file</span>
+        </button>
+      </div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <p class="note" id="bkLast" style="margin-top: 8px" hidden></p>
+      <p class="err" id="bkErr" style="margin-top: 8px" hidden></p>
+      <div class="bk-confirm" id="bkConfirm" hidden>
+        <p id="bkSummary"></p>
+        <div class="row">
+          <button class="chip solid" id="bkYes" type="button" data-i18n="bkReplace">Replace and restore</button>
+          <button class="chip" id="bkNo" type="button" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
   </div>
 </dialog>
 
@@ -1136,6 +1160,13 @@
       qStill: "North is at the top. Face {d}° from north, using a compass or a map.",
       qNoSensor: "No compass was found on this device. Face {d}° from north, using a compass or a map.",
       qDenied: "Compass access was not allowed. Face {d}° from north, using a compass or a map.",
+      backup: "Backup", backupNote: "Save everything to a file: counts and history, your azkar, prayer and reminder settings, bookmarks and Wird progress. Restore it here or on another device.",
+      bkSave: "Save backup", bkLoad: "Restore from file", bkReplace: "Replace and restore", bkSaved: "Backup saved", bkFail: "The backup could not be saved.",
+      bkLast: "Last backup: {d}", bkNotOurs: "This file is not a Misbaha backup.", bkBad: "This file could not be read.",
+      bkSummary: "Backup from {d}: {n} over {days}, {az}, {bm}. Restoring replaces everything on this device.",
+      bkCounts: ({ n }) => plEn(n, "count", "counts"), bkDays: ({ n }) => plEn(n, "day", "days"),
+      bkAz: ({ n }) => (n === 0 ? "no azkar of your own" : n === 1 ? "1 dhikr of your own" : `${fmtN(n)} azkar of your own`),
+      bkBm: ({ n }) => (n === 0 ? "no bookmarks" : plEn(n, "bookmark", "bookmarks")),
       fridayTitle: "Friday", fPill: "Friday · Al-Kahf", fPillDone: "Friday · Al-Kahf read", jumuah: "Jumu'ah",
       kahfTitle: "Surat al-Kahf", kahfWhy: "“Whoever reads Surat al-Kahf on Friday, light will shine for him between the two Fridays.” (al-Hakim, al-Bayhaqi)",
       kahfNot: "Not read yet today", kahfAt: "Up to ayah {v} of 110", kahfDone: "Read today, alhamdulillah", kahfRead: "Read", kahfContinue: "Continue",
@@ -1247,6 +1278,13 @@
       qStill: "الشمال في الأعلى. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qNoSensor: "لم يُعثر على بوصلة في هذا الجهاز. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qDenied: "لم يُسمح بالوصول إلى البوصلة. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      backup: "النسخ الاحتياطي", backupNote: "احفظ كل شيء في ملف: العدّ والسجل، وأذكارك، وإعدادات الصلاة والتذكير، والعلامات، وتقدّم الورد. واستعِده هنا أو على جهاز آخر.",
+      bkSave: "احفظ نسخة احتياطية", bkLoad: "استعِد من ملف", bkReplace: "استبدل واستعِد", bkSaved: "حُفظت النسخة الاحتياطية", bkFail: "تعذّر حفظ النسخة الاحتياطية.",
+      bkLast: "آخر نسخة احتياطية: {d}", bkNotOurs: "هذا الملف ليس نسخة احتياطية من مِسْبَحة.", bkBad: "تعذّرت قراءة هذا الملف.",
+      bkSummary: "نسخة من {d}: {n} على مدى {days}، و{az}، و{bm}. الاستعادة تستبدل كل ما على هذا الجهاز.",
+      bkCounts: ({ n }) => (n === 0 ? "لا عدّ" : plAr(n, "عدّة واحدة", "عدّتان", "عدّات", "عدّة")),
+      bkDays: ({ n }) => plAr(n, "يوم", "يومين", "أيام", "يومًا"), bkAz: ({ n }) => n === 0 ? "لا أذكار خاصة" : plAr(n, "ذِكر خاص", "ذِكران خاصان", "أذكار خاصة", "ذِكرًا خاصًا"),
+      bkBm: ({ n }) => n === 0 ? "لا علامات" : plAr(n, "علامة", "علامتان", "علامات", "علامة"),
       fridayTitle: "يوم الجمعة", fPill: "الجمعة · سورة الكهف", fPillDone: "الجمعة · قُرئت الكهف", jumuah: "الجمعة",
       kahfTitle: "سورة الكهف", kahfWhy: "«مَن قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين» (رواه الحاكم والبيهقي)",
       kahfNot: "لم تُقرأ اليوم بعد", kahfAt: "وصلت إلى الآية {v} من ١١٠", kahfDone: "قُرئت اليوم، الحمد لله", kahfRead: "اقرأ", kahfContinue: "تابع",
@@ -1383,8 +1421,9 @@
     if (y && m && d) { const k = `${y}-${pad(m)}-${pad(d)}`; state.history[k] = Math.max(state.history[k] || 0, saved.today.total); }
   }
 
-  let extMirror = "";
+  let extMirror = "", restoring = false;
   const save = () => {
+    if (restoring) return; // a restored backup is in storage; don't write the old state over it
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     if (EXT) {
       const m = Object.assign({}, state.prayer, { msg: {
@@ -1853,7 +1892,7 @@
     }));
     $("customEmpty").hidden = state.custom.length > 0;
   }
-  $("menuBtn").addEventListener("click", () => { renderCustomList(); open("menuDlg"); });
+  $("menuBtn").addEventListener("click", () => { renderCustomList(); renderBackup(); open("menuDlg"); });
 
   /* add / edit custom dhikr */
   let editing = null;
@@ -2365,6 +2404,73 @@
     $("fixBattery").addEventListener("click", () => AzanNative.requestBatteryExemption().catch(() => {}));
   }
 
+  /* ---------- backup and restore ---------- */
+  const BK_LAST = "misbaha.lastBackup";
+  // Chrome closes the toolbar popup as soon as a file dialog opens, so there the buttons open Misbaha in a tab
+  const inPopup = () => {
+    try { return EXT && chrome.extension && chrome.extension.getViews && chrome.extension.getViews({ type: "popup" }).includes(window); }
+    catch (e) { return false; }
+  };
+  const fmtDate = (t) => new Date(t).toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" });
+  function renderBackup() {
+    const t = Number(localStorage.getItem(BK_LAST));
+    $("bkLast").hidden = !t;
+    if (t) $("bkLast").textContent = tx("bkLast", { d: fmtDate(t) });
+  }
+  const bkErr = (key) => { $("bkErr").textContent = tx(key); $("bkErr").hidden = !key; };
+  $("bkSave").addEventListener("click", async () => {
+    if (inPopup()) { chrome.tabs.create({ url: chrome.runtime.getURL("newtab.html#backup") }); return; }
+    bkErr("");
+    const name = `misbaha-backup-${dayKey()}.json`;
+    const json = JSON.stringify({ app: "misbaha", format: 1, exported: new Date().toISOString(), data: state });
+    if (AzanNative) {
+      try { const r = await AzanNative.saveFile({ name, data: json, mime: "application/json" }); if (!r || !r.saved) return; }
+      catch (e) { bkErr("bkFail"); return; }
+    } else {
+      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+      const a = document.createElement("a"); a.href = url; a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+    try { localStorage.setItem(BK_LAST, String(Date.now())); } catch (e) {}
+    renderBackup(); toast(tx("bkSaved"));
+  });
+  let pendingRestore = null;
+  $("bkLoad").addEventListener("click", () => {
+    if (inPopup()) { chrome.tabs.create({ url: chrome.runtime.getURL("newtab.html#backup") }); return; }
+    bkErr(""); $("bkConfirm").hidden = true; pendingRestore = null;
+    $("bkFile").value = ""; $("bkFile").click();
+  });
+  $("bkFile").addEventListener("change", async () => {
+    const f = $("bkFile").files[0];
+    if (!f) return;
+    let b;
+    try {
+      if (f.size > 20 * 1024 * 1024) throw new Error("too big");
+      b = JSON.parse(await f.text());
+    } catch (e) { bkErr("bkBad"); return; }
+    if (!b || b.app !== "misbaha" || !b.data || typeof b.data !== "object" || Array.isArray(b.data)) { bkErr("bkNotOurs"); return; }
+    const d = b.data, hist = obj(d.history);
+    const total = Object.values(hist).reduce((a, n) => a + (Number(n) || 0), 0);
+    const days = Object.keys(hist).length;
+    const az = Array.isArray(d.custom) ? d.custom.length : 0, bm = d.quran && Array.isArray(d.quran.bm) ? d.quran.bm.length : 0;
+    pendingRestore = d;
+    $("bkSummary").textContent = tx("bkSummary", {
+      d: b.exported && !isNaN(Date.parse(b.exported)) ? fmtDate(b.exported) : "?",
+      n: tx("bkCounts", { n: total }), days: tx("bkDays", { n: days }), az: tx("bkAz", { n: az }), bm: tx("bkBm", { n: bm }),
+    });
+    $("bkConfirm").hidden = false;
+    $("bkConfirm").scrollIntoView({ block: "nearest" });
+  });
+  $("bkNo").addEventListener("click", () => { pendingRestore = null; $("bkConfirm").hidden = true; });
+  $("bkYes").addEventListener("click", () => {
+    if (!pendingRestore) return;
+    try { localStorage.setItem(KEY, JSON.stringify(pendingRestore)); }
+    catch (e) { bkErr("bkBad"); return; }
+    restoring = true;
+    location.reload(); // start again from the restored data (the Android alarms and the extension follow on load)
+  });
+
   /* ---------- Friday: Surat al-Kahf, salawat, the hour of answered du'a ---------- */
   const isFriday = (d = new Date()) => d.getDay() === 5;
   const kahfMax = () => (state.friday.d === dayKey() ? state.friday.max || 0 : 0);
@@ -2588,9 +2694,10 @@
     else setCol(id, { quiet: true });
   }
   function openFromHash() {
-    const m = /^#(morning|evening|kahf)$/.exec(location.hash);
+    const m = /^#(morning|evening|kahf|backup)$/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, "", location.pathname + location.search);
+    if (m[1] === "backup") { renderCustomList(); renderBackup(); open("menuDlg"); $("backupSec").scrollIntoView({ block: "start" }); return; }
     openSet(m[1]);
   }
   window.addEventListener("hashchange", openFromHash);

@@ -26,6 +26,7 @@ TASBIH AND AZKAR
 • SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, salawat and more, with Arabic, transliteration and meaning.
 • Guided after-prayer, morning, evening, before-sleep and waking-up azkar that move on as you finish each one.
 • Add your own dhikr. Undo, streaks and a 30-day history.
+• Back up everything to a file and restore it on another device.
 
 PRAYER TIMES AND THE AZAN
 • Prayer times for your city or your location, calculated on your computer.

@@ -20,6 +20,14 @@ Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi 
 
 The prayer-times sheet shows the Qibla once a location is set: the great-circle bearing to the Kaaba (21.4225° N, 39.8262° E) and the distance. On phones the dial turns with the compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iPhone after a tap to allow it) and turns gold when you face the Qibla within 5°. Without a compass, as on a desktop, north is at the top.
 
+## Backup and restore
+
+Settings → Backup saves everything (counts and history, your azkar, prayer and reminder settings, bookmarks, Wird progress) to a `misbaha-backup-<date>.json` file, and restores it here or on another device. Restoring shows what the file contains and then replaces everything on the device.
+
+- **Web:** a normal download, and a file picker to restore.
+- **Android:** `AzanPlugin.saveFile` opens Android's "Save to" screen; the file picker restores.
+- **Chrome extension:** the popup closes when a file dialog opens, so there the buttons open Misbaha in a tab first.
+
 ## Friday
 
 On Fridays a Friday pill opens a sheet with Surat al-Kahf (progress today, from reading or listening, and a button to read or continue), salawat upon the Prophet ﷺ (opens the counter on salawat), and the hour of answered du'a (the last hour after Asr, with today's Maghrib time). Dhuhr is shown as Jumu'ah. An optional reminder for Al-Kahf comes an hour after sunrise on Fridays, and is skipped once the surah has been read that day.
