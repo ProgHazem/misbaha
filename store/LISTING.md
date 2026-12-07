@@ -25,7 +25,7 @@ TASBIH AND AZKAR
 • Tap the beads to count. Pearls slide around the ring toward your target: 33, 34, 100 or your own number.
 • SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, salawat and more, with Arabic, transliteration and meaning.
 • Guided after-prayer, morning, evening, before-sleep and waking-up azkar that move on as you finish each one.
-• Add your own dhikr. Undo, streaks and a 30-day history.
+• Add your own dhikr. Undo, streaks, a 30-day history, and a daily goal with a progress ring.
 • Back up everything to a file and restore it on another device.
 
 PRAYER TIMES AND THE AZAN

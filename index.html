@@ -288,6 +288,18 @@
   .tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--chip); }
   .tile b { display: block; font-size: 1.7rem; font-weight: 200; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .tile span { font-size: .74rem; color: var(--muted); letter-spacing: .05em; }
+  .t-today { display: flex; align-items: center; gap: 8px; }
+  .t-today > div { flex: 1; min-width: 0; }
+  .ring { flex: none; width: 44px; height: 44px; }
+  .ring circle { fill: none; stroke-width: 3.5; }
+  .ring-bg { stroke: var(--line); }
+  .ring-fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset .5s; }
+  .ring-ok { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .ring.met .ring-ok { opacity: 1; }
+  .goal { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 10px; }
+  .goal .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .bar.short { opacity: .45; }
+  .goal-line { stroke: var(--accent-text); stroke-width: 1; stroke-dasharray: 4 3; }
 
   .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
   .chart .cap { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: .82rem; font-variant-numeric: tabular-nums; }
@@ -867,10 +879,28 @@
       <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="tiles">
-      <div class="tile"><b id="stToday">0</b><span data-i18n="today">Today</span></div>
+      <div class="tile t-today" id="tToday">
+        <div><b id="stToday">0</b><span id="stTodayL">Today</span></div>
+        <svg class="ring" id="goalRing" viewBox="0 0 40 40" aria-hidden="true" hidden>
+          <circle class="ring-bg" cx="20" cy="20" r="16"/>
+          <circle class="ring-fg" id="goalArc" cx="20" cy="20" r="16" transform="rotate(-90 20 20)"/>
+          <path class="ring-ok" d="M14 20.5l4 4 8-9"/>
+        </svg>
+      </div>
       <div class="tile"><b id="stStreak">0</b><span id="stStreakL">Day streak</span></div>
       <div class="tile"><b id="stBest">0</b><span data-i18n="bestStreak">Best streak</span></div>
       <div class="tile"><b id="stAll">0</b><span data-i18n="allTime">All time</span></div>
+    </div>
+    <div class="goal">
+      <button class="chip" id="goalBtn" type="button" aria-expanded="false" aria-controls="goalPick"></button>
+      <div class="row" id="goalPick" hidden>
+        <button class="chip" type="button" data-goal="0" data-i18n="goalOff">Off</button>
+        <button class="chip" type="button" data-goal="100"></button>
+        <button class="chip" type="button" data-goal="300"></button>
+        <button class="chip" type="button" data-goal="500"></button>
+        <button class="chip" type="button" data-goal="1000"></button>
+        <button class="chip" type="button" data-goal="3000"></button>
+      </div>
     </div>
     <section class="chart" id="chart">
       <div class="cap"><span id="chartSel">Last 30 days</span><span id="chartSub"></span></div>
@@ -1147,6 +1177,8 @@
       history: "History", today: "Today", bestStreak: "Best streak", allTime: "All time", last30: "Last 30 days",
       byDhikr: "By dhikr", nothingYet: "Nothing counted yet.", streakLabel: ({ n }) => (n === 1 ? "Day streak" : "Days streak"),
       chartAria: "Daily counts for the last 30 days: {sum} in total, highest {max} in one day.", chartSum: "{sum} total · peak {max}",
+      goalSet: "Set a daily goal", goalN: "Daily goal: {n}", goalOff: "Off", goalOf: "of {n} today", goalMet: "Daily goal reached, alhamdulillah",
+      goalSaved: "Daily goal: {n} a day", goalCleared: "Daily goal off", chartGoal: ({ n }) => `Goal met on ${plEn(n, "day", "days")}`,
       // prayer times & azan
       pillPrayer: "Prayer times & azan", setupPrayer: "Set up prayer times & azan", prayerTimes: "Prayer times",
       noLoc: "Choose your location below to see today's prayer times and turn on the azan.",
@@ -1266,6 +1298,8 @@
       history: "السجل", today: "اليوم", bestStreak: "أطول سلسلة", allTime: "الإجمالي", last30: "آخر ٣٠ يومًا",
       byDhikr: "حسب الذكر", nothingYet: "لم يُحسب شيء بعد.", streakLabel: () => "أيام متتالية",
       chartAria: "العدّ اليومي لآخر ٣٠ يومًا: {sum} إجمالًا، وأعلى يوم {max}.", chartSum: "{sum} إجمالًا · الأعلى {max}",
+      goalSet: "حدّد هدفًا يوميًا", goalN: "الهدف اليومي: {n}", goalOff: "بدون", goalOf: "من {n} اليوم", goalMet: "بلغت هدفك اليومي، الحمد لله",
+      goalSaved: "الهدف اليومي: {n} كل يوم", goalCleared: "أُلغي الهدف اليومي", chartGoal: ({ n }) => (n === 0 ? "لم يُبلغ الهدف بعد" : `بلغت الهدف في ${plAr(n, "يوم واحد", "يومين", "أيام", "يومًا")}`),
       pillPrayer: "مواقيت الصلاة والأذان", setupPrayer: "اضبط مواقيت الصلاة والأذان", prayerTimes: "مواقيت الصلاة",
       noLoc: "اختر موقعك بالأسفل لتظهر مواقيت اليوم ويعمل الأذان.",
       location: "الموقع", notSet: "غير محدد", useLoc: "استخدم موقعي", orCity: "أو اختر مدينة", chooseCity: "اختر مدينة…",
@@ -1412,6 +1446,7 @@
     prayer: obj(saved.prayer),
     quran: obj(saved.quran),
     wird: obj(saved.wird),
+    goal: Number.isInteger(saved.goal) && saved.goal > 0 && saved.goal <= 100000 ? saved.goal : 0, // daily count goal, 0 = none
     friday: obj(saved.friday), // { d: "2026-12-11", max: 45 }: furthest ayah of Al-Kahf reached that Friday
   };
   // migrate v1 data: index-based position and a single-day total
@@ -1453,6 +1488,7 @@
     return r;
   };
   const todayTotal = () => state.history[dayKey()] || 0;
+  const todayText = () => (state.goal ? `${fmtN(todayTotal())} / ${fmtN(state.goal)}` : fmtN(todayTotal()));
   const isDone = (z) => rec(z).count >= targetOf(z);
   const allDone = (c = col()) => items(c).every(isDone);
   const nextIncomplete = () => {
@@ -1617,11 +1653,11 @@
 
     if (guided) {
       const n = L.filter(isDone).length;
-      $("meta").textContent = tx("metaGuided", { set: colTab(col()), n: fmtN(n), total: fmtN(L.length), today: fmtN(todayTotal()) });
+      $("meta").textContent = tx("metaGuided", { set: colTab(col()), n: fmtN(n), total: fmtN(L.length), today: todayText() });
       $("hint").textContent = tx("hintGuided");
     } else {
       const rounds = r.rounds ? tx("roundsOf", { rounds: tx("rounds", { n: r.rounds }), name: nameOf(z) }) : "";
-      $("meta").textContent = tx("metaTasbih", { today: fmtN(todayTotal()) }) + rounds;
+      $("meta").textContent = tx("metaTasbih", { today: todayText() }) + rounds;
       $("hint").textContent = tx("hintTasbih");
     }
 
@@ -1668,7 +1704,7 @@
   }
 
   /* ---------- actions ---------- */
-  let pending = 0, advancing = false, advT = 0;
+  let pending = 0, advancing = false, advT = 0, goalDay = "";
   const undoStack = []; // { id, count, rounds, day } snapshots taken before each tap
   const undoable = () => undoStack.some((u) => u.id === cur().id);
   const dropUndo = (ids) => { for (let i = undoStack.length - 1; i >= 0; i--) if (ids.includes(undoStack[i].id)) undoStack.splice(i, 1); };
@@ -1694,6 +1730,7 @@
     r.count++;
     r.total++;
     state.history[day] = (state.history[day] || 0) + 1;
+    const goalHit = state.goal > 0 && state.history[day] === state.goal && goalDay !== day;
     const m = moved(r.count, B);
     const done = r.count === T;
     if (done) r.rounds++;
@@ -1711,6 +1748,7 @@
       { duration: 900, easing: "ease-out" });
     if (done) { chime(); buzz([18, 70, 18, 70, 40]); } else { clack(); buzz(10); }
 
+    if (goalHit) { goalDay = day; toast(tx("goalMet")); if (!done) buzz([20, 60, 20]); }
     if (done && isGuided()) {
       if (allDone()) { toast(tx("setComplete", { set: colName(col()) })); markRemindDone(state.col); }
       else {
@@ -1970,6 +2008,7 @@
     const { current, best } = streaks();
     const all = Object.values(state.history).reduce((s, n) => s + (n > 0 ? n : 0), 0);
     $("stToday").textContent = fmtN(todayTotal());
+    renderGoal();
     $("stStreak").textContent = fmtN(current);
     $("stStreakL").textContent = tx("streakLabel", { n: current });
     $("stBest").textContent = fmtN(best);
@@ -1978,7 +2017,8 @@
     // 30-day bars: one series, one hue; tap or hover a day to read its value
     const days = [];
     for (let i = 29; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ d, n: state.history[dayKey(d)] || 0 }); }
-    const max = Math.max(1, ...days.map((x) => x.n));
+    const peak = Math.max(0, ...days.map((x) => x.n));
+    const G = state.goal, max = Math.max(1, peak, G);
     const sum = days.reduce((s, x) => s + x.n, 0);
     const W = 300, H = 104, SLOT = W / 30, BW = 7, RR = 3;
     let s = `<line class="grid" x1="0" x2="${W}" y1="4" y2="4"/><line class="base" x1="0" x2="${W}" y1="${H}" y2="${H}"/>`;
@@ -1986,22 +2026,23 @@
       const cx = i * SLOT + SLOT / 2, x0 = cx - BW / 2;
       if (x.n > 0) {
         const h = Math.max(3, (x.n / max) * (H - 4)), y = H - h, r = Math.min(RR, h);
-        s += `<path class="bar" data-i="${i}" d="M${x0} ${H}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}h${BW - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${H}z"/>`;
+        s += `<path class="bar${G && x.n < G ? " short" : ""}" data-i="${i}" d="M${x0} ${H}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}h${BW - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${H}z"/>`;
       } else {
         s += `<rect class="bar zero" data-i="${i}" x="${x0}" y="${H - 2}" width="${BW}" height="2" rx="1"/>`;
       }
       s += `<rect data-hit="${i}" x="${i * SLOT}" y="0" width="${SLOT}" height="${H + 6}" fill="transparent"/>`;
     });
+    if (G) { const gy = H - (G / max) * (H - 4); s += `<line class="goal-line" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>`; }
     const svg = $("chartSvg");
     svg.innerHTML = s;
-    svg.setAttribute("aria-label", tx("chartAria", { sum: fmtN(sum), max: fmtN(max) }));
+    svg.setAttribute("aria-label", tx("chartAria", { sum: fmtN(sum), max: fmtN(peak) }));
     $("axisFrom").textContent = fmtDay(days[0].d);
     const chart = $("chart");
     const summary = () => {
       chart.classList.remove("picking");
       svg.querySelectorAll(".bar.on").forEach((b) => b.classList.remove("on"));
       $("chartSel").textContent = tx("last30");
-      $("chartSub").textContent = tx("chartSum", { sum: fmtN(sum), max: fmtN(sum ? max : 0) });
+      $("chartSub").textContent = G ? tx("chartGoal", { n: days.filter((x) => x.n >= G).length }) : tx("chartSum", { sum: fmtN(sum), max: fmtN(peak) });
     };
     const pick = (i) => {
       summary();
@@ -2034,6 +2075,36 @@
     $("perEmpty").hidden = rows.length > 0;
   }
   $("statsBtn").addEventListener("click", () => { renderStats(); open("statsDlg"); });
+
+  /* daily goal: a ring on the Today tile, a line on the chart, "Today 120 / 1,000" on the main screen */
+  function renderGoal() {
+    const G = state.goal, t = todayTotal(), ring = $("goalRing");
+    ring.toggleAttribute("hidden", !G); // an SVG element: .hidden would not reach the attribute
+    $("stTodayL").textContent = G ? tx("goalOf", { n: fmtN(G) }) : tx("today");
+    if (G) {
+      const C = 2 * Math.PI * 16, p = Math.min(1, t / G);
+      $("goalArc").style.strokeDasharray = `${C}`;
+      $("goalArc").style.strokeDashoffset = `${C * (1 - p)}`;
+      ring.classList.toggle("met", t >= G);
+    }
+    $("goalBtn").textContent = G ? tx("goalN", { n: fmtN(G) }) : tx("goalSet");
+    document.querySelectorAll("#goalPick [data-goal]").forEach((b) => {
+      const v = Number(b.dataset.goal);
+      if (v) b.textContent = fmtN(v);
+      b.setAttribute("aria-pressed", String(v === G));
+    });
+  }
+  $("goalBtn").addEventListener("click", () => {
+    const show = $("goalPick").hidden;
+    $("goalPick").hidden = !show;
+    $("goalBtn").setAttribute("aria-expanded", String(show));
+  });
+  document.querySelectorAll("#goalPick [data-goal]").forEach((b) => b.addEventListener("click", () => {
+    state.goal = Number(b.dataset.goal); save();
+    $("goalPick").hidden = true; $("goalBtn").setAttribute("aria-expanded", "false");
+    renderStats(); render();
+    toast(state.goal ? tx("goalSaved", { n: fmtN(state.goal) }) : tx("goalCleared"));
+  }));
 
   /* ---------- install + offline ---------- */
   let deferredPrompt = null;

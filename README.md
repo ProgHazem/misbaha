@@ -20,6 +20,10 @@ Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi 
 
 The prayer-times sheet shows the Qibla once a location is set: the great-circle bearing to the Kaaba (21.4225° N, 39.8262° E) and the distance. On phones the dial turns with the compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iPhone after a tap to allow it) and turns gold when you face the Qibla within 5°. Without a compass, as on a desktop, north is at the top.
 
+## Daily goal
+
+History → Daily goal (100, 300, 500, 1,000 or 3,000 a day) adds a progress ring to the Today tile, a goal line on the 30-day chart (days short of it are faded, with "Goal met on N days"), and "Today 120 / 1,000" on the main screen. Reaching it shows a message once a day.
+
 ## Backup and restore
 
 Settings → Backup saves everything (counts and history, your azkar, prayer and reminder settings, bookmarks, Wird progress) to a `misbaha-backup-<date>.json` file, and restores it here or on another device. Restoring shows what the file contains and then replaces everything on the device.

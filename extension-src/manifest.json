@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Misbaha: Tasbih, Azan & Quran",
   "short_name": "Misbaha",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Tasbih counter, daily azkar, prayer times with the azan, and the Quran with recitation.",
   "minimum_chrome_version": "116",
   "icons": {
