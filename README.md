@@ -16,6 +16,10 @@ Prayer times are calculated on the device with [adhan-js](https://github.com/bat
 
 Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi and Aaqib Azeez (`audio/azan-*.mp3`, and `res/raw/azan_*.mp3` in the Android app).
 
+## Qibla
+
+The prayer-times sheet shows the Qibla once a location is set: the great-circle bearing to the Kaaba (21.4225° N, 39.8262° E) and the distance. On phones the dial turns with the compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iPhone after a tap to allow it) and turns gold when you face the Qibla within 5°. Without a compass, as on a desktop, north is at the top.
+
 ## Azkar reminders
 
 In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.

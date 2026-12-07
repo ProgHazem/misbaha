@@ -323,6 +323,25 @@
   .ptimes .ptime { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 400; }
   .ptimes li.is-next .pname b, .ptimes li.is-next .ptime { color: var(--accent-text); }
   .ptimes li.is-past .ptime, .ptimes li.is-past .pname b { color: var(--muted); }
+  .qibla { display: flex; align-items: center; gap: 18px; }
+  .q-dial { flex: none; width: 168px; height: 168px; overflow: visible; }
+  .q-dial .q-ring { fill: var(--chip); stroke: var(--line); stroke-width: 1.5; transition: stroke .3s; }
+  .q-dial .q-pointer { fill: var(--fg); }
+  .q-dial .q-ticks line { stroke: var(--muted); stroke-width: 1; }
+  .q-dial text { font: 400 13px var(--font-ui); fill: var(--muted); text-anchor: middle; }
+  .q-dial text.q-n { fill: var(--accent-text); font-weight: 600; }
+  .q-dial .q-line { stroke: var(--gold); stroke-width: 2; stroke-linecap: round; }
+  .q-dial .q-cube { fill: var(--fg); }
+  .q-dial .q-band { fill: var(--gold); }
+  .q-dial .q-hub { fill: var(--gold); }
+  #qRose { transform-box: view-box; transform-origin: 100px 100px; transition: transform .2s linear; }
+  .qibla.aligned .q-ring { stroke: var(--gold); stroke-width: 4; }
+  .q-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .q-info b { direction: ltr; unicode-bidi: isolate; align-self: flex-start; font-weight: 400; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .q-info span { color: var(--muted); font-size: .9rem; }
+  .q-info .chip { align-self: flex-start; margin-top: 8px; }
+  .qibla.aligned #qDir { color: var(--accent-text); }
+  @media (max-width: 360px) { .q-dial { width: 136px; height: 136px; } .qibla { gap: 12px; } }
   .bell, .bell-spacer { flex: none; width: 36px; height: 36px; }
   .bell {
     border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--muted);
@@ -623,6 +642,36 @@
     <div class="pt-date"><b id="ptGreg"></b><span id="ptHijri"></span></div>
     <p class="note" id="ptNoLoc" data-i18n="noLoc">Choose your location below to see today's prayer times and turn on the azan.</p>
     <ul class="list ptimes" id="ptList"></ul>
+
+    <section id="qiblaSec" hidden>
+      <h3 data-i18n="qibla">Qibla</h3>
+      <div class="qibla">
+        <svg class="q-dial" id="qDial" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="q-pointer" d="M100 2 L106 13 L94 13 Z"/>
+          <circle class="q-ring" cx="100" cy="100" r="84"/>
+          <g id="qRose">
+            <g class="q-ticks" id="qTicks"></g>
+            <text x="100" y="40" class="q-n" id="qN">N</text>
+            <text x="164" y="105" id="qE">E</text>
+            <text x="100" y="170" id="qS">S</text>
+            <text x="36" y="105" id="qW">W</text>
+            <g id="qKaaba">
+              <line class="q-line" x1="100" y1="100" x2="100" y2="36"/>
+              <rect class="q-cube" x="91" y="20" width="18" height="18" rx="2"/>
+              <rect class="q-band" x="91" y="24" width="18" height="3"/>
+            </g>
+          </g>
+          <circle class="q-hub" cx="100" cy="100" r="4"/>
+        </svg>
+        <div class="q-info">
+          <b id="qDeg"></b>
+          <span id="qDir"></span>
+          <span id="qDist"></span>
+          <button class="chip" id="qUse" type="button" hidden data-i18n="qUse">Use compass</button>
+        </div>
+      </div>
+      <p class="note" id="qNote"></p>
+    </section>
 
     <section>
       <h3 data-i18n="location">Location</h3>
@@ -1007,6 +1056,13 @@
       location: "Location", notSet: "Not set", useLoc: "Use my location", orCity: "Or choose a city", chooseCity: "Choose a city…",
       calc: "Calculation", method: "Method", asrTime: "Asr time", asrCalc: "Asr calculation", standard: "Standard", hanafi: "Hanafi",
       azanVoice: "Azan voice", azan: "Azan", playAzan: "Play azan",
+      qibla: "Qibla", qDeg: "{d}°", qTowards: "From north, towards the {dir}", qDist: "{km} km to the Kaaba",
+      qDirs: "north|northeast|east|southeast|south|southwest|west|northwest", qRose: "N|E|S|W",
+      qUse: "Use compass", qFacing: "You are facing the Qibla",
+      qHold: "Hold the phone flat and turn until the Kaaba is at the top. If it looks wrong, move the phone in a figure 8 to calibrate the compass.",
+      qStill: "North is at the top. Face {d}° from north, using a compass or a map.",
+      qNoSensor: "No compass was found on this device. Face {d}° from north, using a compass or a map.",
+      qDenied: "Compass access was not allowed. Face {d}° from north, using a compass or a map.",
       reminders: "Azkar reminders", remDelay: "Remind me after", remMin: "{n} min",
       remAfterFajr: "{n} min after Fajr", remAfterAsr: "{n} min after Asr",
       remFor: "Reminder for {set}", remOn: "Reminder on: {set}", remOff: "Reminder off: {set}",
@@ -1099,6 +1155,13 @@
       location: "الموقع", notSet: "غير محدد", useLoc: "استخدم موقعي", orCity: "أو اختر مدينة", chooseCity: "اختر مدينة…",
       calc: "طريقة الحساب", method: "الطريقة", asrTime: "وقت العصر", asrCalc: "حساب وقت العصر", standard: "الجمهور", hanafi: "الحنفي",
       azanVoice: "صوت الأذان", azan: "الأذان", playAzan: "تشغيل الأذان",
+      qibla: "القبلة", qDeg: "{d}°", qTowards: "من الشمال، باتجاه {dir}", qDist: "{km} كم إلى الكعبة",
+      qDirs: "الشمال|الشمال الشرقي|الشرق|الجنوب الشرقي|الجنوب|الجنوب الغربي|الغرب|الشمال الغربي", qRose: "ش|ق|ج|غ",
+      qUse: "استخدم البوصلة", qFacing: "أنت الآن باتجاه القبلة",
+      qHold: "أمسك الهاتف مستويًا واستدر حتى تصبح الكعبة في الأعلى. إن بدا الاتجاه خطأً فحرّك الهاتف على شكل الرقم 8 لمعايرة البوصلة.",
+      qStill: "الشمال في الأعلى. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      qNoSensor: "لم يُعثر على بوصلة في هذا الجهاز. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      qDenied: "لم يُسمح بالوصول إلى البوصلة. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       reminders: "التذكير بالأذكار", remDelay: "ذكّرني بعد", remMin: "{n} دقيقة",
       remAfterFajr: "بعد الفجر بـ{n} دقيقة", remAfterAsr: "بعد العصر بـ{n} دقيقة",
       remFor: "التذكير بـ{set}", remOn: "التذكير مفعّل: {set}", remOff: "التذكير متوقف: {set}",
@@ -1999,6 +2062,7 @@
     renderVoices();
     renderAzanStatus();
     renderReminders();
+    renderQibla();
   }
 
   /* city + method pickers */
@@ -2020,6 +2084,7 @@
     P.loc = loc; save();
     $("ptLocErr").hidden = true;
     renderPrayer(); renderPill(); scheduleNative();
+    if ($("prayerDlg").open && coarse) startCompass();
     if (AzanNative) AzanNative.requestNotifications().then(refreshNativeStatus).catch(() => {});
   }
   $("ptCity").addEventListener("change", (e) => {
@@ -2199,6 +2264,87 @@
     $("fixBattery").addEventListener("click", () => AzanNative.requestBatteryExemption().catch(() => {}));
   }
 
+  /* ---------- Qibla: bearing to the Kaaba, and a compass where the device has one ---------- */
+  const KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qiblaBearing(lat, lng) {
+    const r = Math.PI / 180, p1 = lat * r, p2 = KAABA.lat * r, dl = (KAABA.lng - lng) * r;
+    const y = Math.sin(dl), x = Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  $("qTicks").innerHTML = Array.from({ length: 24 }, (_, i) =>
+    `<line x1="100" y1="${i % 6 ? 20 : 17}" x2="100" y2="${i % 6 ? 25 : 27}" transform="rotate(${i * 15} 100 100)"/>`).join("");
+  const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
+  // compass: null (not tried / waiting), "on" (readings arriving), "ask" (needs a tap to allow), "none" (no sensor), "denied"
+  let qState = null, qHeading = null, qRot = 0, qAligned = false, qTimer = 0, qEvent = "";
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const needsPermission = () => !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function");
+
+  function renderQibla() {
+    $("qiblaSec").hidden = !P.loc;
+    if (!P.loc) return;
+    const q = qiblaBearing(P.loc.lat, P.loc.lng), d = Math.round(q) % 360;
+    const dirs = tx("qDirs").split("|"), rose = tx("qRose").split("|");
+    ["qN", "qE", "qS", "qW"].forEach((id, i) => { $(id).textContent = rose[i]; });
+    $("qKaaba").setAttribute("transform", `rotate(${q} 100 100)`);
+    $("qDeg").textContent = tx("qDeg", { d: fmtN(d) });
+    $("qDist").textContent = tx("qDist", { km: fmtN(Math.round(distKm(P.loc.lat, P.loc.lng, KAABA.lat, KAABA.lng))) });
+    const live = qState === "on" && qHeading !== null;
+    qAligned = live && Math.abs(angDiff(q, qHeading)) <= 5;
+    $("qiblaSec").querySelector(".qibla").classList.toggle("aligned", qAligned);
+    $("qDir").textContent = qAligned ? tx("qFacing") : tx("qTowards", { dir: dirs[Math.round(q / 45) % 8] });
+    $("qUse").hidden = qState !== "ask";
+    $("qNote").textContent = qState === "none" ? tx("qNoSensor", { d: fmtN(d) })
+      : qState === "denied" ? tx("qDenied", { d: fmtN(d) })
+      : live || coarse ? tx("qHold") : tx("qStill", { d: fmtN(d) });
+    // turn the rose the short way round, so 359° → 1° doesn't spin all the way back
+    const target = live ? -qHeading : 0;
+    qRot += angDiff(target, qRot);
+    $("qRose").style.transform = `rotate(${qRot}deg)`;
+  }
+
+  function onOrient(e) {
+    let h = null;
+    if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading; // iPhone
+    else if ((e.absolute || e.type === "deviceorientationabsolute") && typeof e.alpha === "number") h = 360 - e.alpha;
+    if (h === null) return;
+    const scr = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    qHeading = (h + scr + 360) % 360;
+    const was = qAligned;
+    qState = "on"; clearTimeout(qTimer);
+    renderQibla();
+    if (qAligned && !was) buzz(30);
+  }
+  function startCompass() {
+    if (qEvent || !P.loc) return;
+    // Android gives north-based readings on the "absolute" event; iPhone adds webkitCompassHeading to the plain one
+    qEvent = "on";
+    window.addEventListener("deviceorientationabsolute", onOrient);
+    window.addEventListener("deviceorientation", onOrient);
+    // no reading within 3 seconds: the browser wants a tap to allow it (iPhone), or there is no compass
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => {
+      if (qState === "on") return;
+      qState = needsPermission() && qState !== "denied" ? "ask" : "none";
+      renderQibla();
+    }, 3000);
+  }
+  function stopCompass() {
+    window.removeEventListener("deviceorientationabsolute", onOrient);
+    window.removeEventListener("deviceorientation", onOrient);
+    qEvent = ""; clearTimeout(qTimer);
+    if (qState === "on" || qState === "ask") qState = null;
+    qHeading = null;
+  }
+  $("qUse").addEventListener("click", () => {
+    DeviceOrientationEvent.requestPermission()
+      .then((r) => {
+        if (r !== "granted") { qState = "denied"; renderQibla(); return; }
+        stopCompass(); startCompass();
+      })
+      .catch(() => { qState = "denied"; renderQibla(); });
+  });
+  $("prayerDlg").addEventListener("close", () => { stopCompass(); renderQibla(); });
+
   /* ---------- azkar reminders: morning after Fajr, evening after Asr ---------- */
   const REMINDERS = [{ id: "morning", after: "fajr", until: "sunrise" }, { id: "evening", after: "asr", until: "maghrib" }];
   const DELAYS = [15, 30, 60];
@@ -2295,7 +2441,10 @@
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.open) openSet(e.data.open); });
   const takeNativeOpen = () => { if (AzanNative) AzanNative.takeOpen().then((r) => { if (r && r.open) openSet(r.open); }).catch(() => {}); };
 
-  $("prayerPill").addEventListener("click", () => { renderPrayer(); open("prayerDlg"); refreshNativeStatus(); });
+  $("prayerPill").addEventListener("click", () => {
+    renderPrayer(); open("prayerDlg"); refreshNativeStatus();
+    if (coarse) startCompass();
+  });
 
   setInterval(() => {
     renderPill(); checkWebAzan(); checkWebReminders();

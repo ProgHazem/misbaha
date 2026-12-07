@@ -32,6 +32,8 @@ PRAYER TIMES AND THE AZAN
 • 12 calculation methods, including Egyptian General Authority, Umm al-Qura, Muslim World League and ISNA, plus Hanafi Asr.
 • The azan plays at each prayer time while Chrome is open, even with Misbaha closed. Choose from five voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi and Aaqib Azeez.
 • The toolbar icon counts down to the next prayer.
+• Reminders for the morning azkar after Fajr and the evening azkar after Asr.
+• The Qibla direction and distance to the Kaaba from your location.
 
 THE QURAN
 • The full Uthmani text of all 114 surahs (Tanzil), readable offline.
