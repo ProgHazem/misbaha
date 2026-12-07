@@ -316,6 +316,8 @@
   .ptimes .pname b { font-weight: 400; font-size: .98rem; }
   .ptimes .pname small { font-family: var(--font-ar); color: var(--muted); font-size: 1rem; }
   .ptimes .pname em { font-style: normal; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+  .ptimes .pname.stack { flex-direction: column; gap: 0; }
+  .ptimes .pname.stack small { font-family: inherit; font-size: .8rem; }
   .ptimes .ptime { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 400; }
   .ptimes li.is-next .pname b, .ptimes li.is-next .ptime { color: var(--accent-text); }
   .ptimes li.is-past .ptime, .ptimes li.is-past .pname b { color: var(--muted); }
@@ -668,6 +670,19 @@
         <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Wikimedia Commons</a>,
         licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     </section>
+
+    <section>
+      <h3 data-i18n="reminders">Azkar reminders</h3>
+      <ul class="list ptimes" id="remindList"></ul>
+      <div class="field" style="margin-top: 10px"><span data-i18n="remDelay">Remind me after</span>
+        <div class="seg" id="remDelay" role="group" aria-label="Remind me after" data-i18n-aria="remDelay">
+          <button type="button" data-delay="15"></button>
+          <button type="button" data-delay="30"></button>
+          <button type="button" data-delay="60"></button>
+        </div>
+      </div>
+      <p class="note" id="remStatus" style="margin-top: 10px"></p>
+    </section>
   </div>
 </dialog>
 
@@ -954,6 +969,14 @@
       location: "Location", notSet: "Not set", useLoc: "Use my location", orCity: "Or choose a city", chooseCity: "Choose a city…",
       calc: "Calculation", method: "Method", asrTime: "Asr time", asrCalc: "Asr calculation", standard: "Standard", hanafi: "Hanafi",
       azanVoice: "Azan voice", azan: "Azan", playAzan: "Play azan",
+      reminders: "Azkar reminders", remDelay: "Remind me after", remMin: "{n} min",
+      remAfterFajr: "{n} min after Fajr", remAfterAsr: "{n} min after Asr",
+      remFor: "Reminder for {set}", remOn: "Reminder on: {set}", remOff: "Reminder off: {set}",
+      remText_morning: "Time for the morning azkar. Tap to begin.", remText_evening: "Time for the evening azkar. Tap to begin.",
+      remStLoc: "Choose your location first: reminders follow the prayer times.",
+      remStNative: "A notification reminds you each day, even when the app is closed. Finishing the set skips that day's reminder.",
+      remStExt: "Chrome shows a notification while it is running, even with this popup closed. Finishing the set skips that day's reminder.",
+      remStWeb: "In the browser, the reminder shows only while Misbaha is open. The Android app and the Chrome extension remind you even when closed.",
       allowNotif: "Allow notifications", allowExact: "Allow exact alarms", allowBg: "Allow in background", getApk: "Get the Android app",
       aaqibCredit: 'Aaqib Azeez recording: “The Adhan”, uploaded by Atcovi to <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Wikimedia Commons</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
       inLeft: "in {left}", leftHM: "{h}h {m}m", leftM: "{m}m",
@@ -1037,6 +1060,14 @@
       location: "الموقع", notSet: "غير محدد", useLoc: "استخدم موقعي", orCity: "أو اختر مدينة", chooseCity: "اختر مدينة…",
       calc: "طريقة الحساب", method: "الطريقة", asrTime: "وقت العصر", asrCalc: "حساب وقت العصر", standard: "الجمهور", hanafi: "الحنفي",
       azanVoice: "صوت الأذان", azan: "الأذان", playAzan: "تشغيل الأذان",
+      reminders: "التذكير بالأذكار", remDelay: "ذكّرني بعد", remMin: "{n} دقيقة",
+      remAfterFajr: "بعد الفجر بـ{n} دقيقة", remAfterAsr: "بعد العصر بـ{n} دقيقة",
+      remFor: "التذكير بـ{set}", remOn: "التذكير مفعّل: {set}", remOff: "التذكير متوقف: {set}",
+      remText_morning: "حان وقت أذكار الصباح. اضغط للبدء.", remText_evening: "حان وقت أذكار المساء. اضغط للبدء.",
+      remStLoc: "اختر موقعك أولًا: يتبع التذكير مواقيت الصلاة.",
+      remStNative: "يصلك إشعار كل يوم حتى والتطبيق مغلق. إذا أتممت الأذكار لا يصلك تذكير ذلك اليوم.",
+      remStExt: "يُظهر كروم إشعارًا ما دام يعمل، حتى مع إغلاق هذه النافذة. إذا أتممت الأذكار لا يصلك تذكير ذلك اليوم.",
+      remStWeb: "في المتصفح يظهر التذكير فقط ما دامت مِسْبَحة مفتوحة. أما تطبيق أندرويد وإضافة كروم فيذكّرانك حتى وهما مغلقان.",
       allowNotif: "السماح بالإشعارات", allowExact: "السماح بالمنبهات الدقيقة", allowBg: "السماح بالعمل في الخلفية", getApk: "حمّل تطبيق أندرويد",
       aaqibCredit: 'تسجيل عاقب عزيز: «The Adhan»، رفعه Atcovi إلى <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">ويكيميديا كومنز</a>، بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
       inLeft: "بعد {left}", leftHM: "{h} س {m} د", leftM: "{m} د",
@@ -1156,8 +1187,12 @@
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     if (EXT) {
-      const p = JSON.stringify(state.prayer);
-      if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: state.prayer }); } catch (e) {} }
+      const m = Object.assign({}, state.prayer, { msg: {
+        morning: { title: tx("col_morning"), text: tx("remText_morning") },
+        evening: { title: tx("col_evening"), text: tx("remText_evening") },
+      } });
+      const p = JSON.stringify(m);
+      if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: m }); } catch (e) {} }
     }
   };
   const colOf = (id) => COLS.find((c) => c.id === id) || COLS[0];
@@ -1434,7 +1469,7 @@
     if (done) { chime(); buzz([18, 70, 18, 70, 40]); } else { clack(); buzz(10); }
 
     if (done && isGuided()) {
-      if (allDone()) toast(tx("setComplete", { set: colName(col()) }));
+      if (allDone()) { toast(tx("setComplete", { set: colName(col()) })); markRemindDone(state.col); }
       else {
         advancing = true;
         advT = setTimeout(() => { advancing = false; goTo(nextIncomplete()); }, 1000);
@@ -1921,6 +1956,7 @@
     document.querySelectorAll("[data-madhab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.madhab === P.madhab)));
     renderVoices();
     renderAzanStatus();
+    renderReminders();
   }
 
   /* city + method pickers */
@@ -2073,6 +2109,11 @@
         if (P.loc) for (let i = 0; i < 30; i++) {
           const d = new Date(); d.setDate(d.getDate() + i);
           for (const p of timesFor(d)) if (!p.noAzan && P.azan[p.k] && +p.t > now) items.push({ t: +p.t, name: p.en, time: fmtTime(p.t), sound: P.voice });
+          for (const r of REMINDERS) {
+            const t = remindAt(r, d);
+            if (P.remind[r.id] && t && +t > now && !(i === 0 && remindDoneToday(r.id)))
+              items.push({ t: +t, kind: "reminder", title: colName(colOf(r.id)), text: tx("remText_" + r.id), open: r.id });
+          }
         }
         nativeStatus = await AzanNative.schedule({ items });
       } catch (e) { nativeStatus = null; }
@@ -2116,10 +2157,106 @@
     $("fixBattery").addEventListener("click", () => AzanNative.requestBatteryExemption().catch(() => {}));
   }
 
+  /* ---------- azkar reminders: morning after Fajr, evening after Asr ---------- */
+  const REMINDERS = [{ id: "morning", after: "fajr", until: "sunrise" }, { id: "evening", after: "asr", until: "maghrib" }];
+  const DELAYS = [15, 30, 60];
+  P.remind = Object.assign({ morning: false, evening: false, delay: 15 }, obj(P.remind));
+  if (!DELAYS.includes(P.remind.delay)) P.remind.delay = 15;
+  P.remind.done = obj(P.remind.done); // { morning: "2026-12-07" }: finished today, so skip today's reminder
+
+  // the reminder time on a given day, kept at least 10 minutes before the azkar's time runs out
+  function remindAt(r, d) {
+    const L = timesFor(d), a = L.find((p) => p.k === r.after), b = L.find((p) => p.k === r.until);
+    if (!a) return null;
+    let t = +a.t + P.remind.delay * 60000;
+    if (b) t = Math.min(t, +b.t - 10 * 60000);
+    return t > +a.t ? new Date(t) : null;
+  }
+  const remindDoneToday = (id) => P.remind.done[id] === dayKey();
+  function markRemindDone(id) {
+    if (!REMINDERS.some((r) => r.id === id) || remindDoneToday(id)) return;
+    P.remind.done[id] = dayKey(); save(); scheduleNative();
+  }
+
+  function renderReminders() {
+    const today = new Date();
+    $("remindList").replaceChildren(...REMINDERS.map((r) => {
+      const on = !!P.remind[r.id], set = colName(colOf(r.id));
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.className = "pname stack";
+      const b = document.createElement("b"); b.textContent = set;
+      const sm = document.createElement("small"); sm.textContent = tx(r.after === "fajr" ? "remAfterFajr" : "remAfterAsr", { n: fmtN(P.remind.delay) });
+      name.append(b, sm);
+      const t = document.createElement("span"); t.className = "ptime";
+      const at = P.loc ? remindAt(r, today) : null;
+      t.textContent = at ? fmtTime(at) : "";
+      const bell = document.createElement("button");
+      bell.type = "button"; bell.className = "bell"; bell.innerHTML = bellSvg(on);
+      bell.setAttribute("aria-pressed", String(on));
+      bell.setAttribute("aria-label", tx("remFor", { set }));
+      bell.title = tx(on ? "remOn" : "remOff", { set });
+      bell.addEventListener("click", () => {
+        P.remind[r.id] = !P.remind[r.id]; save(); renderReminders(); scheduleNative();
+        toast(tx(P.remind[r.id] ? "remOn" : "remOff", { set }));
+        if (P.remind[r.id]) {
+          if (AzanNative) AzanNative.requestNotifications().then(refreshNativeStatus).catch(() => {});
+          else if (!EXT && window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+        }
+      });
+      li.append(name, t, bell);
+      return li;
+    }));
+    document.querySelectorAll("#remDelay [data-delay]").forEach((x) => {
+      x.textContent = tx("remMin", { n: fmtN(+x.dataset.delay) });
+      x.setAttribute("aria-pressed", String(+x.dataset.delay === P.remind.delay));
+    });
+    $("remStatus").textContent = tx(!P.loc ? "remStLoc" : NATIVE ? "remStNative" : EXT ? "remStExt" : "remStWeb");
+  }
+  document.querySelectorAll("#remDelay [data-delay]").forEach((x) => x.addEventListener("click", () => {
+    P.remind.delay = +x.dataset.delay; save(); renderReminders(); scheduleNative();
+  }));
+
+  // In the browser (no app, no extension) the page reminds while it is open.
+  function checkWebReminders() {
+    if (NATIVE || EXT || !P.loc) return;
+    const now = Date.now();
+    P.remind.last = obj(P.remind.last);
+    for (const r of REMINDERS) {
+      if (!P.remind[r.id] || remindDoneToday(r.id)) continue;
+      const t = remindAt(r, new Date());
+      if (!t || now < +t || now - t > 30 * 60000 || P.remind.last[r.id] === +t) continue;
+      P.remind.last[r.id] = +t; save();
+      const title = colName(colOf(r.id)), body = tx("remText_" + r.id);
+      if (document.visibilityState === "visible" || !window.Notification || Notification.permission !== "granted" || !navigator.serviceWorker) {
+        toast(body);
+      } else {
+        navigator.serviceWorker.ready
+          .then((reg) => reg.showNotification(title, { body, tag: "remind-" + r.id, icon: "icons/icon-192.png", lang: LANG, dir: LANG === "ar" ? "rtl" : "ltr", data: { open: r.id } }))
+          .catch(() => toast(body));
+      }
+    }
+  }
+
+  // A tapped reminder opens its set: "#morning" (extension, web), a service-worker message (web) or takeOpen (Android).
+  function openSet(id) {
+    if (!REMINDERS.some((r) => r.id === id)) return;
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    setCol(id, { quiet: true });
+  }
+  function openFromHash() {
+    const m = /^#(morning|evening)$/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    openSet(m[1]);
+  }
+  window.addEventListener("hashchange", openFromHash);
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.open) openSet(e.data.open); });
+  const takeNativeOpen = () => { if (AzanNative) AzanNative.takeOpen().then((r) => { if (r && r.open) openSet(r.open); }).catch(() => {}); };
+
   $("prayerPill").addEventListener("click", () => { renderPrayer(); open("prayerDlg"); refreshNativeStatus(); });
 
   setInterval(() => {
-    renderPill(); checkWebAzan();
+    renderPill(); checkWebAzan(); checkWebReminders();
     if ($("prayerDlg").open) renderPrayer();
   }, 15000);
 
@@ -2914,7 +3051,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (dayKey() !== lastDay) { lastDay = dayKey(); setCol(state.col, { quiet: true }); renderWirdPill(); if (QD && qMode === "wird") renderWird(); }
-    renderPill(); checkWebAzan(); scheduleNative();
+    renderPill(); checkWebAzan(); checkWebReminders(); scheduleNative(); takeNativeOpen();
   });
 
   /* ---------- language switch ---------- */
@@ -2934,10 +3071,12 @@
   }
   document.querySelectorAll("[data-lang-opt]").forEach((b) => b.addEventListener("click", () => {
     if (state.lang === b.dataset.langOpt) return;
-    state.lang = b.dataset.langOpt; save();
+    state.lang = b.dataset.langOpt;
     applyLang();
+    save(); scheduleNative(); // translated reminder text for the extension and the phone
     // redraw everything that holds text
     renderTabs(); renderDots(); showDhikr(0); renderSound(); renderPill(); renderWirdPill(); renderCustomList(); renderQPlayer();
+    if ($("prayerDlg").open) renderPrayer();
     if (QD) {
       if (qMode === "read") { const keep = QS.last && QS.last.s === qSurah ? QS.last.v : 0; openSurah(qSurah, keep); }
       else if (qMode === "wird") showWird();
@@ -2954,7 +3093,10 @@
   renderPill();
   renderWirdPill();
   checkWebAzan();
+  checkWebReminders();
   scheduleNative();
+  openFromHash();
+  takeNativeOpen();
 })();
 </script>
 </body>

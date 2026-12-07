@@ -1,6 +1,7 @@
 /* Misbaha extension background worker.
  * - Plays the azan at each prayer time while Chrome is running (an alarm, then audio in an offscreen page).
  * - Shows the time to the next prayer on the toolbar icon.
+ * - Reminds of the morning azkar after Fajr and the evening azkar after Asr, if turned on.
  * Prayer settings come from the popup, which mirrors them into chrome.storage.local as "prayer".
  */
 importScripts("vendor/adhan.min.js");
@@ -31,6 +32,58 @@ function nextPrayer(P, after, onlyWithAzan) {
     if (hit) return hit;
   }
   return null;
+}
+
+// Azkar reminders. The popup mirrors the settings (prayer.remind) and the translated text (prayer.msg).
+const REMINDERS = [["morning", "fajr", "sunrise"], ["evening", "asr", "maghrib"]];
+const REMIND_LATE_MS = 30 * 60 * 1000;
+const pad = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function nextReminder(P, after) {
+  const R = P.remind;
+  if (!R || ![15, 30, 60].includes(R.delay)) return null;
+  const done = R.done || {};
+  let best = null;
+  for (let i = 0; i < 2; i++) {
+    const d = new Date(after);
+    d.setDate(d.getDate() + i);
+    const method = typeof adhan.CalculationMethod[P.method] === "function" ? P.method : "Egyptian";
+    const params = adhan.CalculationMethod[method]();
+    params.madhab = P.madhab === "hanafi" ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+    const pt = new adhan.PrayerTimes(new adhan.Coordinates(P.loc.lat, P.loc.lng), d, params);
+    for (const [id, from, until] of REMINDERS) {
+      if (!R[id]) continue;
+      const t = Math.min(+pt[from] + R.delay * 60000, +pt[until] - 10 * 60000); // same rule as the app
+      if (t <= +pt[from] || t <= +after || done[id] === dayKey(new Date(t))) continue;
+      if (!best || t < best.t) best = { t, id };
+    }
+  }
+  return best;
+}
+
+async function refreshReminder(afterMs = Date.now()) {
+  await chrome.alarms.clear("remind");
+  const P = await settings();
+  const nr = P ? nextReminder(P, new Date(afterMs)) : null;
+  if (nr) {
+    await chrome.alarms.create("remind", { when: nr.t });
+    await chrome.storage.local.set({ nextRemind: nr });
+  } else {
+    await chrome.storage.local.remove("nextRemind");
+  }
+}
+
+async function showReminder(r) {
+  const P = await settings();
+  const m = (P && P.msg && P.msg[r.id]) || {};
+  chrome.notifications.create(`remind-${r.id}`, {
+    type: "basic",
+    iconUrl: "icons/icon-192.png",
+    title: m.title || (r.id === "morning" ? "Morning azkar" : "Evening azkar"),
+    message: m.text || `Time for the ${r.id} azkar.`,
+    priority: 0,
+  });
 }
 
 const fmtTime = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -123,15 +176,28 @@ chrome.alarms.onAlarm.addListener(async (a) => {
     // play only at its time: not early (stale alarm), not long after (computer was asleep)
     if (late > -60000 && late < LATE_LIMIT_MS) await playAzan(nextAzan);
     await refresh(Math.max(Date.now(), nextAzan ? nextAzan.t + 1000 : 0));
+  } else if (a.name === "remind") {
+    const { nextRemind } = await chrome.storage.local.get("nextRemind");
+    const late = nextRemind ? Date.now() - nextRemind.t : Infinity;
+    if (late > -60000 && late < REMIND_LATE_MS) await showReminder(nextRemind);
+    await refreshReminder(Math.max(Date.now(), nextRemind ? nextRemind.t + 1000 : 0));
   } else if (a.name === "tick") {
     await badge();
-    // safety net: if the azan alarm went missing (e.g. after sleep), set it again
+    // safety net: if an alarm went missing (e.g. after sleep), set it again
     if (!(await chrome.alarms.get("azan"))) await refresh();
+    if (!(await chrome.alarms.get("remind"))) await refreshReminder();
   }
 });
 
 chrome.notifications.onButtonClicked.addListener((id) => { if (id === "azan") stopAzan(); });
-chrome.notifications.onClicked.addListener((id) => { if (id === "azan") stopAzan(); });
+chrome.notifications.onClicked.addListener((id) => {
+  if (id === "azan") stopAzan();
+  else if (id.startsWith("remind-")) {
+    // open Misbaha in a tab on that azkar set
+    chrome.notifications.clear(id);
+    chrome.tabs.create({ url: chrome.runtime.getURL(`index.html#${id.slice(7)}`) });
+  }
+});
 chrome.runtime.onMessage.addListener((m) => {
   if (!m || m.target === "offscreen") return;
   if (m.type === "stop-azan") stopAzan();
@@ -140,11 +206,12 @@ chrome.runtime.onMessage.addListener((m) => {
   else if (m.type === "quran") quranCommand(m);
   else if (m.type === "quran-state") quranState(m);
 });
-chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && changes.prayer) refresh(); });
+chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && changes.prayer) { refresh(); refreshReminder(); } });
 
 function start() {
   chrome.alarms.create("tick", { periodInMinutes: 1 });
   refresh();
+  refreshReminder();
 }
 chrome.runtime.onInstalled.addListener(start);
 chrome.runtime.onStartup.addListener(start);

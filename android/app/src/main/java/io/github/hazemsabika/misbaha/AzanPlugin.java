@@ -54,7 +54,10 @@ public class AzanPlugin extends Plugin {
         call.resolve();
     }
 
-    /** items: [{ t: epochMs, name: "Asr", time: "2:35 PM" }] — replaces the whole schedule. */
+    /**
+     * items: [{ t: epochMs, name: "Asr", time: "2:35 PM", sound: "egypt" }] — replaces the whole schedule.
+     * Azkar reminders: { t, kind: "reminder", title, text, open: "morning" }.
+     */
     @PluginMethod
     public void schedule(PluginCall call) {
         JSArray items = call.getArray("items", new JSArray());
@@ -70,6 +73,12 @@ public class AzanPlugin extends Plugin {
                 c.put("name", o.optString("name", "Prayer"));
                 c.put("time", o.optString("time", ""));
                 c.put("sound", o.optString("sound", ""));
+                if ("reminder".equals(o.optString("kind"))) {
+                    c.put("kind", "reminder");
+                    c.put("title", o.optString("title", "Misbaha"));
+                    c.put("text", o.optString("text", ""));
+                    c.put("open", o.optString("open", ""));
+                }
                 clean.put(c);
             }
         } catch (JSONException e) {
@@ -80,6 +89,14 @@ public class AzanPlugin extends Plugin {
         AzanScheduler.save(ctx, clean);
         AzanScheduler.scheduleNext(ctx, System.currentTimeMillis());
         call.resolve(status());
+    }
+
+    /** The azkar set a tapped reminder asked to open ("morning" / "evening"), once; "" when none. */
+    @PluginMethod
+    public void takeOpen(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("open", MainActivity.takeOpen());
+        call.resolve(r);
     }
 
     @PluginMethod
@@ -171,7 +188,7 @@ public class AzanPlugin extends Plugin {
             JSONObject o = items.optJSONObject(i);
             if (o == null) continue;
             long t = o.optLong("t", 0);
-            if (t <= now) continue;
+            if (t <= now || "reminder".equals(o.optString("kind"))) continue; // the count is of azans
             count++;
             if (t > last) last = t;
             if (next == 0 || t < next) {

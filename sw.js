@@ -1,5 +1,5 @@
 // Bump VERSION whenever any file changes so installed apps pick up the update.
-const VERSION = "misbaha-v9";
+const VERSION = "misbaha-v10";
 const FILES = [
   "./",
   "index.html",
@@ -53,6 +53,22 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => (req.mode === "navigate" ? caches.match("index.html") : Response.error()));
+    })
+  );
+});
+
+// An azkar reminder was tapped: bring Misbaha forward on that set, or open it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const open = (event.notification.data && event.notification.data.open) || "";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const win = list.find((c) => new URL(c.url).origin === self.location.origin);
+      if (win) {
+        win.postMessage({ open });
+        return win.focus();
+      }
+      return self.clients.openWindow(open ? `./#${open}` : "./");
     })
   );
 });

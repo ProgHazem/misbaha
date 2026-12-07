@@ -16,6 +16,14 @@ Prayer times are calculated on the device with [adhan-js](https://github.com/bat
 
 Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi and Aaqib Azeez (`audio/azan-*.mp3`, and `res/raw/azan_*.mp3` in the Android app).
 
+## Azkar reminders
+
+In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.
+
+- **Web:** shows only while the page is open (a notification when the tab is in the background and notifications are allowed).
+- **Android:** reminders travel in the same alarm list as the azan (`kind: "reminder"`, with text already translated) and `ReminderNotifier` posts them on the "Azkar reminders" channel.
+- **Chrome extension:** the background worker sets a `remind` alarm and shows a Chrome notification that opens Misbaha in a tab.
+
 ## Quran
 
 - Text: the full Tanzil Uthmani text (6,236 ayahs) in `quran/quran.json`, bundled so reading works offline. The Bismillah at the start of each surah is shown as its own line; the text itself is not changed.

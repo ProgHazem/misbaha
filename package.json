@@ -1,7 +1,7 @@
 {
   "name": "misbaha",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Misbaha: tasbih counter, azkar and azan",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",

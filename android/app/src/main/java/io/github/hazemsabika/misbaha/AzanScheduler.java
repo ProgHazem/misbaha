@@ -11,7 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Keeps the list of upcoming azan times (sent from the web app, about 30 days ahead)
+ * Keeps the list of upcoming azan times and azkar reminders (sent from the web app, about 30 days ahead)
  * and arms a single exact alarm for the next one. When that alarm fires, the next one is armed.
  */
 final class AzanScheduler {
@@ -23,6 +23,12 @@ final class AzanScheduler {
     static final String EXTRA_NAME = "name"; // e.g. "Asr"
     static final String EXTRA_TIME = "time"; // formatted local time, e.g. "2:35 PM"
     static final String EXTRA_SOUND = "sound"; // azan voice id, e.g. "egypt"
+    // Azkar reminders share the same list: kind "reminder", with ready-made (translated) title and text,
+    // and "open" naming the azkar set to show when the notification is tapped.
+    static final String EXTRA_KIND = "kind";
+    static final String EXTRA_TITLE = "title";
+    static final String EXTRA_TEXT = "text";
+    static final String EXTRA_OPEN = "open";
 
     private AzanScheduler() {}
 
@@ -81,7 +87,11 @@ final class AzanScheduler {
         intent.putExtra(EXTRA_AT, at)
                 .putExtra(EXTRA_NAME, next.optString("name", "Prayer"))
                 .putExtra(EXTRA_TIME, next.optString("time", ""))
-                .putExtra(EXTRA_SOUND, next.optString("sound", ""));
+                .putExtra(EXTRA_SOUND, next.optString("sound", ""))
+                .putExtra(EXTRA_KIND, next.optString("kind", ""))
+                .putExtra(EXTRA_TITLE, next.optString("title", ""))
+                .putExtra(EXTRA_TEXT, next.optString("text", ""))
+                .putExtra(EXTRA_OPEN, next.optString("open", ""));
         PendingIntent pi = PendingIntent.getBroadcast(c, REQUEST_ALARM, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
