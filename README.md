@@ -32,13 +32,17 @@ Settings → Backup saves everything (counts and history, your azkar, prayer and
 - **Android:** `AzanPlugin.saveFile` opens Android's "Save to" screen; the file picker restores.
 - **Chrome extension:** the popup closes when a file dialog opens, so there the buttons open Misbaha in a tab first.
 
+## Ramadan
+
+From the evening before Ramadan until Maghrib on its last day, a Ramadan pill counts down to iftar (Maghrib) or the end of suhoor (Fajr). It opens a sheet with the day of Ramadan, today's suhoor and iftar times, the iftar du'a, the Laylat al-Qadr du'a in the last ten nights, and a timetable for the whole month in your city. Ramadan follows the Umm al-Qura calendar via `Intl`; a −1 / +1 day adjustment covers countries that start the month a day apart (it also shifts the Hijri date in the prayer sheet, and the extension uses it too). An optional suhoor reminder comes 45 minutes before Fajr on Ramadan days.
+
 ## Friday
 
 On Fridays a Friday pill opens a sheet with Surat al-Kahf (progress today, from reading or listening, and a button to read or continue), salawat upon the Prophet ﷺ (opens the counter on salawat), and the hour of answered du'a (the last hour after Asr, with today's Maghrib time). Dhuhr is shown as Jumu'ah. An optional reminder for Al-Kahf comes an hour after sunrise on Fridays, and is skipped once the surah has been read that day.
 
 ## Azkar reminders
 
-In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer, and for Surat al-Kahf on Fridays. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.
+In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer, for Surat al-Kahf on Fridays, and for suhoor in Ramadan. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.
 
 - **Web:** shows only while the page is open (a notification when the tab is in the background and notifications are allowed).
 - **Android:** reminders travel in the same alarm list as the azan (`kind: "reminder"`, with text already translated) and `ReminderNotifier` posts them on the "Azkar reminders" channel.

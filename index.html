@@ -296,6 +296,17 @@
   .ring-fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset .5s; }
   .ring-ok { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
   .ring.met .ring-ok { opacity: 1; }
+  .ram-day { margin: 0 0 10px; color: var(--muted); font-size: .9rem; }
+  .ram-next { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--gold); border-radius: 16px; background: var(--chip); }
+  .ram-next small { color: var(--muted); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+  .ram-next b { font-size: 2.2rem; font-weight: 200; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .ram-next span { color: var(--accent-text); font-size: .9rem; }
+  .ram-dua { margin: 0 0 6px; font-family: var(--font-ar); font-size: 1.35rem; line-height: 1.9; }
+  .ram-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+  .ram-table th { text-align: start; font-weight: 400; color: var(--muted); font-size: .74rem; padding: 4px 4px 6px; border-bottom: 1px solid var(--line); }
+  .ram-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .ram-table tr.today td { color: var(--accent-text); font-weight: 600; }
+  .ram-table tr.past td { color: var(--muted); }
   .goal { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 10px; }
   .goal .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .bar.short { opacity: .45; }
@@ -581,6 +592,10 @@
       <svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg>
       <span id="quranPillText">Quran</span>
     </button>
+    <button class="pray-pill" id="ramadanPill" type="button" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24"><path d="M15.5 4.5a8 8 0 1 0 4 12 6.5 6.5 0 1 1-4-12z"/><path d="M18 5.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>
+      <span id="ramadanPillText">Ramadan</span>
+    </button>
     <button class="pray-pill" id="fridayPill" type="button" aria-haspopup="dialog" hidden>
       <svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg>
       <span id="fridayPillText">Friday</span>
@@ -777,6 +792,52 @@
         </div>
       </div>
       <p class="note" id="remStatus" style="margin-top: 10px"></p>
+    </section>
+  </div>
+</dialog>
+
+<!-- Ramadan -->
+<dialog id="ramadanDlg" aria-labelledby="ramTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="ramTitle" data-i18n="ramTitle">Ramadan Mubarak</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="ram-day" id="ramDay"></p>
+    <p class="note" id="ramNoLoc" data-i18n="ramNoLoc" hidden>Choose your location in Prayer times to see the suhoor and iftar times.</p>
+    <div class="ram-next" id="ramNext"><small id="ramNextL"></small><b id="ramNextT"></b><span id="ramNextLeft"></span></div>
+    <div class="tiles" id="ramToday">
+      <div class="tile"><b id="ramSuhoor"></b><span data-i18n="ramSuhoorAt">Suhoor ends (Fajr)</span></div>
+      <div class="tile"><b id="ramIftar"></b><span data-i18n="ramIftarAt">Iftar (Maghrib)</span></div>
+    </div>
+    <div class="row" style="margin-top: 10px">
+      <button class="chip" id="ramRemind" type="button" aria-pressed="false"></button>
+    </div>
+    <section>
+      <h3 data-i18n="ramDuaT">Du'a at iftar</h3>
+      <p class="ram-dua" lang="ar" dir="rtl">ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</p>
+      <p class="note" data-i18n="ramDuaEn">“The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.” (Abu Dawud)</p>
+    </section>
+    <section id="ramTenSec" hidden>
+      <h3 data-i18n="ramTenT">The last ten nights</h3>
+      <p class="ram-dua" lang="ar" dir="rtl">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</p>
+      <p class="note" data-i18n="ramTenEn">“O Allah, You are Pardoning and love to pardon, so pardon me.” Seek Laylat al-Qadr in the odd nights of the last ten. (al-Tirmidhi)</p>
+    </section>
+    <section id="ramTableSec">
+      <h3 data-i18n="ramTable">Ramadan timetable</h3>
+      <table class="ram-table">
+        <thead><tr><th data-i18n="ramColDay">Day</th><th data-i18n="ramColDate">Date</th><th data-i18n="ramColSuhoor">Suhoor</th><th data-i18n="ramColIftar">Iftar</th></tr></thead>
+        <tbody id="ramRows"></tbody>
+      </table>
+    </section>
+    <section>
+      <h3 data-i18n="ramAdj">Hijri date</h3>
+      <div class="seg" id="ramAdjSeg" role="group" aria-label="Hijri date" data-i18n-aria="ramAdj">
+        <button type="button" data-adj="-1" data-i18n="ramAdjM">−1 day</button>
+        <button type="button" data-adj="0" data-i18n="ramAdj0">As calculated</button>
+        <button type="button" data-adj="1" data-i18n="ramAdjP">+1 day</button>
+      </div>
+      <p class="note" style="margin-top: 8px" data-i18n="ramAdjNote">If your country began the month a day earlier or later than shown, adjust it here.</p>
     </section>
   </div>
 </dialog>
@@ -1199,6 +1260,17 @@
       bkCounts: ({ n }) => plEn(n, "count", "counts"), bkDays: ({ n }) => plEn(n, "day", "days"),
       bkAz: ({ n }) => (n === 0 ? "no azkar of your own" : n === 1 ? "1 dhikr of your own" : `${fmtN(n)} azkar of your own`),
       bkBm: ({ n }) => (n === 0 ? "no bookmarks" : plEn(n, "bookmark", "bookmarks")),
+      ramTitle: "Ramadan Mubarak", ramDay: "Day {d} of Ramadan {y}", ramEve: "Ramadan begins tomorrow, in sha Allah",
+      ramIftarIn: "Iftar in {left}", ramSuhoorIn: "Suhoor ends in {left}", ramIftarAt: "Iftar (Maghrib)", ramSuhoorAt: "Suhoor ends (Fajr)",
+      ramNextIftar: "Iftar", ramNextSuhoor: "Suhoor ends", ramLeft: "in {left}",
+      ramNoLoc: "Choose your location in Prayer times to see the suhoor and iftar times.",
+      ramDuaT: "Du'a at iftar", ramDuaEn: "“The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.” (Abu Dawud)",
+      ramTenT: "The last ten nights", ramTenEn: "“O Allah, You are Pardoning and love to pardon, so pardon me.” Seek Laylat al-Qadr in the odd nights of the last ten. (al-Tirmidhi)",
+      ramTable: "Ramadan timetable", ramColDay: "Day", ramColDate: "Date", ramColSuhoor: "Suhoor", ramColIftar: "Iftar",
+      ramAdj: "Hijri date", ramAdjM: "−1 day", ramAdj0: "As calculated", ramAdjP: "+1 day",
+      ramAdjNote: "If your country began the month a day earlier or later than shown, adjust it here.",
+      suhoorTitle: "Suhoor", remSuhoorWhen: "In Ramadan, 45 min before Fajr", remText_suhoor: "Time for suhoor, before Fajr. There is blessing in suhoor.",
+      ramRemOn: "Remind me for suhoor", ramRemOff: "Suhoor reminder on",
       fridayTitle: "Friday", fPill: "Friday · Al-Kahf", fPillDone: "Friday · Al-Kahf read", jumuah: "Jumu'ah",
       kahfTitle: "Surat al-Kahf", kahfWhy: "“Whoever reads Surat al-Kahf on Friday, light will shine for him between the two Fridays.” (al-Hakim, al-Bayhaqi)",
       kahfNot: "Not read yet today", kahfAt: "Up to ayah {v} of 110", kahfDone: "Read today, alhamdulillah", kahfRead: "Read", kahfContinue: "Continue",
@@ -1319,6 +1391,17 @@
       bkCounts: ({ n }) => (n === 0 ? "لا عدّ" : plAr(n, "عدّة واحدة", "عدّتان", "عدّات", "عدّة")),
       bkDays: ({ n }) => plAr(n, "يوم", "يومين", "أيام", "يومًا"), bkAz: ({ n }) => n === 0 ? "لا أذكار خاصة" : plAr(n, "ذِكر خاص", "ذِكران خاصان", "أذكار خاصة", "ذِكرًا خاصًا"),
       bkBm: ({ n }) => n === 0 ? "لا علامات" : plAr(n, "علامة", "علامتان", "علامات", "علامة"),
+      ramTitle: "رمضان مبارك", ramDay: "اليوم {d} من رمضان {y}", ramEve: "يبدأ رمضان غدًا إن شاء الله",
+      ramIftarIn: "الإفطار بعد {left}", ramSuhoorIn: "ينتهي السحور بعد {left}", ramIftarAt: "الإفطار (المغرب)", ramSuhoorAt: "نهاية السحور (الفجر)",
+      ramNextIftar: "الإفطار", ramNextSuhoor: "نهاية السحور", ramLeft: "بعد {left}",
+      ramNoLoc: "اختر موقعك في مواقيت الصلاة لترى وقتَي السحور والإفطار.",
+      ramDuaT: "دعاء الإفطار", ramDuaEn: "(رواه أبو داود)",
+      ramTenT: "العشر الأواخر", ramTenEn: "تحرَّوا ليلة القدر في الوتر من العشر الأواخر. (رواه الترمذي)",
+      ramTable: "إمساكية رمضان", ramColDay: "اليوم", ramColDate: "التاريخ", ramColSuhoor: "السحور", ramColIftar: "الإفطار",
+      ramAdj: "التاريخ الهجري", ramAdjM: "−١ يوم", ramAdj0: "كما حُسب", ramAdjP: "+١ يوم",
+      ramAdjNote: "إن بدأ الشهر في بلدك قبل المعروض أو بعده بيوم، فعدّله من هنا.",
+      suhoorTitle: "السحور", remSuhoorWhen: "في رمضان، قبل الفجر بـ٤٥ دقيقة", remText_suhoor: "حان وقت السحور قبل الفجر. تسحّروا فإن في السحور بركة.",
+      ramRemOn: "ذكّرني بالسحور", ramRemOff: "تذكير السحور مفعّل",
       fridayTitle: "يوم الجمعة", fPill: "الجمعة · سورة الكهف", fPillDone: "الجمعة · قُرئت الكهف", jumuah: "الجمعة",
       kahfTitle: "سورة الكهف", kahfWhy: "«مَن قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين» (رواه الحاكم والبيهقي)",
       kahfNot: "لم تُقرأ اليوم بعد", kahfAt: "وصلت إلى الآية {v} من ١١٠", kahfDone: "قُرئت اليوم، الحمد لله", kahfRead: "اقرأ", kahfContinue: "تابع",
@@ -1465,6 +1548,7 @@
         morning: { title: tx("col_morning"), text: tx("remText_morning") },
         evening: { title: tx("col_evening"), text: tx("remText_evening") },
         kahf: { title: tx("kahfTitle"), text: tx("remText_kahf") },
+        suhoor: { title: tx("suhoorTitle"), text: tx("remText_suhoor") },
       } });
       const p = JSON.stringify(m);
       if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: m }); } catch (e) {} }
@@ -2168,6 +2252,7 @@
   if (!METHODS.some((m) => m[0] === P.method)) P.method = "Egyptian";
   if (P.madhab !== "hanafi") P.madhab = "shafi";
   P.azan = Object.assign({ fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, obj(P.azan));
+  if (![-1, 0, 1].includes(P.hijriAdj)) P.hijriAdj = 0;
   const validLoc = (l) => l && Number.isFinite(l.lat) && Number.isFinite(l.lng) && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180;
   if (!validLoc(P.loc)) P.loc = null;
 
@@ -2198,7 +2283,7 @@
   }
 
   function renderPill() {
-    renderFridayPill();
+    renderFridayPill(); renderRamadanPill();
     const np = nextPrayer();
     const el = $("pillText");
     if (!np) { el.textContent = tx("setupPrayer"); return; }
@@ -2213,16 +2298,22 @@
   // so take the numbers from Intl and name the months ourselves.
   const HIJRI_MONTHS = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",
     "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"];
-  function hijriDate(d) {
+  // Hijri date (Umm al-Qura), shifted by the user's adjustment when their country's month starts a day apart
+  let hijriFmt = null;
+  function hijriParts(d) {
     try {
-      const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
-      if (!f.resolvedOptions().calendar.startsWith("islamic")) return "";
+      if (!hijriFmt) hijriFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+      if (!hijriFmt.resolvedOptions().calendar.startsWith("islamic")) return null;
       const p = {};
-      f.formatToParts(d).forEach((x) => { p[x.type] = x.value; });
+      hijriFmt.formatToParts(new Date(+d + (P.hijriAdj || 0) * 86400000)).forEach((x) => { p[x.type] = x.value; });
       const day = parseInt(p.day, 10), m = parseInt(p.month, 10), y = parseInt(p.year, 10);
-      if (!(m >= 1 && m <= 12) || !day || !y) return "";
-      return tx("hijri", { d: fmtN(day), m: (LANG === "ar" ? HIJRI_AR : HIJRI_MONTHS)[m - 1], y: LANG === "ar" ? fmtN(y).replace(/٬/g, "") : y });
-    } catch (e) { return ""; }
+      return m >= 1 && m <= 12 && day && y ? { d: day, m, y } : null;
+    } catch (e) { return null; }
+  }
+  const hijriYear = (y) => (LANG === "ar" ? fmtN(y).replace(/٬/g, "") : y);
+  function hijriDate(d) {
+    const h = hijriParts(d);
+    return h ? tx("hijri", { d: fmtN(h.d), m: (LANG === "ar" ? HIJRI_AR : HIJRI_MONTHS)[h.m - 1], y: hijriYear(h.y) }) : "";
   }
 
   const bellSvg = (on) => on
@@ -2542,6 +2633,82 @@
     location.reload(); // start again from the restored data (the Android alarms and the extension follow on load)
   });
 
+  /* ---------- Ramadan: suhoor and iftar countdowns, the timetable ---------- */
+  const isRamadan = (d = new Date()) => { const h = hijriParts(d); return !!h && h.m === 9; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const timeOf = (d, k) => { const p = timesFor(d).find((x) => x.k === k); return p ? p.t : null; };
+  // what comes next: before Fajr, suhoor ends; until Maghrib, iftar; after Maghrib, tomorrow's suhoor if it is a fast day
+  function ramadanNext(now = new Date()) {
+    if (!P.loc) return null;
+    const fajr = timeOf(now, "fajr"), maghrib = timeOf(now, "maghrib");
+    if (isRamadan(now) && now < fajr) return { k: "suhoor", t: fajr };
+    if (isRamadan(now) && now < maghrib) return { k: "iftar", t: maghrib };
+    const tm = addDays(now, 1);
+    if (isRamadan(tm)) return { k: "suhoor", t: timeOf(tm, "fajr") };
+    return null;
+  }
+  // shown from the evening before Ramadan until Maghrib on its last day (then it is the night of Eid)
+  const ramadanShown = (now = new Date()) => {
+    const afterMaghrib = !!P.loc && now >= timeOf(now, "maghrib"), tomorrow = isRamadan(addDays(now, 1));
+    return isRamadan(now) ? tomorrow || !afterMaghrib : tomorrow && (!P.loc || afterMaghrib);
+  };
+  function renderRamadanPill() {
+    const now = new Date(), on = ramadanShown(now);
+    $("ramadanPill").hidden = !on;
+    if (!on) return;
+    const n = ramadanNext(now);
+    $("ramadanPillText").textContent = n ? tx(n.k === "iftar" ? "ramIftarIn" : "ramSuhoorIn", { left: fmtLeft(n.t - now) }) : tx("ramTitle");
+    if ($("ramadanDlg").open) renderRamadan();
+  }
+  function renderRamadan() {
+    const now = new Date(), h = hijriParts(now), n = ramadanNext(now);
+    $("ramDay").textContent = h && h.m === 9 ? tx("ramDay", { d: fmtN(h.d), y: hijriYear(h.y) }) : tx("ramEve");
+    $("ramNoLoc").hidden = !!P.loc;
+    $("ramNext").hidden = !n;
+    if (n) {
+      $("ramNextL").textContent = tx(n.k === "iftar" ? "ramNextIftar" : "ramNextSuhoor");
+      $("ramNextT").textContent = fmtTime(n.t);
+      $("ramNextLeft").textContent = tx("ramLeft", { left: fmtLeft(n.t - now) });
+    }
+    // today's times (or tomorrow's on the eve of Ramadan)
+    const day = isRamadan(now) ? now : addDays(now, 1);
+    $("ramToday").hidden = !P.loc;
+    if (P.loc) { $("ramSuhoor").textContent = fmtTime(timeOf(day, "fajr")); $("ramIftar").textContent = fmtTime(timeOf(day, "maghrib")); }
+    $("ramTenSec").hidden = !(h && h.m === 9 && h.d >= 20);
+    const on = !!P.remind.suhoor;
+    $("ramRemind").textContent = tx(on ? "ramRemOff" : "ramRemOn");
+    $("ramRemind").setAttribute("aria-pressed", String(on));
+    document.querySelectorAll("#ramAdjSeg [data-adj]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.adj) === P.hijriAdj)));
+    // the timetable: every day of this Ramadan
+    $("ramTableSec").hidden = !P.loc;
+    if (!P.loc) return;
+    const rows = [], today = dayKey(now);
+    for (let i = -31; i <= 31; i++) {
+      const d = addDays(now, i), hp = hijriParts(d);
+      if (!hp || hp.m !== 9) continue;
+      const tr = document.createElement("tr");
+      if (dayKey(d) === today) tr.className = "today"; else if (d < now) tr.className = "past";
+      [fmtN(hp.d), d.toLocaleDateString(uiLoc(), { weekday: "short", day: "numeric", month: "short" }), fmtTime(timeOf(d, "fajr")), fmtTime(timeOf(d, "maghrib"))]
+        .forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
+      rows.push(tr);
+    }
+    $("ramRows").replaceChildren(...rows);
+  }
+  $("ramadanPill").addEventListener("click", () => { renderRamadan(); open("ramadanDlg"); });
+  $("ramRemind").addEventListener("click", () => {
+    P.remind.suhoor = !P.remind.suhoor; save(); scheduleNative(); renderRamadan();
+    toast(tx(P.remind.suhoor ? "remOn" : "remOff", { set: tx("suhoorTitle") }));
+    if (P.remind.suhoor) {
+      if (AzanNative) AzanNative.requestNotifications().then(refreshNativeStatus).catch(() => {});
+      else if (!EXT && window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    }
+  });
+  document.querySelectorAll("#ramAdjSeg [data-adj]").forEach((b) => b.addEventListener("click", () => {
+    P.hijriAdj = Number(b.dataset.adj); save(); scheduleNative();
+    renderRamadan(); renderRamadanPill(); renderPill();
+    if ($("prayerDlg").open) renderPrayer();
+  }));
+
   /* ---------- Friday: Surat al-Kahf, salawat, the hour of answered du'a ---------- */
   const isFriday = (d = new Date()) => d.getDay() === 5;
   const kahfMax = () => (state.friday.d === dayKey() ? state.friday.max || 0 : 0);
@@ -2673,23 +2840,27 @@
 
   /* ---------- azkar reminders: morning after Fajr, evening after Asr ---------- */
   const REMINDERS = [{ id: "morning", after: "fajr", until: "sunrise" }, { id: "evening", after: "asr", until: "maghrib" },
-    { id: "kahf", after: "sunrise", until: "maghrib", fixed: 60, day: 5 }]; // Al-Kahf: Fridays, an hour after sunrise
+    { id: "kahf", after: "sunrise", until: "maghrib", fixed: 60, day: 5 }, // Al-Kahf: Fridays, an hour after sunrise
+    { id: "suhoor", after: "fajr", fixed: -45, ramadan: true }]; // suhoor: 45 minutes before Fajr, in Ramadan
   const DELAYS = [15, 30, 60];
-  P.remind = Object.assign({ morning: false, evening: false, kahf: false, delay: 15 }, obj(P.remind));
+  P.remind = Object.assign({ morning: false, evening: false, kahf: false, suhoor: false, delay: 15 }, obj(P.remind));
   if (!DELAYS.includes(P.remind.delay)) P.remind.delay = 15;
   P.remind.done = obj(P.remind.done); // { morning: "2026-12-07" }: finished today, so skip today's reminder
 
   // the reminder time on a given day, kept at least 10 minutes before the azkar's time runs out
   function remindAt(r, d) {
     if (r.day !== undefined && d.getDay() !== r.day) return null;
+    if (r.ramadan && !isRamadan(d)) return null;
     const L = timesFor(d), a = L.find((p) => p.k === r.after), b = L.find((p) => p.k === r.until);
     if (!a) return null;
-    let t = +a.t + (r.fixed || P.remind.delay) * 60000;
+    const off = r.fixed || P.remind.delay;
+    if (off < 0) return new Date(+a.t + off * 60000); // before the prayer (suhoor)
+    let t = +a.t + off * 60000;
     if (b) t = Math.min(t, +b.t - 10 * 60000);
     return t > +a.t ? new Date(t) : null;
   }
   const remindDoneToday = (id) => P.remind.done[id] === dayKey();
-  const remTitle = (r) => (r.id === "kahf" ? tx("kahfTitle") : colName(colOf(r.id)));
+  const remTitle = (r) => (r.id === "kahf" ? tx("kahfTitle") : r.id === "suhoor" ? tx("suhoorTitle") : colName(colOf(r.id)));
   // the next day this reminder runs (today for the daily ones)
   const remDay = (r) => { const d = new Date(); if (r.day !== undefined) d.setDate(d.getDate() + ((r.day - d.getDay() + 7) % 7)); return d; };
   function markRemindDone(id) {
@@ -2705,7 +2876,8 @@
       const name = document.createElement("span"); name.className = "pname stack";
       const b = document.createElement("b"); b.textContent = set;
       const sm = document.createElement("small");
-      sm.textContent = r.id === "kahf" ? tx("remKahfWhen") : tx(r.after === "fajr" ? "remAfterFajr" : "remAfterAsr", { n: fmtN(P.remind.delay) });
+      sm.textContent = r.id === "kahf" ? tx("remKahfWhen") : r.id === "suhoor" ? tx("remSuhoorWhen")
+        : tx(r.after === "fajr" ? "remAfterFajr" : "remAfterAsr", { n: fmtN(P.remind.delay) });
       name.append(b, sm);
       const t = document.createElement("span"); t.className = "ptime";
       const at = P.loc ? remindAt(r, remDay(r)) : null;
@@ -2762,10 +2934,11 @@
     if (!REMINDERS.some((r) => r.id === id)) return;
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
     if (id === "kahf") openKahf();
+    else if (id === "suhoor") { renderRamadan(); open("ramadanDlg"); }
     else setCol(id, { quiet: true });
   }
   function openFromHash() {
-    const m = /^#(morning|evening|kahf|backup)$/.exec(location.hash);
+    const m = /^#(morning|evening|kahf|suhoor|backup)$/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, "", location.pathname + location.search);
     if (m[1] === "backup") { renderCustomList(); renderBackup(); open("menuDlg"); $("backupSec").scrollIntoView({ block: "start" }); return; }

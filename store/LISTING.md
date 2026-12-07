@@ -33,8 +33,9 @@ PRAYER TIMES AND THE AZAN
 • 12 calculation methods, including Egyptian General Authority, Umm al-Qura, Muslim World League and ISNA, plus Hanafi Asr.
 • The azan plays at each prayer time while Chrome is open, even with Misbaha closed. Choose from five voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi and Aaqib Azeez.
 • The toolbar icon counts down to the next prayer.
-• Reminders for the morning azkar after Fajr, the evening azkar after Asr, and Surat al-Kahf on Fridays.
+• Reminders for the morning azkar after Fajr, the evening azkar after Asr, Surat al-Kahf on Fridays, and suhoor in Ramadan.
 • Friday mode: Surat al-Kahf with your progress, salawat, and the hour of answered du'a.
+• Ramadan: countdowns to iftar and suhoor, the month's timetable for your city, and a suhoor reminder.
 • The Qibla direction and distance to the Kaaba from your location.
 
 THE QURAN

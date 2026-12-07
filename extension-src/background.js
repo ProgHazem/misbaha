@@ -35,8 +35,18 @@ function nextPrayer(P, after, onlyWithAzan) {
 }
 
 // Azkar reminders. The popup mirrors the settings (prayer.remind) and the translated text (prayer.msg).
-// [id, after, until, fixed delay in minutes (else the chosen one), only on this weekday]
-const REMINDERS = [["morning", "fajr", "sunrise"], ["evening", "asr", "maghrib"], ["kahf", "sunrise", "maghrib", 60, 5]];
+// [id, after, until, fixed delay in minutes (else the chosen one; negative = before), only on this weekday, only in Ramadan]
+const REMINDERS = [["morning", "fajr", "sunrise"], ["evening", "asr", "maghrib"], ["kahf", "sunrise", "maghrib", 60, 5],
+  ["suhoor", "fajr", null, -45, undefined, true]];
+let hijriFmt = null;
+// Ramadan by the Umm al-Qura calendar, shifted by the user's adjustment (prayer.hijriAdj), as in the app
+function isRamadan(P, d) {
+  try {
+    if (!hijriFmt) hijriFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { month: "numeric" });
+    const adj = [-1, 0, 1].includes(P.hijriAdj) ? P.hijriAdj : 0;
+    return parseInt(hijriFmt.format(new Date(+d + adj * 86400000)), 10) === 9;
+  } catch (e) { return false; }
+}
 const REMIND_LATE_MS = 30 * 60 * 1000;
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -53,10 +63,12 @@ function nextReminder(P, after) {
     const params = adhan.CalculationMethod[method]();
     params.madhab = P.madhab === "hanafi" ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
     const pt = new adhan.PrayerTimes(new adhan.Coordinates(P.loc.lat, P.loc.lng), d, params);
-    for (const [id, from, until, fixed, day] of REMINDERS) {
-      if (!R[id] || (day !== undefined && d.getDay() !== day)) continue;
-      const t = Math.min(+pt[from] + (fixed || R.delay) * 60000, +pt[until] - 10 * 60000); // same rule as the app
-      if (t <= +pt[from] || t <= +after || done[id] === dayKey(new Date(t))) continue;
+    for (const [id, from, until, fixed, day, ramadan] of REMINDERS) {
+      if (!R[id] || (day !== undefined && d.getDay() !== day) || (ramadan && !isRamadan(P, d))) continue;
+      const off = fixed || R.delay;
+      // same rules as the app: before the prayer for suhoor; otherwise after it, ending 10 minutes before `until`
+      const t = off < 0 ? +pt[from] + off * 60000 : Math.min(+pt[from] + off * 60000, +pt[until] - 10 * 60000);
+      if ((off > 0 && t <= +pt[from]) || t <= +after || done[id] === dayKey(new Date(t))) continue;
       if (!best || t < best.t) best = { t, id };
     }
   }
@@ -81,8 +93,8 @@ async function showReminder(r) {
   chrome.notifications.create(`remind-${r.id}`, {
     type: "basic",
     iconUrl: "icons/icon-192.png",
-    title: m.title || ({ morning: "Morning azkar", evening: "Evening azkar", kahf: "Surat al-Kahf" })[r.id],
-    message: m.text || (r.id === "kahf" ? "It's Friday: time for Surat al-Kahf." : `Time for the ${r.id} azkar.`),
+    title: m.title || ({ morning: "Morning azkar", evening: "Evening azkar", kahf: "Surat al-Kahf", suhoor: "Suhoor" })[r.id],
+    message: m.text || ({ kahf: "It's Friday: time for Surat al-Kahf.", suhoor: "Time for suhoor, before Fajr." })[r.id] || `Time for the ${r.id} azkar.`,
     priority: 0,
   });
 }

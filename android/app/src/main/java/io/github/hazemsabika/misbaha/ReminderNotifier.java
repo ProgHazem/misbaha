@@ -24,7 +24,7 @@ final class ReminderNotifier {
         Intent i = new Intent(c, MainActivity.class)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_OPEN, open);
-        int id = "evening".equals(open) ? 7012 : "kahf".equals(open) ? 7013 : 7011;
+        int id = "evening".equals(open) ? 7012 : "kahf".equals(open) ? 7013 : "suhoor".equals(open) ? 7014 : 7011;
         PendingIntent pi = PendingIntent.getActivity(c, id, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
@@ -51,7 +51,7 @@ final class ReminderNotifier {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL, "Azkar reminders", NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("Reminders for the morning and evening azkar, and Surat al-Kahf on Fridays.");
+        ch.setDescription("Reminders for the morning and evening azkar, Surat al-Kahf on Fridays, and suhoor in Ramadan.");
         nm.createNotificationChannel(ch);
     }
 }
