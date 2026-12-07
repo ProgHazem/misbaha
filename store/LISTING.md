@@ -39,6 +39,7 @@ THE QURAN
 • The full Uthmani text of all 114 surahs (Tanzil), readable offline.
 • Listen to Abdul-Basit, Minshawi, Husary or Alafasy. Each ayah is highlighted as it is recited, and listening continues when Misbaha is closed.
 • Search surahs, continue where you left off, and choose the text size.
+• Show a translation under each ayah: Saheeh International (English) or Tafsir al-Muyassar (Arabic).
 
 PRIVATE BY DESIGN
 No account, no ads, no analytics. Your counts, settings and location stay on your device.

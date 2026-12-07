@@ -434,6 +434,13 @@
   .ayah.sel { background: var(--chip); box-shadow: 0 0 0 1px var(--line); }
   .ayah.playing, .q-bism.playing { background: var(--hl); }
   .ayah .anum { color: var(--accent-text); white-space: nowrap; }
+  /* with a translation: one block per ayah */
+  .q-verse { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+  .q-verse .q-text { text-align: start; text-align-last: auto; }
+  .q-tr { margin: 6px 0 0; font-size: .98rem; line-height: 1.65; color: var(--fg); opacity: .82; }
+  .q-tr[lang="ar"] { font-family: var(--font-ar); font-size: 1.12rem; line-height: 1.9; }
+  .q-tr .tn { color: var(--accent-text); font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
+  #qTr[aria-pressed="true"] { color: var(--accent-text); border-color: var(--gold); }
   /* wird */
   #qWird section > h3 { margin: 10px 0 4px; font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #qWird .note { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
@@ -846,6 +853,9 @@
       <button class="icon" id="qSize" type="button" aria-label="Text size" title="Text size" data-i18n-aria="textSize" data-i18n-title="textSize" hidden>
         <svg viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M5 14h6"/><path d="M14 18l3.5-8 3.5 8M15.2 15.5h4.6"/></svg>
       </button>
+      <button class="icon" id="qTr" type="button" aria-label="Translation" title="Translation" data-i18n-aria="translation" data-i18n-title="translation" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c1 3.6 3.4 6.2 6.5 7.5M10 5c-1 3.6-3.4 6.2-6.5 7.5"/><path d="M12.5 21l4-9.5 4 9.5M14 17.5h5"/></svg>
+      </button>
       <span class="q-spacer" id="qSpacer"></span>
     </header>
     <div class="q-body" id="qBody">
@@ -866,6 +876,7 @@
         <details class="q-credit">
           <summary data-i18n="quranCredit">Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim from everyayah.com) and need an internet connection.</summary>
           <p id="qNotice"></p>
+          <p data-i18n="trCredit">Translations: Saheeh International (English) and Tafsir al-Muyassar by the King Fahd Quran Complex (Arabic), from Tanzil (tanzil.net), for non-commercial use.</p>
         </details>
       </div>
       <div class="q-col" id="qRead" hidden></div>
@@ -1063,6 +1074,9 @@
       qStill: "North is at the top. Face {d}° from north, using a compass or a map.",
       qNoSensor: "No compass was found on this device. Face {d}° from north, using a compass or a map.",
       qDenied: "Compass access was not allowed. Face {d}° from north, using a compass or a map.",
+      translation: "Translation", trOff: "Translation off", trOn: "Showing {name}", trLoading: "Loading the translation…", trFail: "The translation could not be loaded. Check your connection.",
+      "tr_en.sahih": "English · Saheeh International", "tr_ar.muyassar": "Arabic · Tafsir al-Muyassar",
+      trCredit: "Translations: Saheeh International (English) and Tafsir al-Muyassar by the King Fahd Quran Complex (Arabic), from Tanzil (tanzil.net), for non-commercial use.",
       reminders: "Azkar reminders", remDelay: "Remind me after", remMin: "{n} min",
       remAfterFajr: "{n} min after Fajr", remAfterAsr: "{n} min after Asr",
       remFor: "Reminder for {set}", remOn: "Reminder on: {set}", remOff: "Reminder off: {set}",
@@ -1162,6 +1176,9 @@
       qStill: "الشمال في الأعلى. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qNoSensor: "لم يُعثر على بوصلة في هذا الجهاز. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qDenied: "لم يُسمح بالوصول إلى البوصلة. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      translation: "الترجمة والتفسير", trOff: "أُخفيت الترجمة", trOn: "يُعرض الآن: {name}", trLoading: "جارٍ تحميل الترجمة…", trFail: "تعذّر تحميل الترجمة. تحقّق من الاتصال.",
+      "tr_en.sahih": "الإنجليزية · صحيح إنترناشونال", "tr_ar.muyassar": "التفسير الميسّر",
+      trCredit: "الترجمة: صحيح إنترناشونال (بالإنجليزية)، والتفسير الميسّر من مجمع الملك فهد لطباعة المصحف الشريف، من موقع تنزيل (tanzil.net)، للاستخدام غير التجاري.",
       reminders: "التذكير بالأذكار", remDelay: "ذكّرني بعد", remMin: "{n} دقيقة",
       remAfterFajr: "بعد الفجر بـ{n} دقيقة", remAfterAsr: "بعد العصر بـ{n} دقيقة",
       remFor: "التذكير بـ{set}", remOn: "التذكير مفعّل: {set}", remOff: "التذكير متوقف: {set}",
@@ -2467,6 +2484,20 @@
   if (!RECITERS.some((r) => r.id === QS.reciter)) QS.reciter = RECITERS[0].id;
   if (!(Number.isInteger(QS.size) && QS.size >= 0 && QS.size < Q_SIZES.length)) QS.size = 1;
   if (!(QS.last && Number.isInteger(QS.last.s) && Number.isInteger(QS.last.v))) QS.last = null;
+  // Translation under each ayah (Tanzil): quran/tr-<id>.json, loaded the first time it is turned on.
+  const TRS = ["en.sahih", "ar.muyassar"];
+  if (!TRS.includes(QS.tr)) QS.tr = "";
+  const TR = {}, trLoading = {};
+  function loadTr(id) {
+    if (TR[id]) return Promise.resolve(TR[id]);
+    if (!trLoading[id]) {
+      trLoading[id] = fetch(`quran/tr-${id}.json`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then((d) => (TR[id] = d))
+        .catch((e) => { delete trLoading[id]; throw e; });
+    }
+    return trLoading[id];
+  }
 
   const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
   const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
@@ -2548,6 +2579,8 @@
     $("qBackIcon").setAttribute("d", list ? "M6 6l12 12M18 6L6 18" : "M15 6l-6 6 6 6");
     $("qBack").setAttribute("aria-label", tx(list ? "closeQuran" : "back"));
     $("qSize").hidden = !text;
+    $("qTr").hidden = qMode !== "read";
+    $("qTr").setAttribute("aria-pressed", String(!!QS.tr));
     $("qSpacer").hidden = text;
     $("qList").hidden = !list;
     $("qRead").hidden = qMode !== "read";
@@ -2580,20 +2613,40 @@
       b.className = "q-bism"; b.lang = "ar"; b.dir = "rtl"; b.dataset.v = "0"; b.textContent = sb.bism;
       parts.push(b);
     }
-    const p = document.createElement("p");
-    p.className = "q-text"; p.lang = "ar"; p.dir = "rtl";
-    const frag = document.createDocumentFragment();
-    for (let n = 1; n <= c.v.length; n++) {
+    const ayahSpan = (n) => {
       const sp = document.createElement("span");
       sp.className = "ayah"; sp.dataset.v = n;
       sp.textContent = verseText(s, n) + " ";
       const num = document.createElement("span");
       num.className = "anum"; num.textContent = "۝" + arNum(n);
       sp.append(num);
-      frag.append(sp, " ");
+      return sp;
+    };
+    const tr = QS.tr && TR[QS.tr];
+    if (tr) {
+      // one block per ayah, the translation underneath
+      for (let n = 1; n <= c.v.length; n++) {
+        const box = document.createElement("div"); box.className = "q-verse";
+        const p = document.createElement("p");
+        p.className = "q-text"; p.lang = "ar"; p.dir = "rtl";
+        p.append(ayahSpan(n));
+        const t = document.createElement("p");
+        t.className = "q-tr"; t.lang = tr.lang; t.dir = tr.lang === "ar" ? "rtl" : "ltr";
+        const tn = document.createElement("span"); tn.className = "tn"; tn.textContent = tr.lang === "ar" ? arNum(n) : String(n);
+        t.append(tn, tr.s[s - 1][n - 1]);
+        box.append(p, t);
+        parts.push(box);
+      }
+    } else {
+      const p = document.createElement("p");
+      p.className = "q-text"; p.lang = "ar"; p.dir = "rtl";
+      const frag = document.createDocumentFragment();
+      for (let n = 1; n <= c.v.length; n++) frag.append(ayahSpan(n), " ");
+      p.append(frag);
+      parts.push(p);
+      // the translation is on but not loaded yet: load it, then redraw at the same place
+      if (QS.tr) loadTr(QS.tr).then(() => { if (qMode === "read" && qSurah === s) openSurah(s, topAyah() || v); }).catch(() => toast(tx("trFail")));
     }
-    p.append(frag);
-    parts.push(p);
 
     const nav = document.createElement("div");
     nav.className = "q-nav";
@@ -2638,13 +2691,32 @@
   $("qBody").addEventListener("scroll", () => {
     if (qMode !== "read") return;
     clearTimeout(qScrollT);
-    qScrollT = setTimeout(() => {
-      const top = $("qBody").getBoundingClientRect().top + 40;
-      for (const el of $("qRead").querySelectorAll(".ayah")) {
-        if (el.getBoundingClientRect().bottom > top) { setLast(qSurah, Number(el.dataset.v)); break; }
-      }
-    }, 400);
+    qScrollT = setTimeout(() => { const v = topAyah(); if (v) setLast(qSurah, v); }, 400);
   }, { passive: true });
+  // the ayah at the top of the reading screen
+  function topAyah() {
+    const top = $("qBody").getBoundingClientRect().top + 40;
+    for (const el of $("qRead").querySelectorAll(".ayah")) {
+      if (el.getBoundingClientRect().bottom > top) return Number(el.dataset.v);
+    }
+    return 0;
+  }
+
+  // translation button: off → the one in the interface language → the other → off
+  $("qTr").addEventListener("click", () => {
+    const order = ["", ...(LANG === "ar" ? ["ar.muyassar", "en.sahih"] : ["en.sahih", "ar.muyassar"])];
+    const next = order[(order.indexOf(QS.tr) + 1) % order.length];
+    const keep = topAyah();
+    QS.tr = next; save();
+    $("qTr").setAttribute("aria-pressed", String(!!next));
+    if (!next) { openSurah(qSurah, keep); toast(tx("trOff")); return; }
+    if (!TR[next]) toast(tx("trLoading"));
+    loadTr(next).then(() => {
+      if (QS.tr !== next || qMode !== "read") return;
+      openSurah(qSurah, keep);
+      toast(tx("trOn", { name: tx("tr_" + next) }));
+    }).catch(() => { QS.tr = ""; save(); $("qTr").setAttribute("aria-pressed", "false"); toast(tx("trFail")); });
+  });
 
   /* recitation */
   let qa = null, qpre = null, qCur = null, qOn = false;
