@@ -19,7 +19,7 @@ Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi 
 ## Quran
 
 - Text: the full Tanzil Uthmani text (6,236 ayahs) in `quran/quran.json`, bundled so reading works offline. The Bismillah at the start of each surah is shown as its own line; the text itself is not changed.
-- Recitation: streamed ayah by ayah from `cdn.islamic.network` (Abdul-Basit, Minshawi, Husary, Alafasy), so the playing ayah is highlighted. Needs an internet connection.
+- Recitation: streamed ayah by ayah from `cdn.islamic.network` (Abdul-Basit, Minshawi, Husary, Alafasy) and from `everyayah.com` (Al-Husary Al-Mu'allim, the teaching recitation), so the playing ayah is highlighted. Needs an internet connection.
 - Android: while recitation plays, `QuranService` keeps the app in the foreground so playback continues with the screen off, and shows a notification with a Pause button.
 
 ## Daily Wird (memorisation plan)
@@ -48,7 +48,7 @@ When you change web files, bump `VERSION` in `sw.js` so installed web apps updat
 
 - Azan recording: "The Adhan – Muslim Call to Prayer", recited by Aaqib Azeez, uploaded by Atcovi to [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Used unmodified.
 - Quran text: [Tanzil Project](https://tanzil.net), Uthmani text, used verbatim under its [terms](https://tanzil.net/docs/text_license) (Creative Commons Attribution 3.0; changing the text is not allowed). The full Tanzil copyright notice is in `quran/quran.json` and shown in the app. Retrieved via the [quran-json](https://github.com/risan/quran-json) dataset, which confirms the Uthmani text is unmodified from Tanzil.
-- Quran recitations: streamed from [Al Quran Cloud](https://alquran.cloud)'s CDN (`cdn.islamic.network`).
+- Quran recitations: streamed from [Al Quran Cloud](https://alquran.cloud)'s CDN (`cdn.islamic.network`), and Al-Husary Al-Mu'allim from [EveryAyah](https://everyayah.com).
 - Azan voices for Egypt, Makkah, Abdul-Basit and Minshawi: supplied by the app owner.
 - Fonts: Amiri, Amiri Quran and Jost (SIL Open Font License).
 - Libraries: adhan-js (MIT), Capacitor (MIT).

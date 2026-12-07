@@ -16,8 +16,14 @@
 <link rel="preload" href="fonts/amiri-normal-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // Apply a saved Light/Dark choice before first paint so there is no flash.
-  try { var t = (JSON.parse(localStorage.getItem("misbaha.v1")) || {}).theme; if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  // Apply the saved Light/Dark choice and the language (with text direction) before first paint so there is no flash.
+  (function () {
+    var s = {}, h = document.documentElement;
+    try { s = JSON.parse(localStorage.getItem("misbaha.v1")) || {}; } catch (e) {}
+    if (s.theme === "light" || s.theme === "dark") h.setAttribute("data-theme", s.theme);
+    var l = s.lang === "en" || s.lang === "ar" ? s.lang : /^ar\b/i.test(navigator.language || "") ? "ar" : "en";
+    h.lang = l; h.dir = l === "ar" ? "rtl" : "ltr";
+  })();
 </script>
 <style>
   @font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap;
@@ -129,6 +135,8 @@
   @media (max-width: 460px) {
     .top { flex-wrap: wrap; row-gap: 10px; }
     .tabs { order: 3; margin: 0 auto; flex-wrap: nowrap; }
+    /* always break before the tabs, even when (shorter) Arabic labels would fit beside the icons */
+    .top::after { content: ""; order: 2; flex-basis: 100%; height: 0; margin-top: -10px; }
     .tabs button { padding: 0 10px; }
   }
 
@@ -192,7 +200,7 @@
 
   .brand {
     font-weight: 500; font-size: .82rem; letter-spacing: .42em; text-transform: uppercase;
-    padding: 0 0 7px .42em; border-bottom: 1px solid var(--line);
+    padding: 0 0 7px; padding-inline-start: .42em; border-bottom: 1px solid var(--line);
   }
   .meta { margin: -6px 0 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .03em; text-align: center; }
 
@@ -331,7 +339,7 @@
   .voices li { padding: 6px 0; }
   .voice {
     flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 4px 0;
-    border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+    border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer;
   }
   .voice .dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); }
   .voice[aria-pressed="true"] .dot { border-color: var(--gold); background: var(--gold); box-shadow: inset 0 0 0 3.5px var(--sheet); }
@@ -365,7 +373,7 @@
   .q-col { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
   .q-continue {
     display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 14px;
-    border: 1px solid var(--gold); background: var(--chip); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+    border: 1px solid var(--gold); background: var(--chip); color: var(--fg); font: inherit; text-align: start; cursor: pointer;
   }
   .q-continue span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .q-continue small { color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -373,7 +381,7 @@
   .surahs { list-style: none; margin: 0; padding: 0; }
   .surahs button {
     width: 100%; display: flex; align-items: center; gap: 16px; padding: 12px 4px;
-    border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+    border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer;
   }
   .surahs li:first-child button { border-top: 0; }
   .surahs button:focus-visible, .q-continue:focus-visible, .ayah:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -407,7 +415,7 @@
   #qWird section > h3 { margin: 10px 0 4px; font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #qWird .note { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
   #qWird .tile b { font-size: 1.5rem; }
-  .w-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; padding: 4px 0; }
+  .w-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; padding: 4px 0; }
   .w-open b { font-weight: 400; font-size: 1rem; }
   .w-open small { color: var(--muted); font-size: .78rem; }
   .w-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
@@ -448,7 +456,7 @@
   .azan-bar {
     position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
     bottom: max(18px, env(safe-area-inset-bottom, 0px));
-    display: flex; align-items: center; gap: 14px; padding: 7px 7px 7px 18px; border-radius: 999px;
+    display: flex; align-items: center; gap: 14px; padding: 7px; padding-inline-start: 18px; border-radius: 999px;
     background: var(--fg); color: var(--bg); box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
     max-width: calc(100vw - 32px); font-size: .86rem; letter-spacing: .02em; white-space: nowrap;
   }
@@ -457,6 +465,16 @@
     flex: none; border: 0; border-radius: 999px; min-height: 34px; padding: 0 16px; cursor: pointer;
     background: var(--bg); color: var(--fg); font: 400 .8rem/1 var(--font-ui); letter-spacing: .04em;
   }
+
+  /* Arabic interface: Amiri for the UI, no letter-spacing (it breaks the joins), a little larger, mirrored chevrons */
+  :root[lang="ar"] { --font-ui: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif; font-size: 17.5px; }
+  :root[lang="ar"] body { font-size: 15.5px; font-weight: 400; }
+  :root[lang="ar"] body * { letter-spacing: 0 !important; }
+  :root[lang="ar"] :is(.chip, .tabs button, .seg button, .next, .pray-pill, .azan-bar button) { line-height: 1.6; }
+  :root[lang="ar"] :is(.en, .w-surah) { font-style: normal; }
+  :root[lang="ar"] .brand { padding-inline-start: 0; }
+  :root[dir="rtl"] :is(.q-continue svg, #qBack svg) { transform: scaleX(-1); }
+  .chart .axis { direction: ltr; } /* the bars run oldest to today, left to right, in both languages */
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before { transition: none !important; }
@@ -482,11 +500,11 @@
 
 <main class="app">
   <header class="top">
-    <button class="icon" id="statsBtn" type="button" aria-label="History and streaks" title="History and streaks">
+    <button class="icon" id="statsBtn" type="button" aria-label="History and streaks" title="History and streaks" data-i18n-aria="stats" data-i18n-title="stats">
       <svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
     </button>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="Azkar set"></nav>
-    <button class="icon" id="menuBtn" type="button" aria-label="Settings and your azkar" title="Settings and your azkar">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Azkar set" data-i18n-aria="azkarSet"></nav>
+    <button class="icon" id="menuBtn" type="button" aria-label="Settings and your azkar" title="Settings and your azkar" data-i18n-aria="menu" data-i18n-title="menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
     </button>
   </header>
@@ -506,7 +524,7 @@
     </button>
   </div>
 
-  <nav class="dots" id="dots" aria-label="Choose dhikr"></nav>
+  <nav class="dots" id="dots" aria-label="Choose dhikr" data-i18n-aria="chooseDhikr"></nav>
 
   <section class="stage" id="stage" role="button" tabindex="0" aria-label="Count">
     <div class="dhikr" id="dhikr">
@@ -554,26 +572,30 @@
     </div>
   </section>
 
-  <div class="brand">Misbaha</div>
+  <div class="brand" data-i18n="brand">Misbaha</div>
   <p class="meta" id="meta" aria-live="polite"></p>
 
   <div class="controls">
-    <button class="chip" id="undo" type="button" disabled title="Undo last tap (Backspace)">
+    <button class="chip" id="undo" type="button" disabled title="Undo last tap (Backspace)" data-i18n-title="undoTitle">
       <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      <span>Undo</span>
+      <span data-i18n="undo">Undo</span>
+    </button>
+    <button class="chip" id="listen" type="button" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"/></svg>
+      <span id="listenLabel">Listen</span>
     </button>
     <button class="chip" id="reset" type="button">
       <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
       <span id="resetLabel">Reset</span>
     </button>
-    <button class="chip" id="target" type="button" title="Change how many times to repeat">Target 33</button>
+    <button class="chip" id="target" type="button" title="Change how many times to repeat" data-i18n-title="targetTitle">Target 33</button>
     <button class="chip" id="sound" type="button" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" hidden/></svg>
       <span id="soundLabel">Sound on</span>
     </button>
     <button class="chip" id="install" type="button" hidden>
       <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
-      <span>Install app</span>
+      <span data-i18n="install">Install app</span>
     </button>
   </div>
 
@@ -591,58 +613,58 @@
 <dialog id="prayerDlg" aria-labelledby="prayerTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="prayerTitle">Prayer times</h2>
-      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="prayerTitle" data-i18n="prayerTimes">Prayer times</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="pt-date"><b id="ptGreg"></b><span id="ptHijri"></span></div>
-    <p class="note" id="ptNoLoc">Choose your location below to see today's prayer times and turn on the azan.</p>
+    <p class="note" id="ptNoLoc" data-i18n="noLoc">Choose your location below to see today's prayer times and turn on the azan.</p>
     <ul class="list ptimes" id="ptList"></ul>
 
     <section>
-      <h3>Location</h3>
+      <h3 data-i18n="location">Location</h3>
       <div class="row">
         <span class="grow" id="ptLoc">Not set</span>
         <button class="chip" id="ptLocate" type="button">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
-          <span>Use my location</span>
+          <span data-i18n="useLoc">Use my location</span>
         </button>
       </div>
       <p class="err" id="ptLocErr" hidden></p>
-      <label class="field" style="margin-top: 10px"><span>Or choose a city</span>
+      <label class="field" style="margin-top: 10px"><span data-i18n="orCity">Or choose a city</span>
         <select id="ptCity"></select>
       </label>
     </section>
 
     <section>
-      <h3>Calculation</h3>
-      <label class="field"><span>Method</span><select id="ptMethod"></select></label>
-      <div class="field" style="margin-top: 10px"><span>Asr time</span>
-        <div class="seg" id="ptMadhab" role="group" aria-label="Asr calculation">
-          <button type="button" data-madhab="shafi">Standard</button>
-          <button type="button" data-madhab="hanafi">Hanafi</button>
+      <h3 data-i18n="calc">Calculation</h3>
+      <label class="field"><span data-i18n="method">Method</span><select id="ptMethod"></select></label>
+      <div class="field" style="margin-top: 10px"><span data-i18n="asrTime">Asr time</span>
+        <div class="seg" id="ptMadhab" role="group" aria-label="Asr calculation" data-i18n-aria="asrCalc">
+          <button type="button" data-madhab="shafi" data-i18n="standard">Standard</button>
+          <button type="button" data-madhab="hanafi" data-i18n="hanafi">Hanafi</button>
         </div>
       </div>
     </section>
 
     <section>
-      <h3>Azan voice</h3>
+      <h3 data-i18n="azanVoice">Azan voice</h3>
       <ul class="list voices" id="voiceList"></ul>
     </section>
 
     <section>
-      <h3>Azan</h3>
+      <h3 data-i18n="azan">Azan</h3>
       <p class="note" id="azanStatus"></p>
       <div class="row" id="azanFix" style="margin-top: 10px" hidden>
-        <button class="chip solid" id="fixNotif" type="button" hidden>Allow notifications</button>
-        <button class="chip solid" id="fixExact" type="button" hidden>Allow exact alarms</button>
-        <button class="chip" id="fixBattery" type="button" hidden>Allow in background</button>
+        <button class="chip solid" id="fixNotif" type="button" hidden data-i18n="allowNotif">Allow notifications</button>
+        <button class="chip solid" id="fixExact" type="button" hidden data-i18n="allowExact">Allow exact alarms</button>
+        <button class="chip" id="fixBattery" type="button" hidden data-i18n="allowBg">Allow in background</button>
       </div>
       <div class="row" style="margin-top: 10px">
         <a class="chip" id="getApk" href="https://github.com/ProgHazem/misbaha/releases/latest/download/misbaha.apk" hidden>
-          <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Get the Android app</span>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span data-i18n="getApk">Get the Android app</span>
         </a>
       </div>
-      <p class="note credit" style="margin-top: 12px">Aaqib Azeez recording: “The Adhan”, uploaded by Atcovi to
+      <p class="note credit" style="margin-top: 12px" data-i18n-html="aaqibCredit">Aaqib Azeez recording: “The Adhan”, uploaded by Atcovi to
         <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Wikimedia Commons</a>,
         licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     </section>
@@ -653,24 +675,32 @@
 <dialog id="menuDlg" aria-labelledby="menuTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="menuTitle">Settings</h2>
-      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="menuTitle" data-i18n="settings">Settings</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <section>
-      <h3>Appearance</h3>
-      <div class="seg" id="themeSeg" role="group" aria-label="Theme">
-        <button type="button" data-theme-opt="auto">Auto</button>
-        <button type="button" data-theme-opt="light">Light</button>
-        <button type="button" data-theme-opt="dark">Dark</button>
+      <h3 data-i18n="appearance">Appearance</h3>
+      <div class="seg" id="themeSeg" role="group" aria-label="Theme" data-i18n-aria="theme">
+        <button type="button" data-theme-opt="auto" data-i18n="auto">Auto</button>
+        <button type="button" data-theme-opt="light" data-i18n="light">Light</button>
+        <button type="button" data-theme-opt="dark" data-i18n="dark">Dark</button>
       </div>
     </section>
     <section>
-      <h3>Your azkar</h3>
+      <h3 data-i18n="language">Language</h3>
+      <div class="seg" id="langSeg" role="group" aria-label="Language" data-i18n-aria="language">
+        <button type="button" data-lang-opt="auto" data-i18n="auto">Auto</button>
+        <button type="button" data-lang-opt="en" lang="en">English</button>
+        <button type="button" data-lang-opt="ar" lang="ar">العربية</button>
+      </div>
+    </section>
+    <section>
+      <h3 data-i18n="yourAzkar">Your azkar</h3>
       <ul class="list" id="customList"></ul>
-      <p class="note" id="customEmpty">Add your own phrases with any target. They appear in the Tasbih set.</p>
+      <p class="note" id="customEmpty" data-i18n="customEmpty">Add your own phrases with any target. They appear in the Tasbih set.</p>
       <div class="row" style="margin-top: 10px">
         <button class="chip solid" id="addCustom" type="button">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add dhikr</span>
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="addDhikr">Add dhikr</span>
         </button>
       </div>
     </section>
@@ -681,24 +711,24 @@
 <dialog id="statsDlg" aria-labelledby="statsTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="statsTitle">History</h2>
-      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="statsTitle" data-i18n="history">History</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="tiles">
-      <div class="tile"><b id="stToday">0</b><span>Today</span></div>
+      <div class="tile"><b id="stToday">0</b><span data-i18n="today">Today</span></div>
       <div class="tile"><b id="stStreak">0</b><span id="stStreakL">Day streak</span></div>
-      <div class="tile"><b id="stBest">0</b><span>Best streak</span></div>
-      <div class="tile"><b id="stAll">0</b><span>All time</span></div>
+      <div class="tile"><b id="stBest">0</b><span data-i18n="bestStreak">Best streak</span></div>
+      <div class="tile"><b id="stAll">0</b><span data-i18n="allTime">All time</span></div>
     </div>
     <section class="chart" id="chart">
       <div class="cap"><span id="chartSel">Last 30 days</span><span id="chartSub"></span></div>
       <svg id="chartSvg" viewBox="0 0 300 110" role="img"></svg>
-      <div class="axis"><span id="axisFrom"></span><span>Today</span></div>
+      <div class="axis"><span id="axisFrom"></span><span data-i18n="today">Today</span></div>
     </section>
     <section>
-      <h3>By dhikr</h3>
+      <h3 data-i18n="byDhikr">By dhikr</h3>
       <ul class="list" id="perDhikr"></ul>
-      <p class="note" id="perEmpty">Nothing counted yet.</p>
+      <p class="note" id="perEmpty" data-i18n="nothingYet">Nothing counted yet.</p>
     </section>
   </div>
 </dialog>
@@ -707,14 +737,14 @@
 <dialog id="targetDlg" aria-labelledby="targetTitle">
   <form class="sheet" id="targetForm">
     <div class="sheet-head">
-      <h2 id="targetTitle">Target</h2>
-      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="targetTitle" data-i18n="target">Target</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="row" id="targetPresets"></div>
-    <label class="field"><span>Custom number (1–9999)</span>
+    <label class="field"><span data-i18n="customNum">Custom number (1–9999)</span>
       <input id="targetInput" type="number" min="1" max="9999" step="1" inputmode="numeric" required>
     </label>
-    <div class="row end"><button class="chip solid" type="submit">Set target</button></div>
+    <div class="row end"><button class="chip solid" type="submit" data-i18n="setTarget">Set target</button></div>
   </form>
 </dialog>
 
@@ -723,18 +753,18 @@
   <form class="sheet" id="editForm" novalidate>
     <div class="sheet-head">
       <h2 id="editTitle">Add dhikr</h2>
-      <button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <label class="field"><span>Arabic</span><input id="fAr" lang="ar" dir="rtl" maxlength="300" autocomplete="off"></label>
-    <label class="field"><span>Transliteration or name</span><input id="fTr" maxlength="80" autocomplete="off"></label>
-    <label class="field"><span>Meaning (optional)</span><input id="fEn" maxlength="200" autocomplete="off"></label>
-    <label class="field"><span>Target</span><input id="fTarget" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
+    <label class="field"><span data-i18n="fAr">Arabic</span><input id="fAr" lang="ar" dir="rtl" maxlength="300" autocomplete="off"></label>
+    <label class="field"><span data-i18n="fTr">Transliteration or name</span><input id="fTr" dir="auto" maxlength="80" autocomplete="off"></label>
+    <label class="field"><span data-i18n="fEn">Meaning (optional)</span><input id="fEn" dir="auto" maxlength="200" autocomplete="off"></label>
+    <label class="field"><span data-i18n="target">Target</span><input id="fTarget" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
     <p class="err" id="fErr" hidden></p>
     <div class="row">
-      <button class="chip danger" id="fDelete" type="button" hidden>Delete</button>
+      <button class="chip danger" id="fDelete" type="button" hidden data-i18n="del">Delete</button>
       <span class="grow"></span>
-      <button class="chip" type="button" data-close>Cancel</button>
-      <button class="chip solid" type="submit">Save</button>
+      <button class="chip" type="button" data-close data-i18n="cancel">Cancel</button>
+      <button class="chip solid" type="submit" data-i18n="save">Save</button>
     </div>
   </form>
 </dialog>
@@ -747,7 +777,7 @@
         <svg viewBox="0 0 24 24"><path id="qBackIcon" d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <div class="q-title"><b id="qTitle" lang="ar">القرآن الكريم</b><small id="qSub">The Noble Quran · 114 surahs</small></div>
-      <button class="icon" id="qSize" type="button" aria-label="Text size" title="Text size" hidden>
+      <button class="icon" id="qSize" type="button" aria-label="Text size" title="Text size" data-i18n-aria="textSize" data-i18n-title="textSize" hidden>
         <svg viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M5 14h6"/><path d="M14 18l3.5-8 3.5 8M15.2 15.5h4.6"/></svg>
       </button>
       <span class="q-spacer" id="qSpacer"></span>
@@ -755,20 +785,20 @@
     <div class="q-body" id="qBody">
       <div class="q-col" id="qList">
         <button class="q-continue" id="qWirdBtn" type="button">
-          <span><small>Daily Wird</small><b id="qWirdText">Memorise the Quran, a little every day</b></span>
+          <span><small data-i18n="dailyWird">Daily Wird</small><b id="qWirdText">Memorise the Quran, a little every day</b></span>
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
         </button>
         <button class="q-continue" id="qContinue" type="button" hidden>
-          <span><small>Continue reading</small><b id="qContinueText"></b></span>
+          <span><small data-i18n="continueReading">Continue reading</small><b id="qContinueText"></b></span>
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
         </button>
-        <label class="field"><span>Search by name or number</span>
-          <input id="qSearch" type="search" autocomplete="off" placeholder="Al-Kahf, Yasin, 36, الملك">
+        <label class="field"><span data-i18n="searchLabel">Search by name or number</span>
+          <input id="qSearch" type="search" autocomplete="off" placeholder="Al-Kahf, Yasin, 36, الملك" data-i18n-ph="searchPh">
         </label>
         <ul class="surahs" id="qSurahs"></ul>
-        <p class="q-empty" id="qNone" hidden>No surah matches that search.</p>
+        <p class="q-empty" id="qNone" hidden data-i18n="noSurah">No surah matches that search.</p>
         <details class="q-credit">
-          <summary>Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network and need an internet connection.</summary>
+          <summary data-i18n="quranCredit">Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim from everyayah.com) and need an internet connection.</summary>
           <p id="qNotice"></p>
         </details>
       </div>
@@ -778,7 +808,7 @@
     </div>
     <footer class="q-player" id="qPlayer" hidden>
       <div class="q-info">
-        <select id="qReciter" aria-label="Reciter"></select>
+        <select id="qReciter" aria-label="Reciter" data-i18n-aria="reciter"></select>
         <span class="q-status" id="qStatus">Tap an ayah to start from it</span>
       </div>
       <button class="q-play" id="qPlay" type="button" aria-label="Play recitation">
@@ -813,52 +843,54 @@
     { id: "ap-subhan", ar: "سُبْحَانَ ٱللَّهِ", tr: "SubhanAllah", en: "Glory be to Allah", target: 33 },
     { id: "ap-hamd", ar: "ٱلْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", en: "All praise is due to Allah", target: 33 },
     { id: "ap-akbar", ar: "ٱللَّهُ أَكْبَرُ", tr: "Allahu Akbar", en: "Allah is the Greatest", target: 33 },
-    { id: "ap-tahlil", ar: TAHLIL_FULL, tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN + " — completes the hundred", target: 1 },
+    { id: "ap-tahlil", ar: TAHLIL_FULL, nm: "لا إله إلا الله وحده لا شريك له", tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN + " — completes the hundred", target: 1 },
   ];
 
+  // `ayat` lets the Listen button play these with the reciter chosen in the Quran (v 0 = the Bismillah).
+  const suraAyat = (s, n) => Array.from({ length: n + 1 }, (_, v) => ({ s, v }));
   const KURSI = { ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    tr: "Ayat al-Kursi", en: "The Verse of the Throne — Al-Baqarah 2:255", target: 1 };
+    nm: "آية الكرسي", tr: "Ayat al-Kursi", en: "The Verse of the Throne — Al-Baqarah 2:255", target: 1, ayat: [{ s: 2, v: 255 }] };
   const IKHLAS = { ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
-    tr: "Surat al-Ikhlas", en: "Say: He is Allah, the One — Surah 112", target: 3 };
+    nm: "سورة الإخلاص", tr: "Surat al-Ikhlas", en: "Say: He is Allah, the One — Surah 112", target: 3, ayat: suraAyat(112, 4) };
   const FALAQ = { ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
-    tr: "Surat al-Falaq", en: "Say: I seek refuge in the Lord of daybreak — Surah 113", target: 3 };
+    nm: "سورة الفلق", tr: "Surat al-Falaq", en: "Say: I seek refuge in the Lord of daybreak — Surah 113", target: 3, ayat: suraAyat(113, 5) };
   const NAS = { ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
-    tr: "Surat an-Nas", en: "Say: I seek refuge in the Lord of mankind — Surah 114", target: 3 };
+    nm: "سورة الناس", tr: "Surat an-Nas", en: "Say: I seek refuge in the Lord of mankind — Surah 114", target: 3, ayat: suraAyat(114, 6) };
   const SAYYID = { ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
-    tr: "Sayyid al-Istighfar", en: "The master supplication for forgiveness", target: 1 };
+    nm: "سيد الاستغفار", tr: "Sayyid al-Istighfar", en: "The master supplication for forgiveness", target: 1 };
   const AFINI = { ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ",
-    tr: "Allahumma 'afini fi badani", en: "O Allah, grant me well-being in my body, my hearing and my sight. There is no god but You", target: 3 };
+    nm: "اللهم عافني في بدني", tr: "Allahumma 'afini fi badani", en: "O Allah, grant me well-being in my body, my hearing and my sight. There is no god but You", target: 3 };
   const BISMILLAH = { ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
-    tr: "Bismillahi alladhi la yadurru", en: "In the name of Allah, with whose name nothing on earth or in heaven can cause harm. He is the All-Hearing, the All-Knowing", target: 3 };
+    nm: "بسم الله الذي لا يضر مع اسمه شيء", tr: "Bismillahi alladhi la yadurru", en: "In the name of Allah, with whose name nothing on earth or in heaven can cause harm. He is the All-Hearing, the All-Knowing", target: 3 };
   const RADITU = { ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
-    tr: "Raditu billahi rabba", en: "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet", target: 3 };
+    nm: "رضيت بالله ربًّا", tr: "Raditu billahi rabba", en: "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet", target: 3 };
   const HASBI = { ar: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
-    tr: "Hasbiyallahu la ilaha illa huwa", en: "Allah is sufficient for me; there is no god but Him. In Him I trust, and He is Lord of the Mighty Throne", target: 7 };
+    nm: "حسبي الله لا إله إلا هو", tr: "Hasbiyallahu la ilaha illa huwa", en: "Allah is sufficient for me; there is no god but Him. In Him I trust, and He is Lord of the Mighty Throne", target: 7 };
   const YAHAYY = { ar: "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
-    tr: "Ya Hayyu ya Qayyum", en: "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs and do not leave me to myself even for the blink of an eye", target: 1 };
-  const TAHLIL10 = { ar: TAHLIL_FULL, tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN, target: 10 };
+    nm: "يا حي يا قيوم", tr: "Ya Hayyu ya Qayyum", en: "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs and do not leave me to myself even for the blink of an eye", target: 1 };
+  const TAHLIL10 = { ar: TAHLIL_FULL, nm: "لا إله إلا الله وحده لا شريك له", tr: "La ilaha illallahu wahdahu", en: TAHLIL_EN, target: 10 };
   const BIHAMDIHI = { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", tr: "SubhanAllahi wa bihamdihi", en: "Glory be to Allah, and praise be to Him", target: 100 };
 
   const tag = (p, list) => list.map(([k, z]) => ({ ...z, id: `${p}-${k}` }));
   const MORNING = tag("am", [
     ["kursi", KURSI], ["ikhlas", IKHLAS], ["falaq", FALAQ], ["nas", NAS],
     ["asbahna", { ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
-      tr: "Asbahna wa asbahal-mulku lillah", en: "We have entered the morning, and all dominion belongs to Allah", target: 1 }],
+      nm: "أصبحنا وأصبح الملك لله", tr: "Asbahna wa asbahal-mulku lillah", en: "We have entered the morning, and all dominion belongs to Allah", target: 1 }],
     ["bika", { ar: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
-      tr: "Allahumma bika asbahna", en: "O Allah, by You we enter the morning and by You the evening, by You we live and die, and to You is the resurrection", target: 1 }],
+      nm: "اللهم بك أصبحنا", tr: "Allahumma bika asbahna", en: "O Allah, by You we enter the morning and by You the evening, by You we live and die, and to You is the resurrection", target: 1 }],
     ["sayyid", SAYYID], ["afini", AFINI], ["bismillah", BISMILLAH], ["raditu", RADITU],
     ["hasbi", HASBI], ["yahayy", YAHAYY], ["tahlil", TAHLIL10], ["bihamdihi", BIHAMDIHI],
   ]);
   const EVENING = tag("pm", [
     ["kursi", KURSI], ["ikhlas", IKHLAS], ["falaq", FALAQ], ["nas", NAS],
     ["amsayna", { ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
-      tr: "Amsayna wa amsal-mulku lillah", en: "We have entered the evening, and all dominion belongs to Allah", target: 1 }],
+      nm: "أمسينا وأمسى الملك لله", tr: "Amsayna wa amsal-mulku lillah", en: "We have entered the evening, and all dominion belongs to Allah", target: 1 }],
     ["bika", { ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
-      tr: "Allahumma bika amsayna", en: "O Allah, by You we enter the evening and by You the morning, by You we live and die, and to You is the final return", target: 1 }],
+      nm: "اللهم بك أمسينا", tr: "Allahumma bika amsayna", en: "O Allah, by You we enter the evening and by You the morning, by You we live and die, and to You is the final return", target: 1 }],
     ["sayyid", SAYYID], ["afini", AFINI], ["bismillah", BISMILLAH], ["raditu", RADITU],
     ["hasbi", HASBI], ["yahayy", YAHAYY],
     ["kalimat", { ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
-      tr: "A'udhu bikalimatillahit-tammat", en: "I seek refuge in the perfect words of Allah from the evil of what He has created", target: 3 }],
+      nm: "أعوذ بكلمات الله التامات", tr: "A'udhu bikalimatillahit-tammat", en: "I seek refuge in the perfect words of Allah from the evil of what He has created", target: 3 }],
     ["tahlil", TAHLIL10], ["bihamdihi", BIHAMDIHI],
   ]);
 
@@ -878,6 +910,220 @@
   const EXT = location.protocol === "chrome-extension:" && !!(window.chrome && chrome.storage && chrome.storage.local);
   const validTarget = (n) => Number.isInteger(n) && n >= 1 && n <= 9999;
 
+  /* ---------- language: English / Arabic ---------- */
+  // state.lang is "auto" | "en" | "ar". Auto follows the device. The head script sets <html lang dir> before paint.
+  const LANGS = ["auto", "en", "ar"];
+  let LANG = "en";
+  // ar-EG writes numbers in Arabic-Indic digits. English keeps the device's own English format (en-GB, en-US…),
+  // and falls back to plain "en" on a device in another language, so English never shows foreign digits.
+  const uiLoc = () => (LANG === "ar" ? "ar-EG" : /^en\b/i.test(navigator.language || "") ? undefined : "en");
+  const fmtN = (n) => Number(n).toLocaleString(uiLoc());
+  // Arabic plurals: 1 · 2 · 3–10 · 11 and up
+  const plAr = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${fmtN(n)} ${few}` : `${fmtN(n)} ${many}`);
+  const plEn = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
+  const I18N = {
+    en: {
+      docTitle: "Misbaha Azkar", brand: "Misbaha",
+      stats: "History and streaks", azkarSet: "Azkar set", menu: "Settings and your azkar", chooseDhikr: "Choose dhikr",
+      quran: "Quran", undoTitle: "Undo last tap (Backspace)", undo: "Undo", listen: "Listen", stop: "Stop",
+      reset: "Reset", resetArm: "Tap again to reset", targetTitle: "Change how many times to repeat", targetN: "Target {n}",
+      soundOn: "Sound on", soundOff: "Sound off", install: "Install app", next: "Next", close: "Close",
+      col_tasbih: "Tasbih", col_prayer: "After-prayer azkar", col_morning: "Morning azkar", col_evening: "Evening azkar",
+      tab_tasbih: "Tasbih", tab_prayer: "After prayer", tab_morning: "Morning", tab_evening: "Evening",
+      complete: "Complete", ofN: "of {n}",
+      metaGuided: "{set} · {n} of {total} complete · Today {today}", metaTasbih: "Today {today}", roundsOf: " · {rounds} of {name}",
+      rounds: ({ n }) => plEn(n, "round", "rounds"),
+      hintGuided: "Tap to count · Moves on when each one is done", hintTasbih: "Tap the beads to count · Swipe or use ← → to change dhikr",
+      finished: "{set} complete · Start again", nextName: "Next · {name}", stageAria: "Count {name}: {n} of {T}",
+      setComplete: "{set} complete", setRestart: "{set} · started again",
+      // settings, custom azkar, target
+      settings: "Settings", appearance: "Appearance", theme: "Theme", auto: "Auto", light: "Light", dark: "Dark", language: "Language",
+      yourAzkar: "Your azkar", customEmpty: "Add your own phrases with any target. They appear in the Tasbih set.",
+      addDhikr: "Add dhikr", editDhikr: "Edit dhikr", edit: "Edit", fAr: "Arabic", fTr: "Transliteration or name", fEn: "Meaning (optional)",
+      target: "Target", customNum: "Custom number (1–9999)", setTarget: "Set target", del: "Delete", cancel: "Cancel", save: "Save",
+      errNoText: "Enter the Arabic text or a transliteration.", errTarget: "Target must be a whole number from 1 to 9999.",
+      dhikrUpdated: "Dhikr updated", dhikrAdded: "Dhikr added", dhikrDeleted: "Dhikr deleted",
+      confirmDelete: "Delete “{name}”? Its counts will be removed.",
+      // history
+      history: "History", today: "Today", bestStreak: "Best streak", allTime: "All time", last30: "Last 30 days",
+      byDhikr: "By dhikr", nothingYet: "Nothing counted yet.", streakLabel: ({ n }) => (n === 1 ? "Day streak" : "Days streak"),
+      chartAria: "Daily counts for the last 30 days: {sum} in total, highest {max} in one day.", chartSum: "{sum} total · peak {max}",
+      // prayer times & azan
+      pillPrayer: "Prayer times & azan", setupPrayer: "Set up prayer times & azan", prayerTimes: "Prayer times",
+      noLoc: "Choose your location below to see today's prayer times and turn on the azan.",
+      location: "Location", notSet: "Not set", useLoc: "Use my location", orCity: "Or choose a city", chooseCity: "Choose a city…",
+      calc: "Calculation", method: "Method", asrTime: "Asr time", asrCalc: "Asr calculation", standard: "Standard", hanafi: "Hanafi",
+      azanVoice: "Azan voice", azan: "Azan", playAzan: "Play azan",
+      allowNotif: "Allow notifications", allowExact: "Allow exact alarms", allowBg: "Allow in background", getApk: "Get the Android app",
+      aaqibCredit: 'Aaqib Azeez recording: “The Adhan”, uploaded by Atcovi to <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Wikimedia Commons</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
+      inLeft: "in {left}", leftHM: "{h}h {m}m", leftM: "{m}m",
+      nextAria: "Next prayer: {name} at {time}. Open prayer times.", hijri: "{d} {m} {y} AH",
+      azanFor: "Azan for {p}", azanOnFor: "Azan on for {p}", azanOffFor: "Azan off for {p}",
+      geoNo: "This device can't share its location. Choose a city instead.",
+      geoDenied: "Location permission was refused. Allow it in your browser or phone settings, or choose a city.",
+      geoFail: "Couldn't get your location. Check that location is on, or choose a city.",
+      near: "Near {c}", locSet: "Location set", voiceSet: "Azan voice: {v}", stopV: "Stop {v}", listenTo: "Listen to {v}",
+      timeFor: "It's time for {p}", azanFail: "Couldn't play the azan",
+      stLocFirst: "Set your location first.", stOff: "Azan is off for every prayer. Tap a bell above to turn it on.",
+      stExt: "The azan plays at each prayer time while Chrome is running, even with this popup closed. The toolbar icon shows the time to the next prayer.",
+      stWeb: "In the browser, the azan plays only while Misbaha is open on screen. Install the Android app to hear it at every prayer, even when the app is closed.",
+      stLocNative: "Set your location to schedule the azan.", stScheduling: "Scheduling the azan…",
+      stScheduled: "The azan will play at {n} prayer times through {until}, even when Misbaha is closed. Open the app at least once a month to keep it going.",
+      stNothing: "Nothing is scheduled yet.", stNotif: " Notifications are off, so you won't see the Stop button.",
+      stExact: " Exact alarms are off, so the azan may play a few minutes late.",
+      stBattery: " Some phones stop background alarms to save battery; allow Misbaha to run in the background if the azan doesn't play.",
+      // Quran
+      closeQuran: "Close Quran", back: "Back", quranSub: "The Noble Quran · 114 surahs", textSize: "Text size", textSizeN: "Text size {i} of {n}",
+      dailyWird: "Daily Wird", wirdTagline: "Memorise the Quran, a little every day", continueReading: "Continue reading",
+      searchLabel: "Search by name or number", searchPh: "Al-Kahf, Yasin, 36, الملك", noSurah: "No surah matches that search.",
+      quranCredit: "Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim from everyayah.com) and need an internet connection.",
+      reciter: "Reciter", tapAyah: "Tap an ayah to start from it", playRec: "Play recitation", pauseRec: "Pause recitation",
+      meccan: "Meccan", medinan: "Medinan", ayahs: ({ n }) => plEn(n, "ayah", "ayahs"),
+      nameAyah: "{name} · Ayah {v}", prevName: "Previous · {name}", nextSurah: "Next · {name}",
+      playing: "Playing", paused: "Paused", bismillah: "Bismillah", ayahN: "Ayah {v}",
+      eachTimes: "Each ayah {n} times, then all together", playsOnce: "Plays the portion once",
+      playFromBism: "Play from the Bismillah", playFromAyah: "Play from ayah {v}", listening: "Listening · {name}", listenTitle: "Listen · {r}",
+      portionDone: "Portion finished. Now try it with the text hidden.", sadaqa: "Sadaqa Allahu al-Azim",
+      recFail: "The recitation couldn't load. Check your internet connection.", quranFail: "Couldn't load the Quran text. Try again.",
+      // Wird
+      leftToday: "{n} left today", doneToday: "Done for today", portionReady: "Today's portion is ready",
+      todaysWird: "Today's Wird", wirdLeft: "Wird · {n} left", wirdDone: "Wird done", wirdSub: "Daily Wird · Memorise the Quran",
+      goal_amma: "Juz Amma, short surahs first", goal_end: "Whole Quran, starting from Juz Amma",
+      goal_start: "Whole Quran, starting from Al-Baqarah", goal_surah: "One surah",
+      linesL: ({ v }) => (v === 7.5 ? "Half page" : v === 15 ? "1 page" : `${fmtN(v)} lines`),
+      day0: "Sun", day1: "Mon", day2: "Tue", day3: "Wed", day4: "Thu", day5: "Fri", day6: "Sat",
+      rangeTo: "{a} to {b}", ayahsMem: "Ayahs memorised", ofGoal: "Of your goal", finishPace: "Finish at this pace", goalReached: "Goal reached",
+      learn: "Learn", review: "Review", newToday: "New today", restDay: "Rest day: review only.",
+      allMemorised: "You have memorised everything in this goal. Keep reviewing, or choose a new goal below.",
+      needsWork: "Needs work", nothingReview: "Nothing to review yet. Portions you memorise come back here from the next day.",
+      wirdComplete: "Today's Wird is complete.", changePlan: "Change plan",
+      wirdIntro: "Choose a goal and a small daily amount. Each day gives you one new portion and the older ones to review. If you miss a day, your portion waits for you.",
+      surah: "Surah", goal: "Goal", newEach: "New each day, about", daysNew: "Days for new memorisation",
+      est: ({ ayahs, portions, date }) => `${ayahs} to go in ${plEn(portions, "portion", "portions")}, finishing around ${date}.`,
+      alreadyAll: "You have already memorised all of this.", savePlan: "Save plan", startWird: "Start my Wird",
+      removePlan: "Remove plan", eraseArm: "Tap again to erase plan and progress",
+      wirdNote: "Lines are approximate and portions always end at the end of an ayah. Recite to a teacher when you can: an app can't hear mistakes in tajweed.",
+      newL: "New", repeatEach: "Repeat each ayah", times: "{n}×", textL: "Text", show: "Show", firstWord: "First word", hide: "Hide",
+      memorisedIt: "I memorised it", alreadyKnow: "I already know this", portionMemorised: "Portion memorised",
+      addedReview: "Added to your review. Here is the next portion.", recitedWell: "Recited well",
+      comeBack: "It will come back every day until it is strong",
+    },
+    ar: {
+      docTitle: "مِسْبَحة · أذكار", brand: "مِسْبَحة",
+      stats: "السجل والأيام المتتالية", azkarSet: "مجموعة الأذكار", menu: "الإعدادات وأذكارك", chooseDhikr: "اختر الذكر",
+      quran: "القرآن", undoTitle: "تراجع عن آخر عدّة", undo: "تراجع", listen: "استماع", stop: "إيقاف",
+      reset: "تصفير", resetArm: "اضغط مرة أخرى للتصفير", targetTitle: "غيّر عدد مرات التكرار", targetN: "العدد {n}",
+      soundOn: "الصوت يعمل", soundOff: "الصوت مغلق", install: "تثبيت التطبيق", next: "التالي", close: "إغلاق",
+      col_tasbih: "التسبيح", col_prayer: "أذكار بعد الصلاة", col_morning: "أذكار الصباح", col_evening: "أذكار المساء",
+      tab_tasbih: "التسبيح", tab_prayer: "بعد الصلاة", tab_morning: "الصباح", tab_evening: "المساء",
+      complete: "اكتمل", ofN: "من {n}",
+      metaGuided: "{set} · اكتمل {n} من {total} · اليوم {today}", metaTasbih: "اليوم {today}", roundsOf: " · {rounds} من {name}",
+      rounds: ({ n }) => plAr(n, "جولة واحدة", "جولتان", "جولات", "جولة"),
+      hintGuided: "اضغط للعدّ · ينتقل تلقائيًا عند اكتمال كل ذكر", hintTasbih: "اضغط على الخرز للعدّ · اسحب أو استخدم الأسهم لتغيير الذكر",
+      finished: "اكتملت {set} · ابدأ من جديد", nextName: "التالي · {name}", stageAria: "عدّ {name}: {n} من {T}",
+      setComplete: "اكتملت {set}", setRestart: "{set} · بدأت من جديد",
+      settings: "الإعدادات", appearance: "المظهر", theme: "السمة", auto: "تلقائي", light: "فاتح", dark: "داكن", language: "اللغة",
+      yourAzkar: "أذكارك", customEmpty: "أضف أذكارك الخاصة بالعدد الذي تريده، وستظهر في مجموعة التسبيح.",
+      addDhikr: "إضافة ذكر", editDhikr: "تعديل الذكر", edit: "تعديل", fAr: "النص العربي", fTr: "الاسم أو النطق بحروف لاتينية", fEn: "المعنى (اختياري)",
+      target: "العدد", customNum: "عدد مخصص (١–٩٩٩٩)", setTarget: "تعيين العدد", del: "حذف", cancel: "إلغاء", save: "حفظ",
+      errNoText: "اكتب النص العربي أو الاسم.", errTarget: "العدد يجب أن يكون رقمًا صحيحًا من ١ إلى ٩٩٩٩.",
+      dhikrUpdated: "تم تعديل الذكر", dhikrAdded: "تمت إضافة الذكر", dhikrDeleted: "تم حذف الذكر",
+      confirmDelete: "حذف «{name}»؟ سيُحذف عدّه أيضًا.",
+      history: "السجل", today: "اليوم", bestStreak: "أطول سلسلة", allTime: "الإجمالي", last30: "آخر ٣٠ يومًا",
+      byDhikr: "حسب الذكر", nothingYet: "لم يُحسب شيء بعد.", streakLabel: () => "أيام متتالية",
+      chartAria: "العدّ اليومي لآخر ٣٠ يومًا: {sum} إجمالًا، وأعلى يوم {max}.", chartSum: "{sum} إجمالًا · الأعلى {max}",
+      pillPrayer: "مواقيت الصلاة والأذان", setupPrayer: "اضبط مواقيت الصلاة والأذان", prayerTimes: "مواقيت الصلاة",
+      noLoc: "اختر موقعك بالأسفل لتظهر مواقيت اليوم ويعمل الأذان.",
+      location: "الموقع", notSet: "غير محدد", useLoc: "استخدم موقعي", orCity: "أو اختر مدينة", chooseCity: "اختر مدينة…",
+      calc: "طريقة الحساب", method: "الطريقة", asrTime: "وقت العصر", asrCalc: "حساب وقت العصر", standard: "الجمهور", hanafi: "الحنفي",
+      azanVoice: "صوت الأذان", azan: "الأذان", playAzan: "تشغيل الأذان",
+      allowNotif: "السماح بالإشعارات", allowExact: "السماح بالمنبهات الدقيقة", allowBg: "السماح بالعمل في الخلفية", getApk: "حمّل تطبيق أندرويد",
+      aaqibCredit: 'تسجيل عاقب عزيز: «The Adhan»، رفعه Atcovi إلى <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">ويكيميديا كومنز</a>، بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
+      inLeft: "بعد {left}", leftHM: "{h} س {m} د", leftM: "{m} د",
+      nextAria: "الصلاة القادمة: {name} الساعة {time}. افتح المواقيت.", hijri: "{d} {m} {y} هـ",
+      azanFor: "الأذان لصلاة {p}", azanOnFor: "الأذان يعمل لصلاة {p}", azanOffFor: "الأذان مغلق لصلاة {p}",
+      geoNo: "هذا الجهاز لا يستطيع مشاركة موقعه. اختر مدينة بدلًا من ذلك.",
+      geoDenied: "تم رفض إذن الموقع. اسمح به من إعدادات المتصفح أو الهاتف، أو اختر مدينة.",
+      geoFail: "تعذّر تحديد موقعك. تأكد من تشغيل الموقع، أو اختر مدينة.",
+      near: "بالقرب من {c}", locSet: "تم تحديد الموقع", voiceSet: "صوت الأذان: {v}", stopV: "إيقاف {v}", listenTo: "استمع إلى {v}",
+      timeFor: "حان الآن موعد صلاة {p}", azanFail: "تعذّر تشغيل الأذان",
+      stLocFirst: "حدد موقعك أولًا.", stOff: "الأذان مغلق لكل الصلوات. اضغط على أحد الأجراس بالأعلى لتشغيله.",
+      stExt: "يُرفع الأذان في كل وقت صلاة ما دام كروم يعمل، حتى مع إغلاق هذه النافذة. وتعرض أيقونة شريط الأدوات الوقت المتبقي للصلاة القادمة.",
+      stWeb: "في المتصفح يُرفع الأذان فقط ما دامت مِسْبَحة مفتوحة على الشاشة. ثبّت تطبيق أندرويد لتسمعه في كل صلاة حتى والتطبيق مغلق.",
+      stLocNative: "حدد موقعك لجدولة الأذان.", stScheduling: "جارٍ جدولة الأذان…",
+      stScheduled: "سيُرفع الأذان في {n} وقت صلاة حتى {until}، حتى والتطبيق مغلق. افتح التطبيق مرة في الشهر على الأقل ليستمر.",
+      stNothing: "لا يوجد شيء مجدول بعد.", stNotif: " الإشعارات مغلقة، لذا لن يظهر زر الإيقاف.",
+      stExact: " المنبهات الدقيقة مغلقة، لذا قد يتأخر الأذان بضع دقائق.",
+      stBattery: " بعض الهواتف توقف المنبهات في الخلفية لتوفير البطارية؛ اسمح لمِسْبَحة بالعمل في الخلفية إذا لم يُرفع الأذان.",
+      closeQuran: "إغلاق المصحف", back: "رجوع", quranSub: "١١٤ سورة", textSize: "حجم الخط", textSizeN: "حجم الخط {i} من {n}",
+      dailyWird: "الورد اليومي", wirdTagline: "احفظ القرآن، قليلًا كل يوم", continueReading: "تابع القراءة",
+      searchLabel: "ابحث بالاسم أو الرقم", searchPh: "الكهف، يس، ٣٦", noSurah: "لا توجد سورة تطابق البحث.",
+      quranCredit: "نص القرآن من مشروع تنزيل (tanzil.net). التلاوات تُبث من cdn.islamic.network (والحصري المعلم من everyayah.com) وتحتاج إلى اتصال بالإنترنت.",
+      reciter: "القارئ", tapAyah: "اضغط على آية لتبدأ منها", playRec: "تشغيل التلاوة", pauseRec: "إيقاف التلاوة مؤقتًا",
+      meccan: "مكية", medinan: "مدنية", ayahs: ({ n }) => plAr(n, "آية واحدة", "آيتان", "آيات", "آية"),
+      nameAyah: "{name} · الآية {v}", prevName: "السابقة · {name}", nextSurah: "التالية · {name}",
+      playing: "تشغيل", paused: "متوقف", bismillah: "البسملة", ayahN: "الآية {v}",
+      eachTimes: "كل آية {n} مرات، ثم الكل معًا", playsOnce: "يُشغَّل المقطع مرة واحدة",
+      playFromBism: "التشغيل من البسملة", playFromAyah: "التشغيل من الآية {v}", listening: "استماع · {name}", listenTitle: "استماع · {r}",
+      portionDone: "انتهى المقطع. جرّب الآن مع إخفاء النص.", sadaqa: "صدق الله العظيم",
+      recFail: "تعذّر تحميل التلاوة. تحقق من اتصالك بالإنترنت.", quranFail: "تعذّر تحميل نص القرآن. حاول مرة أخرى.",
+      leftToday: "متبقٍ اليوم: {n}", doneToday: "انتهى ورد اليوم", portionReady: "ورد اليوم جاهز",
+      todaysWird: "ورد اليوم", wirdLeft: "الورد · متبقٍ {n}", wirdDone: "تم الورد", wirdSub: "احفظ القرآن الكريم",
+      goal_amma: "جزء عمّ، بدءًا بالسور القصيرة", goal_end: "القرآن كاملًا، بدءًا من جزء عمّ",
+      goal_start: "القرآن كاملًا، بدءًا من البقرة", goal_surah: "سورة واحدة",
+      linesL: ({ v }) => (v === 7.5 ? "نصف صفحة" : v === 15 ? "صفحة" : `${fmtN(v)} أسطر`),
+      day0: "أحد", day1: "اثنين", day2: "ثلاثاء", day3: "أربعاء", day4: "خميس", day5: "جمعة", day6: "سبت",
+      rangeTo: "{a} إلى {b}", ayahsMem: "آيات محفوظة", ofGoal: "من هدفك", finishPace: "موعد الختم بهذا المعدل", goalReached: "تحقق الهدف",
+      learn: "احفظ", review: "راجع", newToday: "الجديد اليوم", restDay: "يوم راحة: مراجعة فقط.",
+      allMemorised: "حفظت كل ما في هذا الهدف. واصل المراجعة، أو اختر هدفًا جديدًا بالأسفل.",
+      needsWork: "يحتاج إلى تثبيت", nothingReview: "لا توجد مراجعة بعد. ما تحفظه يعود هنا من اليوم التالي.",
+      wirdComplete: "اكتمل ورد اليوم.", changePlan: "تغيير الخطة",
+      wirdIntro: "اختر هدفًا وقدرًا يوميًا صغيرًا. كل يوم تحصل على مقطع جديد ومراجعة لما سبق. وإن فاتك يوم، ينتظرك مقطعك.",
+      surah: "السورة", goal: "الهدف", newEach: "الحفظ الجديد يوميًا، تقريبًا", daysNew: "أيام الحفظ الجديد",
+      est: ({ ayahs, portions, date }) => `متبقٍ ${ayahs} في ${plAr(portions, "مقطع واحد", "مقطعين", "مقاطع", "مقطعًا")}، والختم تقريبًا في ${date}.`,
+      alreadyAll: "حفظت هذا كله بالفعل.", savePlan: "حفظ الخطة", startWird: "ابدأ وردي",
+      removePlan: "حذف الخطة", eraseArm: "اضغط مرة أخرى لمسح الخطة والتقدم",
+      wirdNote: "عدد الأسطر تقريبي، والمقاطع تنتهي دائمًا عند نهاية آية. اقرأ على شيخ متى استطعت: التطبيق لا يسمع أخطاء التجويد.",
+      newL: "جديد", repeatEach: "تكرار كل آية", times: "×{n}", textL: "النص", show: "إظهار", firstWord: "أول كلمة", hide: "إخفاء",
+      memorisedIt: "حفظته", alreadyKnow: "أحفظه من قبل", portionMemorised: "تم حفظ المقطع",
+      addedReview: "أُضيف إلى المراجعة. هذا هو المقطع التالي.", recitedWell: "قرأته جيدًا",
+      comeBack: "سيعود كل يوم حتى يثبت",
+    },
+  };
+  // tx("key", { var: value }): strings take {var} slots; plural entries are functions of the same object.
+  function tx(key, vars = {}) {
+    let s = I18N[LANG][key];
+    if (s === undefined) s = I18N.en[key];
+    if (s === undefined) return key;
+    if (typeof s === "function") return s(vars);
+    return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] === undefined ? "" : String(vars[k])));
+  }
+  const HIJRI_AR = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+  const METHOD_AR = {
+    Egyptian: "الهيئة المصرية العامة للمساحة", UmmAlQura: "جامعة أم القرى، مكة", MuslimWorldLeague: "رابطة العالم الإسلامي",
+    NorthAmerica: "الجمعية الإسلامية لأمريكا الشمالية (ISNA)", Karachi: "جامعة العلوم الإسلامية، كراتشي", Dubai: "دبي", Kuwait: "الكويت",
+    Qatar: "قطر", Singapore: "سنغافورة", Turkey: "رئاسة الشؤون الدينية، تركيا", Tehran: "معهد الجيوفيزياء، طهران", MoonsightingCommittee: "لجنة رؤية الهلال",
+  };
+  const REGION_AR = { "Egypt": "مصر", "Saudi Arabia": "السعودية", "Gulf": "الخليج", "Levant & Iraq": "الشام والعراق", "Africa": "أفريقيا", "Asia": "آسيا", "Europe & Americas": "أوروبا والأمريكتان" };
+  const CITY_AR = {
+    "Cairo": "القاهرة", "Giza": "الجيزة", "Alexandria": "الإسكندرية", "Shubra El Kheima": "شبرا الخيمة", "Port Said": "بورسعيد", "Suez": "السويس",
+    "Ismailia": "الإسماعيلية", "Mansoura": "المنصورة", "Tanta": "طنطا", "Zagazig": "الزقازيق", "Damanhur": "دمنهور", "Faiyum": "الفيوم",
+    "Beni Suef": "بني سويف", "Minya": "المنيا", "Asyut": "أسيوط", "Sohag": "سوهاج", "Qena": "قنا", "Luxor": "الأقصر", "Aswan": "أسوان",
+    "Hurghada": "الغردقة", "Sharm El Sheikh": "شرم الشيخ", "Marsa Matruh": "مرسى مطروح",
+    "Makkah": "مكة المكرمة", "Madinah": "المدينة المنورة", "Riyadh": "الرياض", "Jeddah": "جدة", "Dammam": "الدمام",
+    "Dubai": "دبي", "Abu Dhabi": "أبوظبي", "Doha": "الدوحة", "Kuwait City": "مدينة الكويت", "Manama": "المنامة", "Muscat": "مسقط",
+    "Amman": "عمّان", "Jerusalem": "القدس", "Gaza": "غزة", "Beirut": "بيروت", "Damascus": "دمشق", "Baghdad": "بغداد",
+    "Khartoum": "الخرطوم", "Tripoli": "طرابلس", "Tunis": "تونس", "Algiers": "الجزائر", "Casablanca": "الدار البيضاء", "Rabat": "الرباط",
+    "Lagos": "لاغوس", "Nairobi": "نيروبي", "Istanbul": "إسطنبول", "Tehran": "طهران", "Karachi": "كراتشي", "Lahore": "لاهور", "Delhi": "دلهي",
+    "Dhaka": "دكا", "Kuala Lumpur": "كوالالمبور", "Jakarta": "جاكرتا", "Singapore": "سنغافورة", "London": "لندن", "Paris": "باريس",
+    "Berlin": "برلين", "Amsterdam": "أمستردام", "Toronto": "تورونتو", "New York": "نيويورك", "Chicago": "شيكاغو", "Los Angeles": "لوس أنجلوس", "Sydney": "سيدني",
+  };
+  const cityName = (n) => (LANG === "ar" && CITY_AR[n]) || n;
+  const colName = (c) => tx("col_" + c.id);
+  const colTab = (c) => tx("tab_" + c.id);
+  // built-in azkar have an Arabic title (nm) when the text is long; your own azkar show what you typed
+  const nameOf = (z) => (LANG === "ar" && !z.id.startsWith("c-") ? z.nm || z.ar : z.tr || z.ar);
+
   /* ---------- state ---------- */
   const pad = (n) => String(n).padStart(2, "0");
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -890,6 +1136,7 @@
     pos: obj(saved.pos),
     sound: saved.sound !== false,
     theme: ["light", "dark"].includes(saved.theme) ? saved.theme : "auto",
+    lang: LANGS.includes(saved.lang) ? saved.lang : "auto",
     targets: obj(saved.targets),
     counts: obj(saved.counts),
     custom: Array.isArray(saved.custom) ? saved.custom.filter((c) => c && typeof c.id === "string") : [],
@@ -1066,7 +1313,7 @@
   function renderTabs() {
     $("tabs").replaceChildren(...COLS.map((c) => {
       const b = document.createElement("button");
-      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = c.tab;
+      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = colTab(c);
       b.setAttribute("aria-selected", String(c.id === state.col));
       b.addEventListener("click", () => setCol(c.id));
       return b;
@@ -1076,7 +1323,7 @@
     $("dots").replaceChildren(...items().map((z, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.setAttribute("aria-label", z.tr || z.ar);
+      b.setAttribute("aria-label", nameOf(z));
       b.addEventListener("click", () => go(i - idx(), i));
       return b;
     }));
@@ -1084,34 +1331,35 @@
   function render() {
     const z = cur(), r = rec(z), T = targetOf(z), done = r.count >= T, guided = isGuided();
     const L = items(), finished = guided && allDone();
-    $("num").textContent = r.count;
-    $("of").textContent = done ? "Complete" : `of ${T}`;
+    $("num").textContent = fmtN(r.count);
+    $("of").textContent = done ? tx("complete") : tx("ofN", { n: fmtN(T) });
     wrap.classList.toggle("done", done);
-    $("target").textContent = `Target ${T}`;
+    $("target").textContent = tx("targetN", { n: fmtN(T) });
     $("target").hidden = guided;
 
     if (guided) {
       const n = L.filter(isDone).length;
-      $("meta").textContent = `${col().tab} · ${n} of ${L.length} complete · Today ${todayTotal()}`;
-      $("hint").textContent = "Tap to count · Moves on when each one is done";
+      $("meta").textContent = tx("metaGuided", { set: colTab(col()), n: fmtN(n), total: fmtN(L.length), today: fmtN(todayTotal()) });
+      $("hint").textContent = tx("hintGuided");
     } else {
-      const rounds = r.rounds ? ` · ${r.rounds} ${r.rounds === 1 ? "round" : "rounds"} of ${z.tr || "this dhikr"}` : "";
-      $("meta").textContent = `Today ${todayTotal()}${rounds}`;
-      $("hint").textContent = "Tap the beads to count · Swipe or use ← → to change dhikr";
+      const rounds = r.rounds ? tx("roundsOf", { rounds: tx("rounds", { n: r.rounds }), name: nameOf(z) }) : "";
+      $("meta").textContent = tx("metaTasbih", { today: fmtN(todayTotal()) }) + rounds;
+      $("hint").textContent = tx("hintTasbih");
     }
 
     const next = $("next");
-    if (finished) { next.textContent = `${col().name} complete · Start again`; next.hidden = false; }
-    else if (guided) { next.textContent = "Next"; next.hidden = !done || advancing; }
-    else { const nz = L[(idx() + 1) % L.length]; next.textContent = `Next · ${nz.tr || "dhikr"}`; next.hidden = !done; }
+    if (finished) { next.textContent = tx("finished", { set: colName(col()) }); next.hidden = false; }
+    else if (guided) { next.textContent = tx("next"); next.hidden = !done || advancing; }
+    else { const nz = L[(idx() + 1) % L.length]; next.textContent = tx("nextName", { name: nameOf(nz) }); next.hidden = !done; }
     $("hint").hidden = !next.hidden;
 
     [...$("dots").children].forEach((d, i) => {
       d.setAttribute("aria-current", i === idx() ? "true" : "false");
       d.classList.toggle("complete", guided && L[i] && isDone(L[i]));
     });
-    stage.setAttribute("aria-label", `Count ${z.tr || "dhikr"}: ${r.count} of ${T}`);
+    stage.setAttribute("aria-label", tx("stageAria", { name: nameOf(z), n: fmtN(r.count), T: fmtN(T) }));
     $("undo").disabled = !undoable();
+    renderListen();
   }
   function showDhikr(dir = 0) {
     const z = cur(), r = rec(z), T = targetOf(z);
@@ -1124,15 +1372,16 @@
     ar.classList.toggle("long", len > 24 && len <= 70);
     ar.classList.toggle("xlong", len > 70 && len <= 220);
     ar.classList.toggle("xxlong", len > 220);
-    $("tr").textContent = z.ar ? z.tr : "";
-    $("tr").hidden = !z.ar || !z.tr;
-    $("en").textContent = z.en || "";
-    $("en").hidden = !z.en;
+    // Arabic interface: built-in azkar show their Arabic title (for the long ones) instead of the transliteration and English meaning
+    const builtIn = !z.id.startsWith("c-"), arUI = LANG === "ar" && builtIn;
+    const sub = arUI ? z.nm || "" : z.ar ? z.tr : "", mean = arUI ? "" : z.en || "";
+    $("tr").textContent = sub; $("tr").hidden = !sub;
+    $("en").textContent = mean; $("en").hidden = !mean;
     const B = beadCountFor(T);
     buildBeads(B);
     layout(moved(Math.min(r.count, T), B), { instant: true });
     if (dir) {
-      anim($("dhikr"), [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }],
+      anim($("dhikr"), [{ opacity: 0, transform: `translateX(${dir * (LANG === "ar" ? -28 : 28)}px)` }, { opacity: 1, transform: "none" }],
         { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
       anim(wrap, [{ opacity: 0.4, transform: "scale(.97)" }, { opacity: 1, transform: "none" }],
         { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
@@ -1185,7 +1434,7 @@
     if (done) { chime(); buzz([18, 70, 18, 70, 40]); } else { clack(); buzz(10); }
 
     if (done && isGuided()) {
-      if (allDone()) toast(`${col().name} complete`);
+      if (allDone()) toast(tx("setComplete", { set: colName(col()) }));
       else {
         advancing = true;
         advT = setTimeout(() => { advancing = false; goTo(nextIncomplete()); }, 1000);
@@ -1211,6 +1460,7 @@
   function goTo(i, dir = 1) {
     if (i < 0) return;
     stopAdvance(); clearTimeout(pending);
+    if (azkarListening()) qStopAll();
     state.pos[state.col] = items()[i].id;
     showDhikr(dir);
     save();
@@ -1224,6 +1474,7 @@
   function setCol(id, { quiet = false } = {}) {
     if (id === state.col && !quiet) return;
     stopAdvance(); clearTimeout(pending);
+    if (id !== state.col && azkarListening()) qStopAll();
     state.col = id;
     // a guided set opens on the first unfinished item
     if (isGuided() && (!state.pos[id] || isDone(cur()))) {
@@ -1237,7 +1488,7 @@
     L.forEach((z) => { rec(z).count = 0; });
     dropUndo(L.map((z) => z.id));
     goTo(0, 1);
-    toast(`${col().name} · started again`);
+    toast(tx("setRestart", { set: colName(col()) }));
   }
 
   /* ---------- input ---------- */
@@ -1248,14 +1499,15 @@
     if (!tracking) return;
     tracking = false;
     const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go(dx < 0 ? 1 : -1); }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go((dx < 0) !== (LANG === "ar") ? 1 : -1); }
   });
   stage.addEventListener("click", () => { if (swiped) { swiped = false; return; } count(); });
 
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]")) return;
-    if (e.key === "ArrowRight") { go(1); e.preventDefault(); return; }
-    if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); return; }
+    const fwd = LANG === "ar" ? "ArrowLeft" : "ArrowRight", bwd = LANG === "ar" ? "ArrowRight" : "ArrowLeft";
+    if (e.key === fwd) { go(1); e.preventDefault(); return; }
+    if (e.key === bwd) { go(-1); e.preventDefault(); return; }
     const onPage = e.target === document.body || e.target === stage;
     if (onPage && (e.key === " " || e.key === "Enter")) {
       e.preventDefault();
@@ -1271,12 +1523,12 @@
   $("undo").addEventListener("click", undo);
 
   let armed = 0;
-  const disarm = () => { clearTimeout(armed); armed = 0; $("reset").classList.remove("armed"); $("resetLabel").textContent = "Reset"; };
+  const disarm = () => { clearTimeout(armed); armed = 0; $("reset").classList.remove("armed"); $("resetLabel").textContent = tx("reset"); };
   $("reset").addEventListener("click", () => {
     if (!armed) {
       armed = setTimeout(disarm, 2600);
       $("reset").classList.add("armed");
-      $("resetLabel").textContent = "Tap again to reset";
+      $("resetLabel").textContent = tx("resetArm");
       return;
     }
     disarm();
@@ -1290,7 +1542,7 @@
 
   function renderSound() {
     $("sound").setAttribute("aria-pressed", String(state.sound));
-    $("soundLabel").textContent = state.sound ? "Sound on" : "Sound off";
+    $("soundLabel").textContent = tx(state.sound ? "soundOn" : "soundOff");
     $("wave").toggleAttribute("hidden", !state.sound);
     $("mute").toggleAttribute("hidden", state.sound);
   }
@@ -1316,7 +1568,7 @@
     const T = targetOf(cur());
     $("targetPresets").replaceChildren(...TARGETS.map((n) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "chip" + (n === T ? " solid" : ""); b.textContent = n;
+      b.type = "button"; b.className = "chip" + (n === T ? " solid" : ""); b.textContent = fmtN(n);
       b.addEventListener("click", () => setTarget(n));
       return b;
     }));
@@ -1352,10 +1604,10 @@
       const name = document.createElement("span"); name.className = "name";
       const b = document.createElement("b"); b.textContent = c.tr || c.ar;
       if (!c.tr) { b.lang = "ar"; b.dir = "rtl"; b.style.fontFamily = "var(--font-ar)"; }
-      const s = document.createElement("small"); s.textContent = `Target ${targetOf(c)}`;
+      const s = document.createElement("small"); s.textContent = tx("targetN", { n: fmtN(targetOf(c)) });
       name.append(b, s);
       const edit = document.createElement("button");
-      edit.type = "button"; edit.className = "chip"; edit.textContent = "Edit";
+      edit.type = "button"; edit.className = "chip"; edit.textContent = tx("edit");
       edit.addEventListener("click", () => openEdit(c.id));
       li.append(name, edit);
       return li;
@@ -1369,7 +1621,7 @@
   function openEdit(id) {
     editing = id;
     const c = id ? state.custom.find((x) => x.id === id) : null;
-    $("editTitle").textContent = c ? "Edit dhikr" : "Add dhikr";
+    $("editTitle").textContent = tx(c ? "editDhikr" : "addDhikr");
     $("fAr").value = c ? c.ar : "";
     $("fTr").value = c ? c.tr : "";
     $("fEn").value = c ? c.en : "";
@@ -1386,8 +1638,8 @@
     const ar = $("fAr").value.trim(), tr = $("fTr").value.trim(), en = $("fEn").value.trim();
     const target = Number($("fTarget").value);
     const err = (m) => { $("fErr").textContent = m; $("fErr").hidden = false; };
-    if (!ar && !tr) return err("Enter the Arabic text or a transliteration.");
-    if (!validTarget(target)) return err("Target must be a whole number from 1 to 9999.");
+    if (!ar && !tr) return err(tx("errNoText"));
+    if (!validTarget(target)) return err(tx("errTarget"));
     let c = editing && state.custom.find((x) => x.id === editing);
     if (c) {
       Object.assign(c, { ar, tr, en, target });
@@ -1402,11 +1654,11 @@
     state.pos.tasbih = c.id;
     if (state.col !== "tasbih") state.col = "tasbih";
     renderTabs(); renderDots(); showDhikr(0); save();
-    toast(editing ? "Dhikr updated" : "Dhikr added");
+    toast(tx(editing ? "dhikrUpdated" : "dhikrAdded"));
   });
   $("fDelete").addEventListener("click", () => {
     const c = state.custom.find((x) => x.id === editing);
-    if (!c || !confirm(`Delete “${c.tr || c.ar}”? Its counts will be removed.`)) return;
+    if (!c || !confirm(tx("confirmDelete", { name: c.tr || c.ar }))) return;
     state.custom = state.custom.filter((x) => x.id !== c.id);
     delete state.counts[c.id]; delete state.targets[c.id];
     dropUndo([c.id]);
@@ -1414,7 +1666,7 @@
     $("editDlg").close();
     if (state.col === "tasbih") { renderDots(); showDhikr(0); }
     save();
-    toast("Dhikr deleted");
+    toast(tx("dhikrDeleted"));
   });
 
   /* history & streaks */
@@ -1434,16 +1686,15 @@
     while (state.history[dayKey(d)] > 0) { current++; d.setDate(d.getDate() - 1); }
     return { current, best };
   }
-  const fmtDay = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const fmtN = (n) => n.toLocaleString();
+  const fmtDay = (d) => d.toLocaleDateString(uiLoc(), { month: "short", day: "numeric" });
 
   function renderStats() {
     const { current, best } = streaks();
     const all = Object.values(state.history).reduce((s, n) => s + (n > 0 ? n : 0), 0);
     $("stToday").textContent = fmtN(todayTotal());
-    $("stStreak").textContent = current;
-    $("stStreakL").textContent = current === 1 ? "Day streak" : "Days streak";
-    $("stBest").textContent = best;
+    $("stStreak").textContent = fmtN(current);
+    $("stStreakL").textContent = tx("streakLabel", { n: current });
+    $("stBest").textContent = fmtN(best);
     $("stAll").textContent = fmtN(all);
 
     // 30-day bars: one series, one hue; tap or hover a day to read its value
@@ -1465,20 +1716,20 @@
     });
     const svg = $("chartSvg");
     svg.innerHTML = s;
-    svg.setAttribute("aria-label", `Daily counts for the last 30 days: ${fmtN(sum)} in total, highest ${fmtN(max)} in one day.`);
+    svg.setAttribute("aria-label", tx("chartAria", { sum: fmtN(sum), max: fmtN(max) }));
     $("axisFrom").textContent = fmtDay(days[0].d);
     const chart = $("chart");
     const summary = () => {
       chart.classList.remove("picking");
       svg.querySelectorAll(".bar.on").forEach((b) => b.classList.remove("on"));
-      $("chartSel").textContent = "Last 30 days";
-      $("chartSub").textContent = `${fmtN(sum)} total · peak ${fmtN(sum ? max : 0)}`;
+      $("chartSel").textContent = tx("last30");
+      $("chartSub").textContent = tx("chartSum", { sum: fmtN(sum), max: fmtN(sum ? max : 0) });
     };
     const pick = (i) => {
       summary();
       chart.classList.add("picking");
       svg.querySelector(`[data-i="${i}"]`).classList.add("on");
-      $("chartSel").textContent = `${i === 29 ? "Today" : fmtDay(days[i].d)} · ${fmtN(days[i].n)}`;
+      $("chartSel").textContent = `${i === 29 ? tx("today") : fmtDay(days[i].d)} · ${fmtN(days[i].n)}`;
     };
     svg.onpointerover = svg.onclick = (e) => { const t = e.target.closest("[data-hit]"); if (t) pick(Number(t.dataset.hit)); };
     svg.onpointerleave = (e) => { if (e.pointerType === "mouse") summary(); };
@@ -1494,9 +1745,9 @@
     $("perDhikr").replaceChildren(...rows.map(({ z, c, r }) => {
       const li = document.createElement("li");
       const name = document.createElement("span"); name.className = "name";
-      const b = document.createElement("b"); b.textContent = z.tr || z.ar;
+      const b = document.createElement("b"); b.textContent = nameOf(z);
       const sm = document.createElement("small");
-      sm.textContent = c.guided ? c.tab : `${r.rounds || 0} ${r.rounds === 1 ? "round" : "rounds"}`;
+      sm.textContent = c.guided ? colTab(c) : tx("rounds", { n: r.rounds || 0 });
       name.append(b, sm);
       const v = document.createElement("span"); v.className = "val"; v.textContent = fmtN(r.total);
       li.append(name, v);
@@ -1572,11 +1823,13 @@
   if (!validLoc(P.loc)) P.loc = null;
 
   const AzanNative = NATIVE ? CAP.registerPlugin("Azan") : null;
-  const fmtTime = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const fmtTime = (d) => d.toLocaleTimeString(uiLoc(), { hour: "numeric", minute: "2-digit" });
   const fmtLeft = (ms) => {
     const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60);
-    return h ? `${h}h ${pad(m % 60)}m` : `${m}m`;
+    return h ? tx("leftHM", { h: fmtN(h), m: LANG === "ar" ? fmtN(m % 60) : pad(m % 60) }) : tx("leftM", { m: fmtN(m) });
   };
+  const pName = (p) => (LANG === "ar" ? p.ar : p.en);
+  const locName = (l) => (l.city ? cityName(l.city) : l.near ? tx("near", { c: cityName(l.near) }) : l.name);
 
   function timesFor(date) {
     if (!P.loc || !window.adhan) return [];
@@ -1597,12 +1850,12 @@
   function renderPill() {
     const np = nextPrayer();
     const el = $("pillText");
-    if (!np) { el.textContent = "Set up prayer times & azan"; return; }
+    if (!np) { el.textContent = tx("setupPrayer"); return; }
     el.innerHTML = "";
-    const b = document.createElement("span"); b.textContent = `${np.en} ${fmtTime(np.t)}`;
-    const s = document.createElement("span"); s.className = "left"; s.textContent = `· in ${fmtLeft(np.t - Date.now())}`;
+    const b = document.createElement("span"); b.textContent = `${pName(np)} ${fmtTime(np.t)}`;
+    const s = document.createElement("span"); s.className = "left"; s.textContent = `· ${tx("inLeft", { left: fmtLeft(np.t - Date.now()) })}`;
     el.append(b, " ", s);
-    $("prayerPill").setAttribute("aria-label", `Next prayer: ${np.en} at ${fmtTime(np.t)}. Open prayer times.`);
+    $("prayerPill").setAttribute("aria-label", tx("nextAria", { name: pName(np), time: fmtTime(np.t) }));
   }
 
   // Some Android WebViews ship English calendar data with Gregorian month names for the Hijri calendar,
@@ -1617,7 +1870,7 @@
       f.formatToParts(d).forEach((x) => { p[x.type] = x.value; });
       const day = parseInt(p.day, 10), m = parseInt(p.month, 10), y = parseInt(p.year, 10);
       if (!(m >= 1 && m <= 12) || !day || !y) return "";
-      return `${day} ${HIJRI_MONTHS[m - 1]} ${y} AH`;
+      return tx("hijri", { d: fmtN(day), m: (LANG === "ar" ? HIJRI_AR : HIJRI_MONTHS)[m - 1], y: LANG === "ar" ? fmtN(y).replace(/٬/g, "") : y });
     } catch (e) { return ""; }
   }
 
@@ -1627,7 +1880,7 @@
 
   function renderPrayer() {
     const now = new Date();
-    $("ptGreg").textContent = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    $("ptGreg").textContent = now.toLocaleDateString(uiLoc(), { weekday: "long", day: "numeric", month: "long" });
     $("ptHijri").textContent = hijriDate(now);
 
     const list = timesFor(now), np = nextPrayer(now);
@@ -1638,10 +1891,10 @@
       const isNext = np && +np.t === +p.t;
       li.className = isNext ? "is-next" : p.t < now ? "is-past" : "";
       const name = document.createElement("span"); name.className = "pname";
-      const b = document.createElement("b"); b.textContent = p.en;
-      const sm = document.createElement("small"); sm.lang = "ar"; sm.textContent = p.ar;
-      name.append(b, sm);
-      if (isNext) { const em = document.createElement("em"); em.textContent = `in ${fmtLeft(p.t - now)}`; name.append(em); }
+      const b = document.createElement("b"); b.textContent = pName(p);
+      name.append(b);
+      if (LANG !== "ar") { const sm = document.createElement("small"); sm.lang = "ar"; sm.textContent = p.ar; name.append(sm); }
+      if (isNext) { const em = document.createElement("em"); em.textContent = tx("inLeft", { left: fmtLeft(p.t - now) }); name.append(em); }
       const t = document.createElement("span"); t.className = "ptime"; t.textContent = fmtTime(p.t);
       li.append(name, t);
       if (p.noAzan) {
@@ -1651,18 +1904,18 @@
         const bell = document.createElement("button");
         bell.type = "button"; bell.className = "bell"; bell.innerHTML = bellSvg(on);
         bell.setAttribute("aria-pressed", String(on));
-        bell.setAttribute("aria-label", `Azan for ${p.en}`);
-        bell.title = on ? `Azan on for ${p.en}` : `Azan off for ${p.en}`;
+        bell.setAttribute("aria-label", tx("azanFor", { p: pName(p) }));
+        bell.title = tx(on ? "azanOnFor" : "azanOffFor", { p: pName(p) });
         bell.addEventListener("click", () => {
           P.azan[p.k] = !P.azan[p.k]; save(); renderPrayer(); scheduleNative();
-          toast(`Azan ${P.azan[p.k] ? "on" : "off"} for ${p.en}`);
+          toast(tx(P.azan[p.k] ? "azanOnFor" : "azanOffFor", { p: pName(p) }));
         });
         li.append(bell);
       }
       return li;
     }));
 
-    $("ptLoc").textContent = P.loc ? P.loc.name : "Not set";
+    $("ptLoc").textContent = P.loc ? locName(P.loc) : tx("notSet");
     $("ptCity").value = P.loc && P.loc.city ? P.loc.city : "";
     $("ptMethod").value = P.method;
     document.querySelectorAll("[data-madhab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.madhab === P.madhab)));
@@ -1671,17 +1924,19 @@
   }
 
   /* city + method pickers */
-  (function fillPickers() {
+  function fillPickers() {
     const sel = $("ptCity");
-    const first = document.createElement("option"); first.value = ""; first.textContent = "Choose a city…";
-    sel.append(first);
+    const first = document.createElement("option"); first.value = ""; first.textContent = tx("chooseCity");
+    sel.replaceChildren(first);
     for (const [region, list] of Object.entries(CITIES)) {
-      const g = document.createElement("optgroup"); g.label = region;
-      list.forEach(([n]) => { const o = document.createElement("option"); o.value = n; o.textContent = n; g.append(o); });
+      const g = document.createElement("optgroup"); g.label = LANG === "ar" ? REGION_AR[region] || region : region;
+      list.forEach(([n]) => { const o = document.createElement("option"); o.value = n; o.textContent = cityName(n); g.append(o); });
       sel.append(g);
     }
-    $("ptMethod").append(...METHODS.map(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; return o; }));
-  })();
+    $("ptMethod").replaceChildren(...METHODS.map(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = LANG === "ar" ? METHOD_AR[v] || label : label; return o; }));
+    $("ptCity").value = P.loc && P.loc.city ? P.loc.city : "";
+    $("ptMethod").value = P.method;
+  }
 
   function setLoc(loc) {
     P.loc = loc; save();
@@ -1699,18 +1954,18 @@
   };
   $("ptLocate").addEventListener("click", () => {
     const err = (m) => { $("ptLocErr").textContent = m; $("ptLocErr").hidden = false; };
-    if (!navigator.geolocation) return err("This device can't share its location. Choose a city instead.");
+    if (!navigator.geolocation) return err(tx("geoNo"));
     $("ptLocate").disabled = true;
     navigator.geolocation.getCurrentPosition((pos) => {
       $("ptLocate").disabled = false;
       const lat = +pos.coords.latitude.toFixed(4), lng = +pos.coords.longitude.toFixed(4);
       let near = null, best = 40;
       for (const [n, a, b] of ALL_CITIES) { const d = distKm(lat, lng, a, b); if (d < best) { best = d; near = n; } }
-      setLoc({ lat, lng, name: near ? `Near ${near}` : `${lat.toFixed(2)}°, ${lng.toFixed(2)}°` });
-      toast("Location set");
+      setLoc({ lat, lng, near: near || undefined, name: near ? `Near ${near}` : `${lat.toFixed(2)}°, ${lng.toFixed(2)}°` });
+      toast(tx("locSet"));
     }, (e) => {
       $("ptLocate").disabled = false;
-      err(e.code === 1 ? "Location permission was refused. Allow it in your browser or phone settings, or choose a city." : "Couldn't get your location. Check that location is on, or choose a city.");
+      err(tx(e.code === 1 ? "geoDenied" : "geoFail"));
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
   });
   $("ptMethod").addEventListener("change", (e) => { P.method = e.target.value; save(); renderPrayer(); renderPill(); scheduleNative(); });
@@ -1720,11 +1975,11 @@
 
   /* playback: web plays while the page is open; the Android app plays from a native alarm */
   const VOICES = [
-    { id: "egypt", name: "Egypt", note: "أذان مصر" },
-    { id: "makkah", name: "Makkah", note: "أذان مكة المكرمة" },
-    { id: "basit", name: "Abdul-Basit Abdul-Samad", note: "الشيخ عبد الباسط عبد الصمد" },
-    { id: "minshawi", name: "Mohamed Siddiq El-Minshawi", note: "الشيخ محمد صديق المنشاوي" },
-    { id: "aaqib", name: "Aaqib Azeez", note: "Wikimedia Commons · CC BY-SA 4.0" },
+    { id: "egypt", name: "Egypt", note: "أذان مصر", ar: "أذان مصر" },
+    { id: "makkah", name: "Makkah", note: "أذان مكة المكرمة", ar: "أذان مكة المكرمة" },
+    { id: "basit", name: "Abdul-Basit Abdul-Samad", note: "الشيخ عبد الباسط عبد الصمد", ar: "الشيخ عبد الباسط عبد الصمد" },
+    { id: "minshawi", name: "Mohamed Siddiq El-Minshawi", note: "الشيخ محمد صديق المنشاوي", ar: "الشيخ محمد صديق المنشاوي" },
+    { id: "aaqib", name: "Aaqib Azeez", note: "Wikimedia Commons · CC BY-SA 4.0", ar: "عاقب عزيز", arNote: "Wikimedia Commons · CC BY-SA 4.0" },
   ];
   if (!VOICES.some((v) => v.id === P.voice)) P.voice = "egypt";
   let previewing = null;
@@ -1739,23 +1994,24 @@
       pick.setAttribute("aria-pressed", String(P.voice === v.id));
       const dot = document.createElement("span"); dot.className = "dot";
       const name = document.createElement("span"); name.className = "name";
-      const b = document.createElement("b"); b.textContent = v.name;
-      const sm = document.createElement("small"); sm.textContent = v.note;
-      if (/[؀-ۿ]/.test(v.note)) sm.lang = "ar";
+      const vName = LANG === "ar" ? v.ar : v.name, note = LANG === "ar" ? v.arNote || "" : v.note;
+      const b = document.createElement("b"); b.textContent = vName;
+      const sm = document.createElement("small"); sm.textContent = note; sm.hidden = !note;
+      if (/[؀-ۿ]/.test(note)) sm.lang = "ar";
       name.append(b, sm); pick.append(dot, name);
       pick.addEventListener("click", () => {
         if (P.voice === v.id) return;
         P.voice = v.id; save(); renderVoices(); scheduleNative();
-        toast(`Azan voice: ${v.name}`);
+        toast(tx("voiceSet", { v: vName }));
       });
       const pv = document.createElement("button");
       pv.type = "button"; pv.className = "bell";
       const on = previewing === v.id;
       pv.innerHTML = on ? stopSvg : playSvg;
-      pv.setAttribute("aria-label", on ? `Stop ${v.name}` : `Listen to ${v.name}`);
+      pv.setAttribute("aria-label", tx(on ? "stopV" : "listenTo", { v: vName }));
       pv.addEventListener("click", () => {
         if (previewing === v.id) { stopAzan(); return; }
-        previewing = v.id; playAzan("Azan", v.id); renderVoices();
+        previewing = v.id; playAzan(null, v.id); renderVoices();
       });
       li.append(pick, pv);
       return li;
@@ -1763,22 +2019,24 @@
   }
 
   let azanAudio = null, blocked = false;
-  function showBar(text, btn = "Stop") { $("azanBarText").textContent = text; $("azanBarStop").textContent = btn; $("azanBar").hidden = false; }
+  function showBar(text, btn = tx("stop")) { $("azanBarText").textContent = text; $("azanBarStop").textContent = btn; $("azanBar").hidden = false; }
   function hideBar() {
     $("azanBar").hidden = true; blocked = false;
     if (previewing) { previewing = null; if ($("prayerDlg").open) renderVoices(); }
   }
-  function playAzan(label, voice = P.voice) {
+  // p: the prayer whose time it is, or null for a preview of the voice
+  function playAzan(p, voice = P.voice) {
     if (typeof qPause === "function") qPause();
-    if (AzanNative) { AzanNative.test({ name: label, sound: voice }).catch(() => toast("Couldn't play the azan")); return; }
+    // the Android notification text is still English, so it gets the English name
+    if (AzanNative) { AzanNative.test({ name: p ? p.en : "Azan", sound: voice }).catch(() => toast(tx("azanFail"))); return; }
     if (!azanAudio) { azanAudio = new Audio(); azanAudio.addEventListener("ended", hideBar); }
     azanAudio.src = `audio/azan-${voice}.mp3`;
     azanAudio.currentTime = 0;
-    const text = label === "Azan" ? "Azan" : `It's time for ${label}`;
+    const text = p ? tx("timeFor", { p: pName(p) }) : tx("azan");
     showBar(text);
     blocked = false;
     // browsers block sound until the page has been tapped once; offer a Play button then
-    azanAudio.play().catch(() => { blocked = true; showBar(text, "Play azan"); });
+    azanAudio.play().catch(() => { blocked = true; showBar(text, tx("playAzan")); });
   }
   function stopAzan() {
     if (AzanNative) AzanNative.stop().catch(() => {});
@@ -1788,7 +2046,7 @@
   }
   $("azanBarStop").addEventListener("click", () => {
     if (blocked && azanAudio) {
-      blocked = false; $("azanBarStop").textContent = "Stop";
+      blocked = false; $("azanBarStop").textContent = tx("stop");
       azanAudio.play().catch(hideBar); return;
     }
     stopAzan();
@@ -1800,7 +2058,7 @@
     for (const p of timesFor(new Date())) {
       if (p.noAzan || !P.azan[p.k]) continue;
       const dt = now - p.t;
-      if (dt >= 0 && dt < 120000 && P.lastAzan !== +p.t) { P.lastAzan = +p.t; save(); playAzan(p.en); }
+      if (dt >= 0 && dt < 120000 && P.lastAzan !== +p.t) { P.lastAzan = +p.t; save(); playAzan(p); }
     }
   }
 
@@ -1831,27 +2089,23 @@
     $("getApk").hidden = NATIVE || EXT;
     $("azanFix").hidden = true;
     if (EXT) {
-      st.textContent = !P.loc ? "Set your location first."
-        : !any ? "Azan is off for every prayer. Tap a bell above to turn it on."
-        : "The azan plays at each prayer time while Chrome is running, even with this popup closed. The toolbar icon shows the time to the next prayer.";
+      st.textContent = tx(!P.loc ? "stLocFirst" : !any ? "stOff" : "stExt");
       return;
     }
     if (!NATIVE) {
-      st.textContent = !P.loc ? "Set your location first."
-        : !any ? "Azan is off for every prayer. Tap a bell above to turn it on."
-        : "In the browser, the azan plays only while Misbaha is open on screen. Install the Android app to hear it at every prayer, even when the app is closed.";
+      st.textContent = tx(!P.loc ? "stLocFirst" : !any ? "stOff" : "stWeb");
       return;
     }
     const s = nativeStatus;
-    if (!P.loc) { st.textContent = "Set your location to schedule the azan."; return; }
-    if (!any) { st.textContent = "Azan is off for every prayer. Tap a bell above to turn it on."; return; }
-    if (!s) { st.textContent = "Scheduling the azan…"; return; }
-    const until = s.last ? new Date(s.last).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "";
-    let msg = s.count ? `The azan will play at ${s.count} prayer times through ${until}, even when Misbaha is closed. Open the app at least once a month to keep it going.` : "Nothing is scheduled yet.";
+    if (!P.loc) { st.textContent = tx("stLocNative"); return; }
+    if (!any) { st.textContent = tx("stOff"); return; }
+    if (!s) { st.textContent = tx("stScheduling"); return; }
+    const until = s.last ? new Date(s.last).toLocaleDateString(uiLoc(), { day: "numeric", month: "long" }) : "";
+    let msg = s.count ? tx("stScheduled", { n: fmtN(s.count), until }) : tx("stNothing");
     const fixes = [];
-    if (!s.notifications) { msg += " Notifications are off, so you won't see the Stop button."; fixes.push("fixNotif"); }
-    if (!s.exactAlarms) { msg += " Exact alarms are off, so the azan may play a few minutes late."; fixes.push("fixExact"); }
-    if (!s.battery) { msg += " Some phones stop background alarms to save battery; allow Misbaha to run in the background if the azan doesn't play."; fixes.push("fixBattery"); }
+    if (!s.notifications) { msg += tx("stNotif"); fixes.push("fixNotif"); }
+    if (!s.exactAlarms) { msg += tx("stExact"); fixes.push("fixExact"); }
+    if (!s.battery) { msg += tx("stBattery"); fixes.push("fixBattery"); }
     st.textContent = msg;
     ["fixNotif", "fixExact", "fixBattery"].forEach((id) => { $(id).hidden = !fixes.includes(id); });
     $("azanFix").hidden = fixes.length === 0;
@@ -1873,10 +2127,12 @@
   // Text: Tanzil Uthmani (verbatim), bundled in quran/quran.json and loaded on first open.
   // Recitation: streamed ayah by ayah from cdn.islamic.network, so the playing ayah can be highlighted.
   const RECITERS = [
-    { id: "ar.abdulbasitmurattal", name: "Abdul-Basit Abdul-Samad", br: 64 },
-    { id: "ar.minshawi", name: "Mohamed Siddiq El-Minshawi", br: 128 },
-    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary", br: 64 },
-    { id: "ar.alafasy", name: "Mishary Rashid Alafasy", br: 64 },
+    { id: "ar.abdulbasitmurattal", name: "Abdul-Basit Abdul-Samad", ar: "عبد الباسط عبد الصمد", br: 64 },
+    { id: "ar.minshawi", name: "Mohamed Siddiq El-Minshawi", ar: "محمد صديق المنشاوي", br: 128 },
+    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary", ar: "محمود خليل الحصري", br: 64 },
+    // Al-Mushaf Al-Mu'allim (the teaching recitation) is not on cdn.islamic.network; everyayah.com has it ayah by ayah.
+    { id: "husary.muallim", name: "Al-Husary · Al-Mu'allim (teaching)", ar: "الحصري · المصحف المعلم", ea: "Husary_Muallim_128kbps" },
+    { id: "ar.alafasy", name: "Mishary Rashid Alafasy", ar: "مشاري راشد العفاسي", br: 64 },
   ];
   const Q_SIZES = [1.4, 1.7, 2, 2.4, 2.85];
   const QS = state.quran;
@@ -1920,14 +2176,17 @@
     const sp = v === 1 ? splitBism(s) : null;
     return sp ? sp.rest : chap(s).v[v - 1];
   };
-  const typeName = (t) => (t === "meccan" ? "Meccan" : "Medinan");
+  const typeName = (ty) => tx(ty === "meccan" ? "meccan" : "medinan");
+  const sName = (s) => (LANG === "ar" ? chap(s).ar : chap(s).tr);
+  const rName = (r) => (LANG === "ar" ? r.ar || r.name : r.name);
+  const ayahLabel = (v) => (v === 0 ? tx("bismillah") : tx("ayahN", { v: fmtN(v) }));
   function setLast(s, v) {
     if (QS.last && QS.last.s === s && QS.last.v === v) return;
     QS.last = { s, v }; save();
   }
 
   function renderQList() {
-    const raw = $("qSearch").value.trim();
+    const raw = $("qSearch").value.trim().replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     const norm = (x) => x.toLowerCase().replace(/[\s'`’-]/g, "").replace(/aa/g, "a").replace(/ee/g, "i");
     const f = norm(raw);
     const list = QD.chapters.filter((c) => !f || String(c.n) === raw || norm(c.tr).includes(f) || norm(c.en).includes(f) || c.ar.includes(raw));
@@ -1936,10 +2195,12 @@
       const b = document.createElement("button");
       b.type = "button";
       b.innerHTML = '<span class="s-num"><span></span></span><span class="s-name"><b></b><small></small></span><span class="s-ar" lang="ar"></span>';
-      b.querySelector(".s-num span").textContent = c.n;
-      b.querySelector("b").textContent = c.tr;
-      b.querySelector("small").textContent = `${c.en} · ${typeName(c.type)} · ${c.v.length} ayahs`;
+      const arUI = LANG === "ar";
+      b.querySelector(".s-num span").textContent = fmtN(c.n);
+      b.querySelector("b").textContent = arUI ? c.ar : c.tr;
+      b.querySelector("small").textContent = `${arUI ? "" : `${c.en} · `}${typeName(c.type)} · ${tx("ayahs", { n: c.v.length })}`;
       b.querySelector(".s-ar").textContent = c.ar;
+      b.querySelector(".s-ar").hidden = arUI;
       b.addEventListener("click", () => openSurah(c.n));
       li.append(b);
       return li;
@@ -1948,16 +2209,16 @@
     const L = QS.last;
     $("qContinue").hidden = !L || !!raw;
     $("qWirdBtn").hidden = !!raw;
-    $("qWirdText").textContent = !W.goal ? "Memorise the Quran, a little every day"
-      : W.today && W.today.d === dayKey() ? (tasksLeft() ? `${tasksLeft()} left today` : "Done for today") : "Today's portion is ready";
-    if (L) $("qContinueText").textContent = `${chap(L.s).tr} · Ayah ${L.v}`;
+    $("qWirdText").textContent = !W.goal ? tx("wirdTagline")
+      : W.today && W.today.d === dayKey() ? (tasksLeft() ? tx("leftToday", { n: fmtN(tasksLeft()) }) : tx("doneToday")) : tx("portionReady");
+    if (L) $("qContinueText").textContent = tx("nameAyah", { name: sName(L.s), v: fmtN(L.v) });
   }
 
   // screens: list of surahs, read a surah, wird (plan), practice (one portion of the plan)
   function setQHead() {
     const list = qMode === "list", text = qMode === "read" || qMode === "practice";
     $("qBackIcon").setAttribute("d", list ? "M6 6l12 12M18 6L6 18" : "M15 6l-6 6 6 6");
-    $("qBack").setAttribute("aria-label", list ? "Close Quran" : "Back");
+    $("qBack").setAttribute("aria-label", tx(list ? "closeQuran" : "back"));
     $("qSize").hidden = !text;
     $("qSpacer").hidden = text;
     $("qList").hidden = !list;
@@ -1968,7 +2229,7 @@
   function showQList() {
     qMode = "list"; qSurah = 0; qSel = null;
     $("qTitle").textContent = "القرآن الكريم";
-    $("qSub").textContent = "The Noble Quran · 114 surahs";
+    $("qSub").textContent = tx("quranSub");
     setQHead(); renderQList(); renderQPlayer();
     $("qBody").scrollTop = 0;
   }
@@ -1977,13 +2238,13 @@
     qMode = "read"; qSurah = s; qSel = null;
     const c = chap(s), col = $("qRead");
     $("qTitle").textContent = c.ar;
-    $("qSub").textContent = `${c.tr} · ${c.v.length} ayahs`;
+    $("qSub").textContent = LANG === "ar" ? `${typeName(c.type)} · ${tx("ayahs", { n: c.v.length })}` : `${c.tr} · ${tx("ayahs", { n: c.v.length })}`;
 
     const head = document.createElement("div");
     head.className = "q-surah-head";
     head.innerHTML = '<b lang="ar" dir="rtl"></b><small></small>';
     head.querySelector("b").textContent = `سُورَةُ ${c.ar}`;
-    head.querySelector("small").textContent = `${c.n}. ${c.tr} · ${c.en} · ${typeName(c.type)}`;
+    head.querySelector("small").textContent = LANG === "ar" ? `${fmtN(c.n)} · ${typeName(c.type)} · ${tx("ayahs", { n: c.v.length })}` : `${c.n}. ${c.tr} · ${c.en} · ${typeName(c.type)}`;
     const parts = [head];
     const sb = splitBism(s);
     if (sb) {
@@ -2014,8 +2275,8 @@
       b.addEventListener("click", () => openSurah(to));
       return b;
     };
-    nav.append(s > 1 ? nb(`Previous · ${chap(s - 1).tr}`, s - 1) : document.createElement("span"));
-    if (s < 114) nav.append(nb(`Next · ${chap(s + 1).tr}`, s + 1));
+    nav.append(s > 1 ? nb(tx("prevName", { name: sName(s - 1) }), s - 1) : document.createElement("span"));
+    if (s < 114) nav.append(nb(tx("nextSurah", { name: sName(s + 1) }), s + 1));
     parts.push(nav);
 
     col.replaceChildren(...parts);
@@ -2061,9 +2322,13 @@
   let qa = null, qpre = null, qCur = null, qOn = false;
   let qQueue = null; // { id, list: [{ s, v }], i } while practising a Wird portion; null = play on through the Quran
   const reciter = () => RECITERS.find((r) => r.id === QS.reciter) || RECITERS[0];
+  const pad3 = (n) => String(n).padStart(3, "0");
+  // everyayah.com names files SSSAAA.mp3; the Bismillah is al-Fatiha 1:1 (001001)
+  const everyAyahUrl = (folder, p) => `https://everyayah.com/data/${folder}/${p.v === 0 ? "001001" : pad3(p.s) + pad3(p.v)}.mp3`;
   const qKey = (p) => `${p.s}:${p.v}|${QS.reciter}`;
   const ayahUrl = (p) => {
     const r = reciter(), g = p.v === 0 ? 1 : qStart[p.s] + p.v - 1; // the Bismillah is recited from al-Fatiha 1:1
+    if (r.ea) return everyAyahUrl(r.ea, p);
     return `https://cdn.islamic.network/quran/audio/${r.br}/${r.id}/${g}.mp3`;
   };
   const qStartOf = (s) => ({ s, v: hasBism(s) ? 0 : 1 });
@@ -2074,10 +2339,10 @@
   // Chrome extension: the recitation plays in the extension's hidden audio page, so it keeps going
   // after the popup closes. The popup sends commands and follows the "quran-state" messages it sends back.
   let qNowTitle = "";
-  const qTitleOf = (s) => (QD ? chap(s).tr : qNowTitle || "Quran");
+  const qTitleOf = (s) => (QD ? sName(s) : qNowTitle || tx("quran"));
   const extQuran = (cmd, p) => {
     const r = reciter(), m = { type: "quran", cmd };
-    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => c.tr), queue: qQueue });
+    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, ea: r.ea || null, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => sName(c.n)), queue: qQueue });
     try { chrome.runtime.sendMessage(m).catch(() => {}); } catch (e) {}
   };
 
@@ -2102,7 +2367,10 @@
     a.onended = () => {
       if (a !== qa) return;
       const n = qPeek();
-      if (!n) { const done = qQueue ? "Portion finished. Now try it with the text hidden." : "Sadaqa Allahu al-Azim"; qStopAll(); toast(done); return; }
+      if (!n) {
+        const done = !qQueue ? tx("sadaqa") : qQueue.id.startsWith("azkar:") ? "" : tx("portionDone");
+        qStopAll(); if (done) toast(done); return;
+      }
       if (qQueue) qQueue.i++;
       qCur = n;
       if (!qQueue && $("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, 1);
@@ -2110,7 +2378,7 @@
     };
     a.onerror = () => {
       if (a !== qa) return;
-      toast("The recitation couldn't load. Check your internet connection.");
+      toast(tx("recFail"));
       qPause();
     };
     a.play().catch((e) => {
@@ -2129,8 +2397,8 @@
     if (qCur && qOn) {
       if (!qAskedNotif) { qAskedNotif = true; AzanNative.requestNotifications().catch(() => {}); }
       AzanNative.quranPlaying({
-        title: `${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`,
-        text: reciter().name,
+        title: `${sName(qCur.s)} · ${ayahLabel(qCur.v)}`,
+        text: rName(reciter()),
       }).catch(() => {});
     } else AzanNative.quranStopped().catch(() => {});
   }
@@ -2168,15 +2436,37 @@
   function renderQPlayer() {
     $("qPlayer").hidden = !(qMode === "read" || qMode === "practice" || qCur);
     $("qPlayIcon").setAttribute("d", qOn ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l12 7-12 7z");
-    $("qPlay").setAttribute("aria-label", qOn ? "Pause recitation" : "Play recitation");
+    $("qPlay").setAttribute("aria-label", tx(qOn ? "pauseRec" : "playRec"));
     let st;
-    if (qCur) st = `${qOn ? "Playing" : "Paused"} · ${qTitleOf(qCur.s)} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`;
-    else if (qMode === "practice") st = W.rep > 1 ? `Each ayah ${W.rep} times, then all together` : "Plays the portion once";
-    else if (qSel !== null) st = qSel === 0 ? "Play from the Bismillah" : `Play from ayah ${qSel}`;
-    else st = "Tap an ayah to start from it";
+    if (qCur) st = `${tx(qOn ? "playing" : "paused")} · ${qTitleOf(qCur.s)} · ${ayahLabel(qCur.v)}`;
+    else if (qMode === "practice") st = W.rep > 1 ? tx("eachTimes", { n: fmtN(W.rep) }) : tx("playsOnce");
+    else if (qSel !== null) st = qSel === 0 ? tx("playFromBism") : tx("playFromAyah", { v: fmtN(qSel) });
+    else st = tx("tapAyah");
     $("qStatus").textContent = st;
-    $("quranPillText").textContent = qCur && qOn ? `Listening · ${qTitleOf(qCur.s)}` : "Quran";
+    $("quranPillText").textContent = qCur && qOn ? tx("listening", { name: qTitleOf(qCur.s) }) : tx("quran");
+    renderListen();
   }
+
+  /* listen to the Quran azkar (Ayat al-Kursi, the three Quls) with the reciter chosen in the Quran */
+  const listenId = (z) => `azkar:${z.id}`;
+  const azkarListening = () => !!(qQueue && qQueue.id.startsWith("azkar:"));
+  function renderListen() {
+    const z = cur(), btn = $("listen");
+    btn.hidden = !z.ayat || col().quran;
+    if (btn.hidden) return;
+    const on = qOn && qQueue && qQueue.id === listenId(z);
+    $("listenLabel").textContent = tx(on ? "stop" : "listen");
+    btn.setAttribute("aria-pressed", String(!!on));
+    btn.title = tx("listenTitle", { r: rName(reciter()) });
+  }
+  $("listen").addEventListener("click", () => {
+    const z = cur();
+    if (!z.ayat) return;
+    if (qQueue && qQueue.id === listenId(z) && qOn) return qStopAll();
+    loadQuran()
+      .then(() => qPlayFrom(z.ayat[0], { id: listenId(z), list: z.ayat, i: 0 }))
+      .catch(() => toast(tx("quranFail")));
+  });
   if (EXT) {
     // follow the hidden player: ayah changes, pauses (e.g. for the azan), the end of the Quran
     const follow = (n) => {
@@ -2200,8 +2490,8 @@
     if (EXT || !("mediaSession" in navigator) || !qCur || typeof MediaMetadata === "undefined") return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: `${chap(qCur.s).tr} · ${qCur.v === 0 ? "Bismillah" : `Ayah ${qCur.v}`}`,
-        artist: reciter().name, album: "Quran",
+        title: `${sName(qCur.s)} · ${ayahLabel(qCur.v)}`,
+        artist: rName(reciter()), album: tx("quran"),
         artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }],
       });
       navigator.mediaSession.setActionHandler("play", qResume);
@@ -2229,8 +2519,11 @@
     $("qRead").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel"));
     qPlayFrom(p);
   });
-  $("qReciter").append(...RECITERS.map((r) => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; return o; }));
-  $("qReciter").value = QS.reciter;
+  function fillReciters() {
+    $("qReciter").replaceChildren(...RECITERS.map((r) => { const o = document.createElement("option"); o.value = r.id; o.textContent = rName(r); return o; }));
+    $("qReciter").value = QS.reciter;
+  }
+  fillReciters();
   $("qReciter").addEventListener("change", (e) => {
     QS.reciter = e.target.value; save();
     qpre = null;
@@ -2242,7 +2535,7 @@
     for (const id of ["qRead", "qPractice"]) $(id).style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
     const keep = qMode === "read" && QS.last && QS.last.s === qSurah && $("qRead").querySelector(`.ayah[data-v="${QS.last.v}"]`);
     if (keep) keep.scrollIntoView({ block: "start" });
-    toast(`Text size ${QS.size + 1} of ${Q_SIZES.length}`);
+    toast(tx("textSizeN", { i: fmtN(QS.size + 1), n: fmtN(Q_SIZES.length) }));
   });
   $("qSearch").addEventListener("input", () => { if (QD) renderQList(); });
   $("qContinue").addEventListener("click", () => { if (QS.last) openSurah(QS.last.s, QS.last.v); });
@@ -2250,7 +2543,7 @@
   $("quranPill").addEventListener("click", async () => {
     open("quranDlg");
     try { await loadQuran(); }
-    catch (e) { $("quranDlg").close(); toast("Couldn't load the Quran text. Try again."); return; }
+    catch (e) { $("quranDlg").close(); toast(tx("quranFail")); return; }
     if (qCur && !qQueue && (qMode !== "read" || qSurah !== qCur.s)) openSurah(qCur.s, Math.max(1, qCur.v));
     else if (qMode === "list") showQList();
     else markPlaying(true);
@@ -2335,9 +2628,9 @@
     return g;
   }
   const nextPortion = () => { const r = remaining(W); return r.length ? toRanges(r.slice(0, cut(r, 0, W.lines))) : null; };
-  const rangeName = ([s, a, b]) => (a === 1 && b === chap(s).v.length ? chap(s).tr : `${chap(s).tr} ${a === b ? a : `${a}–${b}`}`);
-  const portionName = (g) => (g.length <= 2 ? g.map(rangeName).join(", ") : `${rangeName(g[0])} to ${rangeName(g[g.length - 1])}`);
-  const nAyahs = (n) => `${fmtN(n)} ${n === 1 ? "ayah" : "ayahs"}`;
+  const rangeName = ([s, a, b]) => (a === 1 && b === chap(s).v.length ? sName(s) : `${sName(s)} ${a === b ? fmtN(a) : `${fmtN(a)}–${fmtN(b)}`}`);
+  const portionName = (g) => (g.length <= 2 ? g.map(rangeName).join(LANG === "ar" ? "، " : ", ") : tx("rangeTo", { a: rangeName(g[0]), b: rangeName(g[g.length - 1]) }));
+  const nAyahs = (n) => tx("ayahs", { n });
 
   function estimate(plan) {
     const r = remaining(plan);
@@ -2349,7 +2642,7 @@
     for (let left = portions; left > 0;) { if (plan.days.includes(d.getDay())) left--; if (left > 0) d.setDate(d.getDate() + 1); }
     return { portions, ayahs: r.length, end: d };
   }
-  const fmtEnd = (d) => d.toLocaleDateString(undefined, { month: "short", year: "numeric", ...(d - Date.now() < 120 * 864e5 ? { day: "numeric" } : {}) });
+  const fmtEnd = (d) => d.toLocaleDateString(uiLoc(), { month: "short", year: "numeric", ...(d - Date.now() < 120 * 864e5 ? { day: "numeric" } : {}) });
 
   // Today's tasks are fixed once per day, so the list doesn't shift while you work through it.
   function ensureToday() {
@@ -2405,13 +2698,13 @@
     $("wirdPill").hidden = !on;
     if (!on) return;
     const n = W.today && W.today.d === dayKey() ? tasksLeft() : -1;
-    $("wirdPillText").textContent = n < 0 ? "Today's Wird" : n ? `Wird · ${n} left` : "Wird done";
+    $("wirdPillText").textContent = n < 0 ? tx("todaysWird") : n ? tx("wirdLeft", { n: fmtN(n) }) : tx("wirdDone");
   }
 
   function showWird() {
     qMode = "wird"; qSurah = 0; qSel = null; practice = null;
     $("qTitle").textContent = "الوِرد اليومي";
-    $("qSub").textContent = "Daily Wird · Memorise the Quran";
+    $("qSub").textContent = tx("wirdSub");
     setQHead(); renderWird(); renderQPlayer();
     $("qBody").scrollTop = 0;
   }
@@ -2425,8 +2718,8 @@
 
     const tiles = el("div", "tiles");
     const streak = wirdStreak();
-    [[fmtN(knownSet().size), "Ayahs memorised"], [`${pct}%`, "Of your goal"], [streak, streak === 1 ? "Day streak" : "Days streak"],
-      [est.portions ? fmtEnd(est.end) : "Complete", est.portions ? "Finish at this pace" : "Goal reached"]].forEach(([b, s]) => {
+    [[fmtN(knownSet().size), tx("ayahsMem")], [(pct / 100).toLocaleString(uiLoc(), { style: "percent" }), tx("ofGoal")], [fmtN(streak), tx("streakLabel", { n: streak })],
+      [est.portions ? fmtEnd(est.end) : tx("complete"), tx(est.portions ? "finishPace" : "goalReached")]].forEach(([b, s]) => {
       const t = el("div", "tile"); t.append(el("b", "", b), el("span", "", s)); tiles.append(t);
     });
 
@@ -2434,34 +2727,34 @@
       const li = el("li"), name = btn("w-open", undefined, () => openPractice(key));
       name.append(el("b", "", portionName(g)), el("small", "", sub));
       li.className = done ? "w-done" : "";
-      li.append(name, done ? btn("chip", "Undo", () => undoTask(key)) : btn("chip solid", key === "new" ? "Learn" : "Review", () => openPractice(key)));
+      li.append(name, done ? btn("chip", tx("undo"), () => undoTask(key)) : btn("chip solid", tx(key === "new" ? "learn" : "review"), () => openPractice(key)));
       return li;
     };
     const section = (title, ...kids) => { const s = el("section"); s.append(el("h3", "", title), ...kids); return s; };
     const list = (...rows) => { const u = el("ul", "list"); u.append(...rows); return u; };
 
     const parts = [tiles];
-    if (T.nw) parts.push(section("New today", list(row("new", T.nw, nAyahs(countOf(T.nw)), !!T.done.new))));
-    else parts.push(section("New today", el("p", "note", est.portions ? "Rest day: review only." : "You have memorised everything in this goal. Keep reviewing, or choose a new goal below.")));
+    if (T.nw) parts.push(section(tx("newToday"), list(row("new", T.nw, nAyahs(countOf(T.nw)), !!T.done.new))));
+    else parts.push(section(tx("newToday"), el("p", "note", tx(est.portions ? "restDay" : "allMemorised"))));
     const rv = T.rv.map(partOf).filter(Boolean);
-    parts.push(section("Review", rv.length
-      ? list(...rv.map((p) => row(p.id, p.g, `${nAyahs(countOf(p.g))}${p.w ? " · Needs work" : ""}`, !!T.done[p.id])))
-      : el("p", "note", "Nothing to review yet. Portions you memorise come back here from the next day.")));
-    if (Object.keys(T.done).length && tasksLeft() === 0) parts.push(el("p", "w-complete", "Today's Wird is complete."));
+    parts.push(section(tx("review"), rv.length
+      ? list(...rv.map((p) => row(p.id, p.g, `${nAyahs(countOf(p.g))}${p.w ? ` · ${tx("needsWork")}` : ""}`, !!T.done[p.id])))
+      : el("p", "note", tx("nothingReview"))));
+    if (Object.keys(T.done).length && tasksLeft() === 0) parts.push(el("p", "w-complete", tx("wirdComplete")));
     const foot = el("div", "row");
-    foot.append(btn("chip", "Change plan", () => { wEditing = true; renderWird(); $("qBody").scrollTop = 0; }));
+    foot.append(btn("chip", tx("changePlan"), () => { wEditing = true; renderWird(); $("qBody").scrollTop = 0; }));
     parts.push(foot);
     $("qWird").replaceChildren(...parts);
   }
 
   function renderWirdForm() {
     const plan = { goal: W.goal || "amma", surah: W.surah, lines: W.lines, days: [...W.days] };
-    const intro = el("p", "note", "Choose a goal and a small daily amount. Each day gives you one new portion and the older ones to review. If you miss a day, your portion waits for you.");
+    const intro = el("p", "note", tx("wirdIntro"));
     const field = (label, ctl) => { const l = el("label", "field"); l.append(el("span", "", label), ctl); return l; };
     const select = (id, opts, val) => { const s = el("select"); s.id = id; s.append(...opts.map(([v, t]) => { const o = el("option", "", t); o.value = v; return o; })); s.value = val; return s; };
-    const goal = select("wGoal", W_GOALS, plan.goal);
-    const surah = select("wSurah", QD.chapters.map((c) => [c.n, `${c.n}. ${c.tr}`]), plan.surah);
-    const surahField = field("Surah", surah);
+    const goal = select("wGoal", W_GOALS.map(([v]) => [v, tx("goal_" + v)]), plan.goal);
+    const surah = select("wSurah", QD.chapters.map((c) => [c.n, `${fmtN(c.n)}. ${sName(c.n)}`]), plan.surah);
+    const surahField = field(tx("surah"), surah);
     const group = (label, opts, isOn, onPick) => {
       const f = el("div", "field"), r = el("div", "row"), bs = [];
       r.setAttribute("role", "group"); r.setAttribute("aria-label", label);
@@ -2470,8 +2763,8 @@
       paint(); f.append(el("span", "", label), r);
       return f;
     };
-    const amount = group("New each day, about", W_LINES, (v) => plan.lines === v, (v) => { plan.lines = v; });
-    const days = group("Days for new memorisation", W_DAYS, (v) => plan.days.includes(v), (v) => {
+    const amount = group(tx("newEach"), W_LINES.map(([v]) => [v, tx("linesL", { v })]), (v) => plan.lines === v, (v) => { plan.lines = v; });
+    const days = group(tx("daysNew"), W_DAYS.map(([v]) => [v, tx("day" + v)]), (v) => plan.days.includes(v), (v) => {
       if (!plan.days.includes(v)) plan.days.push(v);
       else if (plan.days.length > 1) plan.days = plan.days.filter((d) => d !== v);
     });
@@ -2480,29 +2773,29 @@
       plan.goal = goal.value; plan.surah = Number(surah.value);
       surahField.hidden = plan.goal !== "surah";
       const e = estimate(plan);
-      est.textContent = e.portions ? `${nAyahs(e.ayahs)} to go in ${fmtN(e.portions)} ${e.portions === 1 ? "portion" : "portions"}, finishing around ${fmtEnd(e.end)}.` : "You have already memorised all of this.";
+      est.textContent = e.portions ? tx("est", { ayahs: nAyahs(e.ayahs), portions: e.portions, date: fmtEnd(e.end) }) : tx("alreadyAll");
     };
     goal.addEventListener("change", update); surah.addEventListener("change", update);
     update();
     const foot = el("div", "row");
-    foot.append(btn("chip solid", W.goal ? "Save plan" : "Start my Wird", () => {
+    foot.append(btn("chip solid", tx(W.goal ? "savePlan" : "startWird"), () => {
       Object.assign(W, plan); wEditing = false;
       // keep what is already done today; only an unfinished new portion follows the new plan
       if (W.today && W.today.d === dayKey() && !W.today.done.new) W.today.nw = W.days.includes(new Date().getDay()) ? nextPortion() : null;
       save(); renderWird(); $("qBody").scrollTop = 0;
     }));
     if (W.goal) {
-      foot.append(btn("chip", "Cancel", () => { wEditing = false; renderWird(); }));
+      foot.append(btn("chip", tx("cancel"), () => { wEditing = false; renderWird(); }));
       let armedW = false;
-      const del = btn("chip danger", "Remove plan", () => {
-        if (!armedW) { armedW = true; del.textContent = "Tap again to erase plan and progress"; setTimeout(() => { armedW = false; del.textContent = "Remove plan"; }, 3500); return; }
+      const del = btn("chip danger", tx("removePlan"), () => {
+        if (!armedW) { armedW = true; del.textContent = tx("eraseArm"); setTimeout(() => { armedW = false; del.textContent = tx("removePlan"); }, 3500); return; }
         Object.assign(W, { goal: "", parts: [], log: {}, today: null, seq: 0 });
         wEditing = false; save(); renderWirdPill(); renderWird();
       });
       foot.append(del);
     }
-    $("qWird").replaceChildren(intro, field("Goal", goal), surahField, amount, days, est, foot,
-      el("p", "note", "Lines are approximate and portions always end at the end of an ayah. Recite to a teacher when you can: an app can't hear mistakes in tajweed."));
+    $("qWird").replaceChildren(intro, field(tx("goal"), goal), surahField, amount, days, est, foot,
+      el("p", "note", tx("wirdNote")));
   }
 
   /* practice: listen with repetition, then hide the text and recite */
@@ -2525,7 +2818,7 @@
     if (!g) return;
     practice = { key, g }; qMode = "practice"; qSurah = 0; qSel = null; veil = key === "new" ? "show" : "first";
     $("qTitle").textContent = key === "new" ? "حفظ جديد" : "مراجعة";
-    $("qSub").textContent = `${key === "new" ? "New" : "Review"} · ${portionName(g)}`;
+    $("qSub").textContent = `${tx(key === "new" ? "newL" : "review")} · ${portionName(g)}`;
 
     const seg = (label, opts, get, set) => {
       const w = el("div", "field"), s = el("div", "seg"), bs = [];
@@ -2539,14 +2832,14 @@
     const applyVeil = () => { text.dataset.veil = veil; text.querySelectorAll(".shown").forEach((x) => x.classList.remove("shown")); };
     const tools = el("div", "w-tools");
     tools.append(
-      seg("Repeat each ayah", W_REPS.map((n) => [n, `${n}×`]), () => W.rep, (n) => {
+      seg(tx("repeatEach"), W_REPS.map((n) => [n, tx("times", { n: fmtN(n) })]), () => W.rep, (n) => {
         W.rep = n; save();
         if (isPracticeQueue() && qOn) playPractice(qCur); else if (isPracticeQueue()) qStopAll(); else renderQPlayer();
       }),
-      seg("Text", [["show", "Show"], ["first", "First word"], ["hide", "Hide"]], () => veil, (v) => { veil = v; applyVeil(); }));
+      seg(tx("textL"), [["show", tx("show")], ["first", tx("firstWord")], ["hide", tx("hide")]], () => veil, (v) => { veil = v; applyVeil(); }));
 
     g.forEach(([s, a, b]) => {
-      text.append(el("p", "w-surah", `${chap(s).n}. ${chap(s).tr}`));
+      text.append(el("p", "w-surah", `${fmtN(chap(s).n)}. ${sName(s)}`));
       const sb = a === 1 ? splitBism(s) : null;
       if (sb) { const p = el("p", "q-bism", sb.bism); p.lang = "ar"; p.dir = "rtl"; p.dataset.s = s; p.dataset.v = 0; text.append(p); }
       const p = el("p", "q-text"); p.lang = "ar"; p.dir = "rtl";
@@ -2570,16 +2863,16 @@
     const back = () => { if (isPracticeQueue()) qStopAll(); showWird(); };
     if (key === "new" && !W.today.done.new) {
       foot.append(
-        btn("chip solid", "I memorised it", () => { finishNew(false); back(); toast("Portion memorised"); }),
-        btn("chip", "I already know this", () => {
+        btn("chip solid", tx("memorisedIt"), () => { finishNew(false); back(); toast(tx("portionMemorised")); }),
+        btn("chip", tx("alreadyKnow"), () => {
           if (isPracticeQueue()) qStopAll();
           finishNew(true);
-          if (W.today.nw) { openPractice("new"); toast("Added to your review. Here is the next portion."); } else showWird();
+          if (W.today.nw) { openPractice("new"); toast(tx("addedReview")); } else showWird();
         }));
     } else if (key !== "new") {
       foot.append(
-        btn("chip solid", "Recited well", () => { finishReview(key, false); back(); }),
-        btn("chip", "Needs work", () => { finishReview(key, true); back(); toast("It will come back every day until it is strong"); }));
+        btn("chip solid", tx("recitedWell"), () => { finishReview(key, false); back(); }),
+        btn("chip", tx("needsWork"), () => { finishReview(key, true); back(); toast(tx("comeBack")); }));
     }
     $("qPractice").replaceChildren(tools, text, foot);
     $("qPractice").style.setProperty("--q-size", `${Q_SIZES[QS.size]}rem`);
@@ -2590,7 +2883,7 @@
   async function openWird() {
     open("quranDlg");
     try { await loadQuran(); }
-    catch (e) { $("quranDlg").close(); toast("Couldn't load the Quran text. Try again."); return; }
+    catch (e) { $("quranDlg").close(); toast(tx("quranFail")); return; }
     showWird();
   }
   $("wirdPill").addEventListener("click", openWird);
@@ -2624,7 +2917,37 @@
     renderPill(); checkWebAzan(); scheduleNative();
   });
 
+  /* ---------- language switch ---------- */
+  function applyLang() {
+    LANG = state.lang === "en" || state.lang === "ar" ? state.lang : /^ar\b/i.test(navigator.language || "") ? "ar" : "en";
+    const h = document.documentElement;
+    h.lang = LANG; h.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.title = tx("docTitle");
+    document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = tx(e.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = tx(e.dataset.i18nHtml); }); // our own strings, with links
+    document.querySelectorAll("[data-i18n-aria]").forEach((e) => { e.setAttribute("aria-label", tx(e.dataset.i18nAria)); });
+    document.querySelectorAll("[data-i18n-title]").forEach((e) => { e.title = tx(e.dataset.i18nTitle); });
+    document.querySelectorAll("[data-i18n-ph]").forEach((e) => { e.placeholder = tx(e.dataset.i18nPh); });
+    document.querySelectorAll("[data-lang-opt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.langOpt === state.lang)));
+    if (!armed) $("resetLabel").textContent = tx("reset");
+    fillPickers(); fillReciters(); renderQPlayer(); // the player also writes the Quran pill's label
+  }
+  document.querySelectorAll("[data-lang-opt]").forEach((b) => b.addEventListener("click", () => {
+    if (state.lang === b.dataset.langOpt) return;
+    state.lang = b.dataset.langOpt; save();
+    applyLang();
+    // redraw everything that holds text
+    renderTabs(); renderDots(); showDhikr(0); renderSound(); renderPill(); renderWirdPill(); renderCustomList(); renderQPlayer();
+    if (QD) {
+      if (qMode === "read") { const keep = QS.last && QS.last.s === qSurah ? QS.last.v : 0; openSurah(qSurah, keep); }
+      else if (qMode === "wird") showWird();
+      else if (qMode === "practice" && practice) openPractice(practice.key);
+      else showQList();
+    }
+  }));
+
   /* ---------- boot ---------- */
+  applyLang();
   applyTheme();
   renderSound();
   setCol(state.col, { quiet: true });

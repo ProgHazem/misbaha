@@ -74,7 +74,7 @@ Misbaha helps Muslims with daily worship: counting tasbih and azkar, knowing pra
 | geolocation | Only when the user taps "Use my location": calculates prayer times for where they are. The location is never sent anywhere. |
 | New tab override | Misbaha's main page replaces the new tab page so the tasbih, next prayer time and Quran are always one tab away. |
 
-**Remote code:** No, I am not using remote code. (All scripts are in the package. Only Quran recitation audio is streamed from cdn.islamic.network.)
+**Remote code:** No, I am not using remote code. (All scripts are in the package. Only Quran recitation audio is streamed, from cdn.islamic.network and everyayah.com.)
 
 **Data usage:**
 - Tick **Location** (used on the device to calculate prayer times; never transmitted).

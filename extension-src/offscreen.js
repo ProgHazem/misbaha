@@ -30,12 +30,16 @@ function stopAzan() {
 const q = { cur: null, on: false, a: null, pre: null, cfg: null, queue: null }; // queue: a Wird portion { id, list, i }
 const starts = []; // starts[s] = global number of ayah 1 of surah s
 function setCfg(m) {
-  q.cfg = { reciter: m.reciter, br: m.br, counts: m.counts, titles: m.titles };
+  q.cfg = { reciter: m.reciter, br: m.br, ea: m.ea || null, counts: m.counts, titles: m.titles };
   let g = 1;
   m.counts.forEach((n, i) => { starts[i + 1] = g; g += n; });
 }
 const hasBism = (s) => s !== 1 && s !== 9;
-const urlOf = (p) => `https://cdn.islamic.network/quran/audio/${q.cfg.br}/${q.cfg.reciter}/${p.v === 0 ? 1 : starts[p.s] + p.v - 1}.mp3`;
+const pad3 = (n) => String(n).padStart(3, "0");
+// everyayah.com (Al-Husary Al-Mu'allim) names files SSSAAA.mp3; the Bismillah is 001001
+const urlOf = (p) => q.cfg.ea
+  ? `https://everyayah.com/data/${q.cfg.ea}/${p.v === 0 ? "001001" : pad3(p.s) + pad3(p.v)}.mp3`
+  : `https://cdn.islamic.network/quran/audio/${q.cfg.br}/${q.cfg.reciter}/${p.v === 0 ? 1 : starts[p.s] + p.v - 1}.mp3`;
 const nextOf = (p) => (p.v < q.cfg.counts[p.s - 1] ? { s: p.s, v: p.v + 1 } : p.s < 114 ? { s: p.s + 1, v: hasBism(p.s + 1) ? 0 : 1 } : null);
 const peek = () => (q.queue ? q.queue.list[q.queue.i + 1] || null : nextOf(q.cur));
 const keyOf = (p) => `${p.s}:${p.v}|${q.cfg.reciter}`;
