@@ -35,7 +35,8 @@ function nextPrayer(P, after, onlyWithAzan) {
 }
 
 // Azkar reminders. The popup mirrors the settings (prayer.remind) and the translated text (prayer.msg).
-const REMINDERS = [["morning", "fajr", "sunrise"], ["evening", "asr", "maghrib"]];
+// [id, after, until, fixed delay in minutes (else the chosen one), only on this weekday]
+const REMINDERS = [["morning", "fajr", "sunrise"], ["evening", "asr", "maghrib"], ["kahf", "sunrise", "maghrib", 60, 5]];
 const REMIND_LATE_MS = 30 * 60 * 1000;
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -45,16 +46,16 @@ function nextReminder(P, after) {
   if (!R || ![15, 30, 60].includes(R.delay)) return null;
   const done = R.done || {};
   let best = null;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 8; i++) { // a week ahead, for the Friday-only reminder
     const d = new Date(after);
     d.setDate(d.getDate() + i);
     const method = typeof adhan.CalculationMethod[P.method] === "function" ? P.method : "Egyptian";
     const params = adhan.CalculationMethod[method]();
     params.madhab = P.madhab === "hanafi" ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
     const pt = new adhan.PrayerTimes(new adhan.Coordinates(P.loc.lat, P.loc.lng), d, params);
-    for (const [id, from, until] of REMINDERS) {
-      if (!R[id]) continue;
-      const t = Math.min(+pt[from] + R.delay * 60000, +pt[until] - 10 * 60000); // same rule as the app
+    for (const [id, from, until, fixed, day] of REMINDERS) {
+      if (!R[id] || (day !== undefined && d.getDay() !== day)) continue;
+      const t = Math.min(+pt[from] + (fixed || R.delay) * 60000, +pt[until] - 10 * 60000); // same rule as the app
       if (t <= +pt[from] || t <= +after || done[id] === dayKey(new Date(t))) continue;
       if (!best || t < best.t) best = { t, id };
     }
@@ -80,8 +81,8 @@ async function showReminder(r) {
   chrome.notifications.create(`remind-${r.id}`, {
     type: "basic",
     iconUrl: "icons/icon-192.png",
-    title: m.title || (r.id === "morning" ? "Morning azkar" : "Evening azkar"),
-    message: m.text || `Time for the ${r.id} azkar.`,
+    title: m.title || ({ morning: "Morning azkar", evening: "Evening azkar", kahf: "Surat al-Kahf" })[r.id],
+    message: m.text || (r.id === "kahf" ? "It's Friday: time for Surat al-Kahf." : `Time for the ${r.id} azkar.`),
     priority: 0,
   });
 }

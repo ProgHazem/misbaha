@@ -567,6 +567,10 @@
       <svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg>
       <span id="quranPillText">Quran</span>
     </button>
+    <button class="pray-pill" id="fridayPill" type="button" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg>
+      <span id="fridayPillText">Friday</span>
+    </button>
     <button class="pray-pill" id="wirdPill" type="button" aria-haspopup="dialog" hidden>
       <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
       <span id="wirdPillText">Wird</span>
@@ -759,6 +763,38 @@
         </div>
       </div>
       <p class="note" id="remStatus" style="margin-top: 10px"></p>
+    </section>
+  </div>
+</dialog>
+
+<!-- Friday -->
+<dialog id="fridayDlg" aria-labelledby="fridayTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="fridayTitle" data-i18n="fridayTitle">Friday</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <section>
+      <h3 data-i18n="kahfTitle">Surat al-Kahf</h3>
+      <p class="note" data-i18n="kahfWhy">“Whoever reads Surat al-Kahf on Friday, light will shine for him between the two Fridays.” (al-Hakim, al-Bayhaqi)</p>
+      <div class="row" style="margin-top: 10px">
+        <span class="grow" id="fKahfSt"></span>
+        <button class="chip solid" id="fKahfGo" type="button"></button>
+      </div>
+      <div class="row" style="margin-top: 8px">
+        <button class="chip" id="fKahfRemind" type="button" aria-pressed="false"></button>
+      </div>
+    </section>
+    <section>
+      <h3 data-i18n="salTitle">Salawat upon the Prophet ﷺ</h3>
+      <p class="note" data-i18n="salWhy">“Send abundant salawat upon me on Friday.” (Abu Dawud)</p>
+      <div class="row" style="margin-top: 10px">
+        <button class="chip solid" id="fSalGo" type="button" data-i18n="salCount">Count salawat</button>
+      </div>
+    </section>
+    <section>
+      <h3 data-i18n="hourTitle">The hour of answered du'a</h3>
+      <p class="note" id="fHour"></p>
     </section>
   </div>
 </dialog>
@@ -1100,6 +1136,13 @@
       qStill: "North is at the top. Face {d}° from north, using a compass or a map.",
       qNoSensor: "No compass was found on this device. Face {d}° from north, using a compass or a map.",
       qDenied: "Compass access was not allowed. Face {d}° from north, using a compass or a map.",
+      fridayTitle: "Friday", fPill: "Friday · Al-Kahf", fPillDone: "Friday · Al-Kahf read", jumuah: "Jumu'ah",
+      kahfTitle: "Surat al-Kahf", kahfWhy: "“Whoever reads Surat al-Kahf on Friday, light will shine for him between the two Fridays.” (al-Hakim, al-Bayhaqi)",
+      kahfNot: "Not read yet today", kahfAt: "Up to ayah {v} of 110", kahfDone: "Read today, alhamdulillah", kahfRead: "Read", kahfContinue: "Continue",
+      kahfDoneToast: "Surat al-Kahf read today", kahfRemOn: "Remind me on Fridays", kahfRemOff: "Reminder on for Fridays",
+      salTitle: "Salawat upon the Prophet ﷺ", salWhy: "“Send abundant salawat upon me on Friday.” (Abu Dawud)", salCount: "Count salawat",
+      hourTitle: "The hour of answered du'a", hourWhy: "Seek it in the last hour after Asr, before Maghrib.", hourAt: "Seek it in the last hour after Asr, before Maghrib at {t}.",
+      remKahfWhen: "Fridays, an hour after sunrise", remText_kahf: "It's Friday: time for Surat al-Kahf. Tap to read.",
       bookmark: "Bookmark this ayah", bookmarks: "Bookmarks", bmAdded: "Bookmarked {name} · Ayah {v}", bmRemoved: "Bookmark removed: {name} · Ayah {v}",
       bmRemove: "Remove the bookmark on {name} · Ayah {v}", bmUnmark: "Remove this bookmark",
       translation: "Translation", trOff: "Translation off", trOn: "Showing {name}", trLoading: "Loading the translation…", trFail: "The translation could not be loaded. Check your connection.",
@@ -1204,6 +1247,13 @@
       qStill: "الشمال في الأعلى. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qNoSensor: "لم يُعثر على بوصلة في هذا الجهاز. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
       qDenied: "لم يُسمح بالوصول إلى البوصلة. اتجه {d}° من الشمال باستخدام بوصلة أو خريطة.",
+      fridayTitle: "يوم الجمعة", fPill: "الجمعة · سورة الكهف", fPillDone: "الجمعة · قُرئت الكهف", jumuah: "الجمعة",
+      kahfTitle: "سورة الكهف", kahfWhy: "«مَن قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين» (رواه الحاكم والبيهقي)",
+      kahfNot: "لم تُقرأ اليوم بعد", kahfAt: "وصلت إلى الآية {v} من ١١٠", kahfDone: "قُرئت اليوم، الحمد لله", kahfRead: "اقرأ", kahfContinue: "تابع",
+      kahfDoneToast: "قُرئت سورة الكهف اليوم", kahfRemOn: "ذكّرني أيام الجمعة", kahfRemOff: "التذكير مفعّل أيام الجمعة",
+      salTitle: "الصلاة على النبي ﷺ", salWhy: "«أكثروا عليَّ من الصلاة يوم الجمعة» (رواه أبو داود)", salCount: "عُدّ الصلاة على النبي",
+      hourTitle: "ساعة الإجابة", hourWhy: "التمسها آخر ساعة بعد العصر، قبل المغرب.", hourAt: "التمسها آخر ساعة بعد العصر، قبل المغرب الساعة {t}.",
+      remKahfWhen: "أيام الجمعة، بعد الشروق بساعة", remText_kahf: "اليوم الجمعة: حان وقت سورة الكهف. اضغط للقراءة.",
       bookmark: "ضع علامة على هذه الآية", bookmarks: "العلامات", bmAdded: "وُضعت علامة: {name} · الآية {v}", bmRemoved: "أُزيلت العلامة: {name} · الآية {v}",
       bmRemove: "أزل العلامة عن {name} · الآية {v}", bmUnmark: "أزل هذه العلامة",
       translation: "الترجمة والتفسير", trOff: "أُخفيت الترجمة", trOn: "يُعرض الآن: {name}", trLoading: "جارٍ تحميل الترجمة…", trFail: "تعذّر تحميل الترجمة. تحقّق من الاتصال.",
@@ -1324,6 +1374,7 @@
     prayer: obj(saved.prayer),
     quran: obj(saved.quran),
     wird: obj(saved.wird),
+    friday: obj(saved.friday), // { d: "2026-12-11", max: 45 }: furthest ayah of Al-Kahf reached that Friday
   };
   // migrate v1 data: index-based position and a single-day total
   if (!saved.pos && Number.isInteger(saved.idx) && PRESETS[saved.idx]) state.pos.tasbih = PRESETS[saved.idx].id;
@@ -1339,6 +1390,7 @@
       const m = Object.assign({}, state.prayer, { msg: {
         morning: { title: tx("col_morning"), text: tx("remText_morning") },
         evening: { title: tx("col_evening"), text: tx("remText_evening") },
+        kahf: { title: tx("kahfTitle"), text: tx("remText_kahf") },
       } });
       const p = JSON.stringify(m);
       if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: m }); } catch (e) {} }
@@ -2015,7 +2067,8 @@
     const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60);
     return h ? tx("leftHM", { h: fmtN(h), m: LANG === "ar" ? fmtN(m % 60) : pad(m % 60) }) : tx("leftM", { m: fmtN(m) });
   };
-  const pName = (p) => (LANG === "ar" ? p.ar : p.en);
+  const isJumuah = (p) => p.k === "dhuhr" && p.t instanceof Date && p.t.getDay() === 5;
+  const pName = (p) => (isJumuah(p) ? tx("jumuah") : LANG === "ar" ? p.ar : p.en);
   const locName = (l) => (l.city ? cityName(l.city) : l.near ? tx("near", { c: cityName(l.near) }) : l.name);
 
   function timesFor(date) {
@@ -2035,6 +2088,7 @@
   }
 
   function renderPill() {
+    renderFridayPill();
     const np = nextPrayer();
     const el = $("pillText");
     if (!np) { el.textContent = tx("setupPrayer"); return; }
@@ -2080,7 +2134,7 @@
       const name = document.createElement("span"); name.className = "pname";
       const b = document.createElement("b"); b.textContent = pName(p);
       name.append(b);
-      if (LANG !== "ar") { const sm = document.createElement("small"); sm.lang = "ar"; sm.textContent = p.ar; name.append(sm); }
+      if (LANG !== "ar") { const sm = document.createElement("small"); sm.lang = "ar"; sm.textContent = isJumuah(p) ? "الجمعة" : p.ar; name.append(sm); }
       if (isNext) { const em = document.createElement("em"); em.textContent = tx("inLeft", { left: fmtLeft(p.t - now) }); name.append(em); }
       const t = document.createElement("span"); t.className = "ptime"; t.textContent = fmtTime(p.t);
       li.append(name, t);
@@ -2266,7 +2320,7 @@
           for (const r of REMINDERS) {
             const t = remindAt(r, d);
             if (P.remind[r.id] && t && +t > now && !(i === 0 && remindDoneToday(r.id)))
-              items.push({ t: +t, kind: "reminder", title: colName(colOf(r.id)), text: tx("remText_" + r.id), open: r.id });
+              items.push({ t: +t, kind: "reminder", title: remTitle(r), text: tx("remText_" + r.id), open: r.id });
           }
         }
         nativeStatus = await AzanNative.schedule({ items });
@@ -2310,6 +2364,54 @@
     $("fixExact").addEventListener("click", () => AzanNative.openExactAlarmSettings().catch(() => {}));
     $("fixBattery").addEventListener("click", () => AzanNative.requestBatteryExemption().catch(() => {}));
   }
+
+  /* ---------- Friday: Surat al-Kahf, salawat, the hour of answered du'a ---------- */
+  const isFriday = (d = new Date()) => d.getDay() === 5;
+  const kahfMax = () => (state.friday.d === dayKey() ? state.friday.max || 0 : 0);
+  function kahfMark(v) {
+    if (!isFriday() || !(v > kahfMax())) return;
+    const was = kahfMax();
+    state.friday = { d: dayKey(), max: Math.min(110, v) }; save();
+    if (state.friday.max >= 110 && was < 110) { toast(tx("kahfDoneToast")); markRemindDone("kahf"); }
+    renderFridayPill();
+    if ($("fridayDlg").open) renderFriday();
+  }
+  function renderFridayPill() {
+    $("fridayPill").hidden = !isFriday();
+    $("fridayPillText").textContent = tx(kahfMax() >= 110 ? "fPillDone" : "fPill");
+  }
+  function renderFriday() {
+    const m = kahfMax();
+    $("fKahfSt").textContent = m >= 110 ? tx("kahfDone") : m ? tx("kahfAt", { v: fmtN(m) }) : tx("kahfNot");
+    $("fKahfGo").textContent = tx(m && m < 110 ? "kahfContinue" : "kahfRead");
+    const on = !!P.remind.kahf;
+    $("fKahfRemind").textContent = tx(on ? "kahfRemOff" : "kahfRemOn");
+    $("fKahfRemind").setAttribute("aria-pressed", String(on));
+    const mg = P.loc ? timesFor(new Date()).find((p) => p.k === "maghrib") : null;
+    $("fHour").textContent = mg ? tx("hourAt", { t: fmtTime(mg.t) }) : tx("hourWhy");
+  }
+  async function openKahf() {
+    const m = kahfMax();
+    open("quranDlg");
+    try { await loadQuran(); } catch (e) { $("quranDlg").close(); toast(tx("quranFail")); return; }
+    openSurah(18, m && m < 110 ? m : 0);
+  }
+  $("fridayPill").addEventListener("click", () => { renderFriday(); open("fridayDlg"); });
+  $("fKahfGo").addEventListener("click", () => { $("fridayDlg").close(); openKahf(); });
+  $("fSalGo").addEventListener("click", () => {
+    $("fridayDlg").close();
+    setCol("tasbih", { quiet: true });
+    const i = items().findIndex((z) => z.id === "salawat");
+    if (i >= 0 && i !== idx()) goTo(i, 1);
+  });
+  $("fKahfRemind").addEventListener("click", () => {
+    P.remind.kahf = !P.remind.kahf; save(); scheduleNative(); renderFriday();
+    toast(tx(P.remind.kahf ? "remOn" : "remOff", { set: tx("kahfTitle") }));
+    if (P.remind.kahf) {
+      if (AzanNative) AzanNative.requestNotifications().then(refreshNativeStatus).catch(() => {});
+      else if (!EXT && window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    }
+  });
 
   /* ---------- Qibla: bearing to the Kaaba, and a compass where the device has one ---------- */
   const KAABA = { lat: 21.4225, lng: 39.8262 };
@@ -2393,21 +2495,26 @@
   $("prayerDlg").addEventListener("close", () => { stopCompass(); renderQibla(); });
 
   /* ---------- azkar reminders: morning after Fajr, evening after Asr ---------- */
-  const REMINDERS = [{ id: "morning", after: "fajr", until: "sunrise" }, { id: "evening", after: "asr", until: "maghrib" }];
+  const REMINDERS = [{ id: "morning", after: "fajr", until: "sunrise" }, { id: "evening", after: "asr", until: "maghrib" },
+    { id: "kahf", after: "sunrise", until: "maghrib", fixed: 60, day: 5 }]; // Al-Kahf: Fridays, an hour after sunrise
   const DELAYS = [15, 30, 60];
-  P.remind = Object.assign({ morning: false, evening: false, delay: 15 }, obj(P.remind));
+  P.remind = Object.assign({ morning: false, evening: false, kahf: false, delay: 15 }, obj(P.remind));
   if (!DELAYS.includes(P.remind.delay)) P.remind.delay = 15;
   P.remind.done = obj(P.remind.done); // { morning: "2026-12-07" }: finished today, so skip today's reminder
 
   // the reminder time on a given day, kept at least 10 minutes before the azkar's time runs out
   function remindAt(r, d) {
+    if (r.day !== undefined && d.getDay() !== r.day) return null;
     const L = timesFor(d), a = L.find((p) => p.k === r.after), b = L.find((p) => p.k === r.until);
     if (!a) return null;
-    let t = +a.t + P.remind.delay * 60000;
+    let t = +a.t + (r.fixed || P.remind.delay) * 60000;
     if (b) t = Math.min(t, +b.t - 10 * 60000);
     return t > +a.t ? new Date(t) : null;
   }
   const remindDoneToday = (id) => P.remind.done[id] === dayKey();
+  const remTitle = (r) => (r.id === "kahf" ? tx("kahfTitle") : colName(colOf(r.id)));
+  // the next day this reminder runs (today for the daily ones)
+  const remDay = (r) => { const d = new Date(); if (r.day !== undefined) d.setDate(d.getDate() + ((r.day - d.getDay() + 7) % 7)); return d; };
   function markRemindDone(id) {
     if (!REMINDERS.some((r) => r.id === id) || remindDoneToday(id)) return;
     P.remind.done[id] = dayKey(); save(); scheduleNative();
@@ -2416,14 +2523,15 @@
   function renderReminders() {
     const today = new Date();
     $("remindList").replaceChildren(...REMINDERS.map((r) => {
-      const on = !!P.remind[r.id], set = colName(colOf(r.id));
+      const on = !!P.remind[r.id], set = remTitle(r);
       const li = document.createElement("li");
       const name = document.createElement("span"); name.className = "pname stack";
       const b = document.createElement("b"); b.textContent = set;
-      const sm = document.createElement("small"); sm.textContent = tx(r.after === "fajr" ? "remAfterFajr" : "remAfterAsr", { n: fmtN(P.remind.delay) });
+      const sm = document.createElement("small");
+      sm.textContent = r.id === "kahf" ? tx("remKahfWhen") : tx(r.after === "fajr" ? "remAfterFajr" : "remAfterAsr", { n: fmtN(P.remind.delay) });
       name.append(b, sm);
       const t = document.createElement("span"); t.className = "ptime";
-      const at = P.loc ? remindAt(r, today) : null;
+      const at = P.loc ? remindAt(r, remDay(r)) : null;
       t.textContent = at ? fmtTime(at) : "";
       const bell = document.createElement("button");
       bell.type = "button"; bell.className = "bell"; bell.innerHTML = bellSvg(on);
@@ -2461,7 +2569,7 @@
       const t = remindAt(r, new Date());
       if (!t || now < +t || now - t > 30 * 60000 || P.remind.last[r.id] === +t) continue;
       P.remind.last[r.id] = +t; save();
-      const title = colName(colOf(r.id)), body = tx("remText_" + r.id);
+      const title = remTitle(r), body = tx("remText_" + r.id);
       if (document.visibilityState === "visible" || !window.Notification || Notification.permission !== "granted" || !navigator.serviceWorker) {
         toast(body);
       } else {
@@ -2476,10 +2584,11 @@
   function openSet(id) {
     if (!REMINDERS.some((r) => r.id === id)) return;
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-    setCol(id, { quiet: true });
+    if (id === "kahf") openKahf();
+    else setCol(id, { quiet: true });
   }
   function openFromHash() {
-    const m = /^#(morning|evening)$/.exec(location.hash);
+    const m = /^#(morning|evening|kahf)$/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, "", location.pathname + location.search);
     openSet(m[1]);
@@ -2574,6 +2683,7 @@
   const rName = (r) => (LANG === "ar" ? r.ar || r.name : r.name);
   const ayahLabel = (v) => (v === 0 ? tx("bismillah") : tx("ayahN", { v: fmtN(v) }));
   function setLast(s, v) {
+    if (s === 18) kahfMark(v);
     if (QS.last && QS.last.s === s && QS.last.v === v) return;
     QS.last = { s, v }; save();
   }
@@ -2729,7 +2839,12 @@
   $("qBody").addEventListener("scroll", () => {
     if (qMode !== "read") return;
     clearTimeout(qScrollT);
-    qScrollT = setTimeout(() => { const v = topAyah(); if (v) setLast(qSurah, v); renderBmBtn(); }, 400);
+    qScrollT = setTimeout(() => {
+      const v = topAyah(); if (v) setLast(qSurah, v); renderBmBtn();
+      // scrolled to the end of Al-Kahf: the last ayah has been read
+      const b = $("qBody");
+      if (qSurah === 18 && b.scrollTop + b.clientHeight >= b.scrollHeight - 120) kahfMark(110);
+    }, 400);
   }, { passive: true });
   // the ayah at the top of the reading screen
   function topAyah() {
@@ -2906,6 +3021,7 @@
   function markPlaying(scroll) {
     $("qBody").querySelectorAll(".playing").forEach((x) => x.classList.remove("playing"));
     renderBmBtn(); // the bookmark button follows the ayah being recited
+    if (qCur && qCur.s === 18 && qOn) kahfMark(qCur.v);
     if (!qCur) return;
     const el = qMode === "practice" ? $("qPractice").querySelector(`[data-s="${qCur.s}"][data-v="${qCur.v}"]`)
       : qMode === "read" && qCur.s === qSurah ? $("qRead").querySelector(`[data-v="${qCur.v}"]`) : null;

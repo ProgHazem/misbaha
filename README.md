@@ -20,9 +20,13 @@ Azan voices: Egypt, Makkah, Abdul-Basit Abdul-Samad, Mohamed Siddiq El-Minshawi 
 
 The prayer-times sheet shows the Qibla once a location is set: the great-circle bearing to the Kaaba (21.4225° N, 39.8262° E) and the distance. On phones the dial turns with the compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iPhone after a tap to allow it) and turns gold when you face the Qibla within 5°. Without a compass, as on a desktop, north is at the top.
 
+## Friday
+
+On Fridays a Friday pill opens a sheet with Surat al-Kahf (progress today, from reading or listening, and a button to read or continue), salawat upon the Prophet ﷺ (opens the counter on salawat), and the hour of answered du'a (the last hour after Asr, with today's Maghrib time). Dhuhr is shown as Jumu'ah. An optional reminder for Al-Kahf comes an hour after sunrise on Fridays, and is skipped once the surah has been read that day.
+
 ## Azkar reminders
 
-In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.
+In Prayer times → Azkar reminders, turn on a reminder for the morning azkar (after Fajr) and the evening azkar (after Asr), 15, 30 or 60 minutes after the prayer, and for Surat al-Kahf on Fridays. A reminder never comes later than 10 minutes before sunrise or Maghrib, and it is skipped on a day the set is already finished. Tapping it opens that set.
 
 - **Web:** shows only while the page is open (a notification when the tab is in the background and notifications are allowed).
 - **Android:** reminders travel in the same alarm list as the azan (`kind: "reminder"`, with text already translated) and `ReminderNotifier` posts them on the "Azkar reminders" channel.
