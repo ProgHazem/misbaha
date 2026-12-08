@@ -36,6 +36,22 @@ final class AzanScheduler {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    private static final String KEY_LABELS = "labels";
+
+    static void saveLabels(Context c, JSONObject labels) {
+        prefs(c).edit().putString(KEY_LABELS, labels.toString()).apply();
+    }
+
+    /** A word of the azan notification in the app's language, or the English fallback. */
+    static String label(Context c, String key, String fallback) {
+        try {
+            String v = new JSONObject(prefs(c).getString(KEY_LABELS, "{}")).optString(key, "");
+            return v.isEmpty() ? fallback : v;
+        } catch (JSONException e) {
+            return fallback;
+        }
+    }
+
     static void save(Context c, JSONArray items) {
         prefs(c).edit().putString(KEY_ITEMS, items.toString()).apply();
     }

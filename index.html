@@ -330,6 +330,21 @@
     border: 1px solid var(--line); background: var(--chip); color: var(--fg);
     font: 400 .8rem/1 var(--font-ui); letter-spacing: .03em; cursor: pointer; font-variant-numeric: tabular-nums;
   }
+  /* new tab (Chrome extension): an ayah in place of the tasbih */
+  .ayah-view { display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.4vh, 22px); width: 100%; max-width: 680px; text-align: center; }
+  .ayah-view[hidden] { display: none; }
+  .av-text {
+    margin: 0; font-family: var(--font-quran); font-weight: 400; font-size: clamp(1.9rem, 4.2vw, 2.7rem); line-height: 2.1;
+    text-wrap: balance; word-spacing: .04em;
+  }
+  .av-text.long { font-size: clamp(1.5rem, 3.2vw, 2.05rem); line-height: 2.2; text-wrap: pretty; }
+  .av-text .anum { color: var(--accent-text); white-space: nowrap; }
+  .av-ref { margin: -4px 0 0; font-size: .86rem; letter-spacing: .05em; color: var(--muted); }
+  .av-tr { margin: 0; max-width: 40em; font-size: 1.02rem; line-height: 1.7; opacity: .85; text-wrap: pretty; }
+  .av-tr[lang="ar"] { font-family: var(--font-ar); font-size: 1.15rem; line-height: 1.9; }
+  .av-tr[hidden] { display: none; }
+  .ayah-view .chip[aria-pressed="true"] { color: var(--gold-lo); border-color: var(--gold); }
+  .app.ayah-mode :is(.top .tabs, #dots, #stage, .brand, #meta, .app > .controls, #hint, #next) { display: none !important; }
   .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; margin-top: calc(-1 * clamp(2px, .8vh, 8px)); }
   .pray-pill svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .pray-pill .left { color: var(--muted); }
@@ -600,11 +615,39 @@
       <svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg>
       <span id="fridayPillText">Friday</span>
     </button>
+    <button class="pray-pill" id="ayahPill" type="button" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l2 4.3 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z"/></svg>
+      <span data-i18n="ayahPill">Ayah</span>
+    </button>
     <button class="pray-pill" id="wirdPill" type="button" aria-haspopup="dialog" hidden>
       <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
       <span id="wirdPillText">Wird</span>
     </button>
   </div>
+
+  <section class="ayah-view" id="ayahView" hidden aria-labelledby="avRef">
+    <p class="av-text" id="avText" lang="ar" dir="rtl"></p>
+    <p class="av-ref" id="avRef"></p>
+    <p class="av-tr" id="avTr" hidden></p>
+    <div class="controls">
+      <button class="chip" id="avListen" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span id="avListenL">Listen</span>
+      </button>
+      <button class="chip" id="avTrBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="translation">Translation</span>
+      </button>
+      <button class="chip" id="avBm" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg><span id="avBmL">Bookmark</span>
+      </button>
+      <button class="chip" id="avRead" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg><span data-i18n="avRead">Read the surah</span>
+      </button>
+      <button class="chip" id="avNext" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span data-i18n="avNext">Another ayah</span>
+      </button>
+    </div>
+    <button class="next" id="avTasbih" type="button" data-i18n="avTasbih">Open the tasbih</button>
+  </section>
 
   <nav class="dots" id="dots" aria-label="Choose dhikr" data-i18n-aria="chooseDhikr"></nav>
 
@@ -895,6 +938,13 @@
         <button type="button" data-lang-opt="auto" data-i18n="auto">Auto</button>
         <button type="button" data-lang-opt="en" lang="en">English</button>
         <button type="button" data-lang-opt="ar" lang="ar">العربية</button>
+      </div>
+    </section>
+    <section id="ntSec" hidden>
+      <h3 data-i18n="ntTitle">New tab</h3>
+      <div class="seg" id="ntSeg" role="group" aria-label="New tab" data-i18n-aria="ntTitle">
+        <button type="button" data-nt-opt="ayah" data-i18n="ntAyah">An ayah</button>
+        <button type="button" data-nt-opt="tasbih" data-i18n="ntTasbih">Tasbih</button>
       </div>
     </section>
     <section>
@@ -1245,7 +1295,7 @@
       noLoc: "Choose your location below to see today's prayer times and turn on the azan.",
       location: "Location", notSet: "Not set", useLoc: "Use my location", orCity: "Or choose a city", chooseCity: "Choose a city…",
       calc: "Calculation", method: "Method", asrTime: "Asr time", asrCalc: "Asr calculation", standard: "Standard", hanafi: "Hanafi",
-      azanVoice: "Azan voice", azan: "Azan", playAzan: "Play azan",
+      azanVoice: "Azan voice", azan: "Azan", playAzan: "Play azan", stopAzan: "Stop azan", playingAzan: "Playing the azan", azanChDesc: "Shows at each prayer time while the azan plays, with a button to stop it.",
       qibla: "Qibla", qDeg: "{d}°", qTowards: "From north, towards the {dir}", qDist: "{km} km to the Kaaba",
       qDirs: "north|northeast|east|southeast|south|southwest|west|northwest", qRose: "N|E|S|W",
       qUse: "Use compass", qFacing: "You are facing the Qibla",
@@ -1280,6 +1330,8 @@
       remKahfWhen: "Fridays, an hour after sunrise", remText_kahf: "It's Friday: time for Surat al-Kahf. Tap to read.",
       bookmark: "Bookmark this ayah", bookmarks: "Bookmarks", bmAdded: "Bookmarked {name} · Ayah {v}", bmRemoved: "Bookmark removed: {name} · Ayah {v}",
       bmRemove: "Remove the bookmark on {name} · Ayah {v}", bmUnmark: "Remove this bookmark",
+      avRead: "Read the surah", avBm: "Bookmark", avBmOn: "Bookmarked", avNext: "Another ayah", avTasbih: "Open the tasbih", ayahPill: "Ayah",
+      ntTitle: "New tab", ntAyah: "An ayah", ntTasbih: "Tasbih",
       translation: "Translation", trOff: "Translation off", trOn: "Showing {name}", trLoading: "Loading the translation…", trFail: "The translation could not be loaded. Check your connection.",
       "tr_en.sahih": "English · Saheeh International", "tr_ar.muyassar": "Arabic · Tafsir al-Muyassar",
       trCredit: "Translations: Saheeh International (English) and Tafsir al-Muyassar by the King Fahd Quran Complex (Arabic), from Tanzil (tanzil.net), for non-commercial use.",
@@ -1376,7 +1428,7 @@
       noLoc: "اختر موقعك بالأسفل لتظهر مواقيت اليوم ويعمل الأذان.",
       location: "الموقع", notSet: "غير محدد", useLoc: "استخدم موقعي", orCity: "أو اختر مدينة", chooseCity: "اختر مدينة…",
       calc: "طريقة الحساب", method: "الطريقة", asrTime: "وقت العصر", asrCalc: "حساب وقت العصر", standard: "الجمهور", hanafi: "الحنفي",
-      azanVoice: "صوت الأذان", azan: "الأذان", playAzan: "تشغيل الأذان",
+      azanVoice: "صوت الأذان", azan: "الأذان", playAzan: "تشغيل الأذان", stopAzan: "إيقاف الأذان", playingAzan: "جارٍ تشغيل الأذان", azanChDesc: "يظهر في وقت كل صلاة أثناء الأذان، مع زر لإيقافه.",
       qibla: "القبلة", qDeg: "{d}°", qTowards: "من الشمال، باتجاه {dir}", qDist: "{km} كم إلى الكعبة",
       qDirs: "الشمال|الشمال الشرقي|الشرق|الجنوب الشرقي|الجنوب|الجنوب الغربي|الغرب|الشمال الغربي", qRose: "ش|ق|ج|غ",
       qUse: "استخدم البوصلة", qFacing: "أنت الآن باتجاه القبلة",
@@ -1411,6 +1463,8 @@
       remKahfWhen: "أيام الجمعة، بعد الشروق بساعة", remText_kahf: "اليوم الجمعة: حان وقت سورة الكهف. اضغط للقراءة.",
       bookmark: "ضع علامة على هذه الآية", bookmarks: "العلامات", bmAdded: "وُضعت علامة: {name} · الآية {v}", bmRemoved: "أُزيلت العلامة: {name} · الآية {v}",
       bmRemove: "أزل العلامة عن {name} · الآية {v}", bmUnmark: "أزل هذه العلامة",
+      avRead: "اقرأ السورة", avBm: "علامة", avBmOn: "عليها علامة", avNext: "آية أخرى", avTasbih: "افتح المسبحة", ayahPill: "آية",
+      ntTitle: "الصفحة الجديدة", ntAyah: "آية", ntTasbih: "التسبيح",
       translation: "الترجمة والتفسير", trOff: "أُخفيت الترجمة", trOn: "يُعرض الآن: {name}", trLoading: "جارٍ تحميل الترجمة…", trFail: "تعذّر تحميل الترجمة. تحقّق من الاتصال.",
       "tr_en.sahih": "الإنجليزية · صحيح إنترناشونال", "tr_ar.muyassar": "التفسير الميسّر",
       trCredit: "الترجمة: صحيح إنترناشونال (بالإنجليزية)، والتفسير الميسّر من مجمع الملك فهد لطباعة المصحف الشريف، من موقع تنزيل (tanzil.net)، للاستخدام غير التجاري.",
@@ -1522,6 +1576,7 @@
     sound: saved.sound !== false,
     theme: ["light", "dark"].includes(saved.theme) ? saved.theme : "auto",
     lang: LANGS.includes(saved.lang) ? saved.lang : "auto",
+    newTab: saved.newTab === "tasbih" ? "tasbih" : "ayah",
     targets: obj(saved.targets),
     counts: obj(saved.counts),
     custom: Array.isArray(saved.custom) ? saved.custom.filter((c) => c && typeof c.id === "string") : [],
@@ -1549,6 +1604,12 @@
         evening: { title: tx("col_evening"), text: tx("remText_evening") },
         kahf: { title: tx("kahfTitle"), text: tx("remText_kahf") },
         suhoor: { title: tx("suhoorTitle"), text: tx("remText_suhoor") },
+        azan: {
+          names: LANG === "ar"
+            ? { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء", jumuah: tx("jumuah") }
+            : { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha", jumuah: tx("jumuah") },
+          timeFor: tx("timeFor", { p: "{p}" }), stop: tx("stopAzan"), lang: LANG,
+        },
       } });
       const p = JSON.stringify(m);
       if (p !== extMirror) { extMirror = p; try { chrome.storage.local.set({ prayer: m }); } catch (e) {} }
@@ -1904,7 +1965,7 @@
   stage.addEventListener("click", () => { if (swiped) { swiped = false; return; } count(); });
 
   document.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]") || avMode) return;
     const fwd = LANG === "ar" ? "ArrowLeft" : "ArrowRight", bwd = LANG === "ar" ? "ArrowRight" : "ArrowLeft";
     if (e.key === fwd) { go(1); e.preventDefault(); return; }
     if (e.key === bwd) { go(-1); e.preventDefault(); return; }
@@ -2472,8 +2533,11 @@
   // p: the prayer whose time it is, or null for a preview of the voice
   function playAzan(p, voice = P.voice) {
     if (typeof qPause === "function") qPause();
-    // the Android notification text is still English, so it gets the English name
-    if (AzanNative) { AzanNative.test({ name: p ? p.en : "Azan", sound: voice }).catch(() => toast(tx("azanFail"))); return; }
+    if (AzanNative) {
+      AzanNative.test({ name: p ? pName(p) : tx("azan"), text: p ? tx("timeFor", { p: pName(p) }) : "", sound: voice, labels: azanLabels() })
+        .catch(() => toast(tx("azanFail")));
+      return;
+    }
     if (!azanAudio) { azanAudio = new Audio(); azanAudio.addEventListener("ended", hideBar); }
     azanAudio.src = `audio/azan-${voice}.mp3`;
     azanAudio.currentTime = 0;
@@ -2517,18 +2581,20 @@
         const items = [], now = Date.now();
         if (P.loc) for (let i = 0; i < 30; i++) {
           const d = new Date(); d.setDate(d.getDate() + i);
-          for (const p of timesFor(d)) if (!p.noAzan && P.azan[p.k] && +p.t > now) items.push({ t: +p.t, name: p.en, time: fmtTime(p.t), sound: P.voice });
+          for (const p of timesFor(d)) if (!p.noAzan && P.azan[p.k] && +p.t > now) items.push({ t: +p.t, name: pName(p), text: tx("timeFor", { p: pName(p) }), time: fmtTime(p.t), sound: P.voice });
           for (const r of REMINDERS) {
             const t = remindAt(r, d);
             if (P.remind[r.id] && t && +t > now && !(i === 0 && remindDoneToday(r.id)))
               items.push({ t: +t, kind: "reminder", title: remTitle(r), text: tx("remText_" + r.id), open: r.id });
           }
         }
-        nativeStatus = await AzanNative.schedule({ items });
+        nativeStatus = await AzanNative.schedule({ items, labels: azanLabels() });
       } catch (e) { nativeStatus = null; }
       renderAzanStatus();
     }, 250);
   }
+  // the native azan notification's fixed words, in the app's language
+  const azanLabels = () => ({ stop: tx("stopAzan"), azan: tx("azan"), playing: tx("playingAzan"), channelDesc: tx("azanChDesc") });
   async function refreshNativeStatus() {
     if (!AzanNative) return;
     try { nativeStatus = await AzanNative.status(); } catch (e) { nativeStatus = null; }
@@ -2933,6 +2999,7 @@
   function openSet(id) {
     if (!REMINDERS.some((r) => r.id === id)) return;
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    setAyahMode(false);
     if (id === "kahf") openKahf();
     else if (id === "suhoor") { renderRamadan(); open("ramadanDlg"); }
     else setCol(id, { quiet: true });
@@ -2967,7 +3034,6 @@
     { id: "ar.husary", name: "Mahmoud Khalil Al-Husary", ar: "محمود خليل الحصري", br: 64 },
     // Al-Mushaf Al-Mu'allim (the teaching recitation) is not on cdn.islamic.network; everyayah.com has it ayah by ayah.
     { id: "husary.muallim", name: "Al-Husary · Al-Mu'allim (teaching)", ar: "الحصري · المصحف المعلم", ea: "Husary_Muallim_128kbps" },
-    { id: "ar.alafasy", name: "Mishary Rashid Alafasy", ar: "مشاري راشد العفاسي", br: 64 },
   ];
   const Q_SIZES = [1.4, 1.7, 2, 2.4, 2.85];
   const QS = state.quran;
@@ -3394,7 +3460,7 @@
     else st = tx("tapAyah");
     $("qStatus").textContent = st;
     $("quranPillText").textContent = qCur && qOn ? tx("listening", { name: qTitleOf(qCur.s) }) : tx("quran");
-    renderListen();
+    renderListen(); renderAvPlay();
   }
 
   /* listen to the Quran azkar (Ayat al-Kursi, the three Quls) with the reciter chosen in the Quran */
@@ -3867,6 +3933,87 @@
     renderPill(); checkWebAzan(); checkWebReminders(); scheduleNative(); takeNativeOpen();
   });
 
+  /* ---------- new tab (Chrome extension): an ayah ---------- */
+  // Each new tab shows an ayah chosen at random; the tasbih is one click away. Settings → New tab picks the default.
+  const NEWTAB = EXT && /\/newtab\.html$/.test(location.pathname);
+  var av = null, avMode = false; // var: renderAvPlay runs from renderQPlayer, which can run before this line
+  const AV_QUEUE = "azkar:newtab"; // an "azkar:" queue plays its ayat and stops without a message
+  function pickAyah() {
+    const total = QD.chapters.reduce((n, c) => n + c.v.length, 0);
+    for (let k = 0; k < 60; k++) {
+      let g = Math.floor(Math.random() * total), s = 1;
+      while (g >= chap(s).v.length) { g -= chap(s).v.length; s++; }
+      const v = g + 1, w = wordsIn(s, v);
+      // whole thoughts that fit on a page: not the disjoined letters, not the longest ayat
+      if (w >= 6 && w <= 38 && !(av && av.s === s && av.v === v)) return { s, v };
+    }
+    return { s: 2, v: 255 };
+  }
+  function setAyahMode(on) {
+    on = on && NEWTAB;
+    avMode = on;
+    document.querySelector("main.app").classList.toggle("ayah-mode", on);
+    $("ayahView").hidden = !on;
+    $("ayahPill").hidden = !NEWTAB || on;
+    if (!on) return;
+    if (av) { renderAv(); return; }
+    loadQuran().then(() => { if (!av) av = pickAyah(); renderAv(); }).catch(() => { setAyahMode(false); toast(tx("quranFail")); });
+  }
+  function renderAv() {
+    if (!avMode || !av || !QD) return;
+    const { s, v } = av, t = $("avText");
+    t.textContent = verseText(s, v) + " ";
+    const num = document.createElement("span"); num.className = "anum"; num.textContent = "۝" + arNum(v);
+    t.append(num);
+    t.classList.toggle("long", wordsIn(s, v) > 22);
+    $("avRef").textContent = tx("nameAyah", { name: sName(s), v: fmtN(v) });
+    const id = QS.tr, tr = id && TR[id], box = $("avTr");
+    $("avTrBtn").setAttribute("aria-pressed", String(!!id));
+    if (id && !tr) loadTr(id).then(renderAv).catch(() => { QS.tr = ""; save(); renderAv(); toast(tx("trFail")); });
+    box.hidden = !tr;
+    if (tr) { box.lang = tr.lang; box.dir = tr.lang === "ar" ? "rtl" : "ltr"; box.textContent = tr.s[s - 1][v - 1]; }
+    const bm = bmIndex(s, v) >= 0;
+    $("avBm").setAttribute("aria-pressed", String(bm)); $("avBmL").textContent = tx(bm ? "avBmOn" : "avBm");
+    $("avBm").title = tx(bm ? "bmUnmark" : "bookmark");
+    renderAvPlay();
+  }
+  function renderAvPlay() {
+    const on = !!(av && qOn && qQueue && qQueue.id === AV_QUEUE && qCur && qCur.s === av.s && qCur.v === av.v);
+    $("avListen").setAttribute("aria-pressed", String(on));
+    $("avListenL").textContent = tx(on ? "stop" : "listen");
+  }
+  $("avListen").addEventListener("click", () => {
+    if (!av) return;
+    if ($("avListen").getAttribute("aria-pressed") === "true") return qStopAll();
+    qPlayFrom({ s: av.s, v: av.v }, { id: AV_QUEUE, list: [{ s: av.s, v: av.v }], i: 0 });
+  });
+  // translation: off → the one in the interface language → off (the same setting as in the Quran reader)
+  $("avTrBtn").addEventListener("click", () => {
+    QS.tr = QS.tr ? "" : LANG === "ar" ? "ar.muyassar" : "en.sahih"; save();
+    if (QS.tr && !TR[QS.tr]) toast(tx("trLoading"));
+    renderAv();
+  });
+  $("avBm").addEventListener("click", () => { if (av) { toggleBm(av.s, av.v); renderAv(); } });
+  $("avRead").addEventListener("click", async () => {
+    if (!av) return;
+    open("quranDlg");
+    try { await loadQuran(); } catch (e) { $("quranDlg").close(); toast(tx("quranFail")); return; }
+    openSurah(av.s, av.v, { select: true });
+  });
+  $("avNext").addEventListener("click", () => {
+    if (!QD) return;
+    if ($("avListen").getAttribute("aria-pressed") === "true") qStopAll();
+    av = pickAyah(); renderAv();
+  });
+  $("avTasbih").addEventListener("click", () => { setAyahMode(false); $("stage").focus(); });
+  $("ayahPill").addEventListener("click", () => setAyahMode(true));
+  const renderNtSeg = () => document.querySelectorAll("[data-nt-opt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ntOpt === (state.newTab || "ayah"))));
+  document.querySelectorAll("[data-nt-opt]").forEach((b) => b.addEventListener("click", () => {
+    state.newTab = b.dataset.ntOpt; save(); renderNtSeg();
+  }));
+  $("ntSec").hidden = !NEWTAB;
+  renderNtSeg();
+
   /* ---------- language switch ---------- */
   function applyLang() {
     LANG = state.lang === "en" || state.lang === "ar" ? state.lang : /^ar\b/i.test(navigator.language || "") ? "ar" : "en";
@@ -3881,6 +4028,7 @@
     document.querySelectorAll("[data-lang-opt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.langOpt === state.lang)));
     if (!armed) $("resetLabel").textContent = tx("reset");
     fillPickers(); fillReciters(); renderQPlayer(); // the player also writes the Quran pill's label
+    renderAv();
   }
   document.querySelectorAll("[data-lang-opt]").forEach((b) => b.addEventListener("click", () => {
     if (state.lang === b.dataset.langOpt) return;
@@ -3908,6 +4056,8 @@
   checkWebAzan();
   checkWebReminders();
   scheduleNative();
+  if (NEWTAB && (state.newTab || "ayah") === "ayah" && !location.hash) setAyahMode(true);
+  else $("ayahPill").hidden = !NEWTAB;
   openFromHash();
   takeNativeOpen();
 })();

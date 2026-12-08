@@ -99,7 +99,15 @@ async function showReminder(r) {
   });
 }
 
-const fmtTime = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// The popup mirrors the azan words in the app's language as prayer.msg.azan; English is the fallback.
+const azanMsg = (P) => (P && P.msg && P.msg.azan) || {};
+const isAr = (P) => azanMsg(P).lang === "ar";
+const fmtTime = (d, P) => d.toLocaleTimeString(isAr(P) ? "ar-EG" : [], { hour: "numeric", minute: "2-digit" });
+function prayerName(P, n) {
+  const names = azanMsg(P).names || {};
+  const key = n.k === "dhuhr" && new Date(n.t).getDay() === 5 && names.jumuah ? "jumuah" : n.k;
+  return names[key] || n.name;
+}
 
 async function refresh(afterMs = Date.now()) {
   await chrome.alarms.clear("azan");
@@ -113,7 +121,7 @@ async function refresh(afterMs = Date.now()) {
   const na = nextPrayer(P, new Date(afterMs), true);
   if (na) {
     await chrome.alarms.create("azan", { when: +na.t });
-    await chrome.storage.local.set({ nextAzan: { t: +na.t, name: na.name, voice: VOICES.includes(P.voice) ? P.voice : "egypt" } });
+    await chrome.storage.local.set({ nextAzan: { t: +na.t, k: na.k, name: prayerName(P, na), voice: VOICES.includes(P.voice) ? P.voice : "egypt" } });
   } else {
     await chrome.storage.local.remove("nextAzan");
   }
@@ -131,7 +139,10 @@ async function badge(P) {
   if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: "#FFFFFF" });
   await chrome.action.setBadgeText({ text: h ? `${h}h` : `${mins}m` });
   const left = h ? `${h}h ${String(m).padStart(2, "0")}m` : `${mins}m`;
-  await chrome.action.setTitle({ title: `Misbaha · ${np.name} ${fmtTime(np.t)} · in ${left}` });
+  const title = isAr(P)
+    ? `مسبحة · ${prayerName(P, np)} ${fmtTime(np.t, P)} · بعد ${h ? `${h.toLocaleString("ar-EG")} س ${m.toLocaleString("ar-EG")} د` : `${mins.toLocaleString("ar-EG")} د`}`
+    : `Misbaha · ${prayerName(P, np)} ${fmtTime(np.t, P)} · in ${left}`;
+  await chrome.action.setTitle({ title });
 }
 
 // One hidden offscreen page plays all audio: the azan and the Quran recitation.
@@ -150,12 +161,13 @@ async function ensureOffscreen() {
 const toOffscreen = (m) => chrome.runtime.sendMessage({ ...m, target: "offscreen" }).catch(() => {});
 
 async function playAzan(n) {
+  const a = azanMsg(await settings());
   chrome.notifications.create("azan", {
     type: "basic",
     iconUrl: "icons/icon-192.png",
     title: n.name,
-    message: `It's time for ${n.name} prayer.`,
-    buttons: [{ title: "Stop azan" }],
+    message: a.timeFor ? a.timeFor.replace("{p}", n.name) : `It's time for ${n.name} prayer.`,
+    buttons: [{ title: a.stop || "Stop azan" }],
     priority: 2,
   });
   await ensureOffscreen();

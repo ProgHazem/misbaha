@@ -19,7 +19,7 @@ Package: `dist/misbaha-extension.zip` (run `npm run build:extension` first).
 Misbaha is a calm companion for daily worship, right in Chrome.
 
 NEW TAB
-Every new tab opens Misbaha: a tasbih with pearl beads, the next prayer time, and the Quran one click away.
+Every new tab opens with an ayah of the Quran, a different one each time. Listen to it, show its translation or tafsir, bookmark it, or read the whole surah. The tasbih and the next prayer time are one click away, or make the tasbih your new tab in Settings.
 
 TASBIH AND AZKAR
 • Tap the beads to count. Pearls slide around the ring toward your target: 33, 34, 100 or your own number.
@@ -40,7 +40,8 @@ PRAYER TIMES AND THE AZAN
 
 THE QURAN
 • The full Uthmani text of all 114 surahs (Tanzil), readable offline.
-• Listen to Abdul-Basit, Minshawi, Husary or Alafasy. Each ayah is highlighted as it is recited, and listening continues when Misbaha is closed.
+• A new ayah on every new tab.
+• Listen to Abdul-Basit, Minshawi or Husary, or the Al-Husary teaching recitation. Each ayah is highlighted as it is recited, and listening continues when Misbaha is closed.
 • Search surahs, continue where you left off, bookmark ayahs, and choose the text size.
 • Show a translation under each ayah: Saheeh International (English) or Tafsir al-Muyassar (Arabic).
 
@@ -78,7 +79,7 @@ Misbaha helps Muslims with daily worship: counting tasbih and azkar, knowing pra
 | offscreen | Plays the azan and the Quran recitation audio while the popup and new tab are closed; the background service worker cannot play audio itself. |
 | storage | Keeps the user's prayer settings (location, calculation method, azan voice) so the background worker can schedule the azan, and remembers which ayah is playing. |
 | geolocation | Only when the user taps "Use my location": calculates prayer times for where they are. The location is never sent anywhere. |
-| New tab override | Misbaha's main page replaces the new tab page so the tasbih, next prayer time and Quran are always one tab away. |
+| New tab override | Misbaha's main page replaces the new tab page: an ayah of the Quran (or the tasbih, as the user chooses), with the next prayer time, always one tab away. |
 
 **Remote code:** No, I am not using remote code. (All scripts are in the package. Only Quran recitation audio is streamed, from cdn.islamic.network and everyayah.com.)
 

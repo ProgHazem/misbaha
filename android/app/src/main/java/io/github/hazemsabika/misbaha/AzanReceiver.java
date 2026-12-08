@@ -27,7 +27,8 @@ public class AzanReceiver extends BroadcastReceiver {
             AzanService.start(context,
                     intent.getStringExtra(AzanScheduler.EXTRA_NAME),
                     intent.getStringExtra(AzanScheduler.EXTRA_TIME),
-                    intent.getStringExtra(AzanScheduler.EXTRA_SOUND));
+                    intent.getStringExtra(AzanScheduler.EXTRA_SOUND),
+                    intent.getStringExtra(AzanScheduler.EXTRA_TEXT));
         }
         AzanScheduler.scheduleNext(context, Math.max(now, at));
     }

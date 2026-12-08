@@ -77,10 +77,10 @@ public class AzanPlugin extends Plugin {
                 c.put("name", o.optString("name", "Prayer"));
                 c.put("time", o.optString("time", ""));
                 c.put("sound", o.optString("sound", ""));
+                c.put("text", o.optString("text", "")); // translated: "It's time for Asr" or the reminder text
                 if ("reminder".equals(o.optString("kind"))) {
                     c.put("kind", "reminder");
                     c.put("title", o.optString("title", "Misbaha"));
-                    c.put("text", o.optString("text", ""));
                     c.put("open", o.optString("open", ""));
                 }
                 clean.put(c);
@@ -90,6 +90,7 @@ public class AzanPlugin extends Plugin {
             return;
         }
         Context ctx = getContext();
+        saveLabels(call);
         AzanScheduler.save(ctx, clean);
         AzanScheduler.scheduleNext(ctx, System.currentTimeMillis());
         call.resolve(status());
@@ -137,6 +138,12 @@ public class AzanPlugin extends Plugin {
         }
     }
 
+    /** labels: the azan notification's fixed words in the app's language ({ stop, azan, playing, channelDesc }). */
+    private void saveLabels(PluginCall call) {
+        JSObject labels = call.getObject("labels");
+        if (labels != null) AzanScheduler.saveLabels(getContext(), labels);
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         call.resolve(status());
@@ -144,7 +151,8 @@ public class AzanPlugin extends Plugin {
 
     @PluginMethod
     public void test(PluginCall call) {
-        AzanService.start(getContext(), call.getString("name", "Azan"), "", call.getString("sound", ""));
+        saveLabels(call);
+        AzanService.start(getContext(), call.getString("name", "Azan"), "", call.getString("sound", ""), call.getString("text", ""));
         call.resolve();
     }
 

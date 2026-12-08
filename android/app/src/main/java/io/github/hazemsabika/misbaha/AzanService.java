@@ -35,10 +35,12 @@ public class AzanService extends Service {
     private String name = "Azan";
     private String time = "";
     private String sound = "";
+    private String text = ""; // translated "It's time for Asr", from the app
 
-    static void start(Context c, String name, String time, String sound) {
+    static void start(Context c, String name, String time, String sound, String text) {
         Intent i = new Intent(c, AzanService.class).setAction(ACTION_PLAY)
                 .putExtra(AzanScheduler.EXTRA_NAME, name)
+                .putExtra(AzanScheduler.EXTRA_TEXT, text)
                 .putExtra(AzanScheduler.EXTRA_TIME, time)
                 .putExtra(AzanScheduler.EXTRA_SOUND, sound);
         ContextCompat.startForegroundService(c, i);
@@ -67,6 +69,7 @@ public class AzanService extends Service {
             name = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_NAME), "Azan");
             time = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_TIME), "");
             sound = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_SOUND), "egypt");
+            text = orDefault(intent.getStringExtra(AzanScheduler.EXTRA_TEXT), "");
             ensureChannel();
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -146,9 +149,10 @@ public class AzanService extends Service {
     private void ensureChannel() {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Azan", NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("Shows at each prayer time while the azan plays, with a button to stop it.");
+        if (nm == null) return;
+        // creating an existing channel again only updates its name and description (the language may have changed)
+        NotificationChannel ch = new NotificationChannel(CHANNEL, AzanScheduler.label(this, "azan", "Azan"), NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(AzanScheduler.label(this, "channelDesc", "Shows at each prayer time while the azan plays, with a button to stop it."));
         ch.setSound(null, null); // the service plays the azan itself
         ch.enableVibration(false);
         nm.createNotificationChannel(ch);
@@ -160,15 +164,16 @@ public class AzanService extends Service {
         PendingIntent openPi = PendingIntent.getActivity(this, 1, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String text;
-        if (time.isEmpty()) text = "Playing the azan";
-        else text = playing ? "It's time for " + name + " · " + time : name + " · " + time;
+        // a preview from the app has no time: name is "Azan" or the prayer, text says what is playing
+        String body;
+        if (time.isEmpty()) body = text.isEmpty() ? AzanScheduler.label(this, "playing", "Playing the azan") : text;
+        else body = (playing ? (text.isEmpty() ? "It's time for " + name : text) : name) + " · " + time;
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_azan)
                 .setColor(0xFFB08A55)
-                .setContentTitle(time.isEmpty() ? "Azan" : name)
-                .setContentText(text)
+                .setContentTitle(name)
+                .setContentText(body)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -178,7 +183,7 @@ public class AzanService extends Service {
             PendingIntent stopPi = PendingIntent.getService(this, 2,
                     new Intent(this, AzanService.class).setAction(ACTION_STOP),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            b.setOngoing(true).addAction(0, "Stop azan", stopPi).setDeleteIntent(stopPi);
+            b.setOngoing(true).addAction(0, AzanScheduler.label(this, "stop", "Stop azan"), stopPi).setDeleteIntent(stopPi);
         } else {
             b.setOngoing(false).setAutoCancel(true);
         }
