@@ -74,7 +74,7 @@ Misbaha helps Muslims with daily worship: counting tasbih and azkar, knowing pra
 | Permission | Justification |
 | --- | --- |
 | alarms | Plays the azan at each prayer time and updates the next-prayer countdown on the toolbar icon every minute. |
-| notifications | Shows "It's time for … prayer" when the azan plays, with a button to stop it. |
+| notifications | Shows "It's time for … prayer" when the azan plays, with a button to stop it, and the reminders the user turns on: morning and evening azkar, Surat al-Kahf on Fridays, and suhoor in Ramadan. Clicking a reminder opens that page in Misbaha. |
 | offscreen | Plays the azan and the Quran recitation audio while the popup and new tab are closed; the background service worker cannot play audio itself. |
 | storage | Keeps the user's prayer settings (location, calculation method, azan voice) so the background worker can schedule the azan, and remembers which ayah is playing. |
 | geolocation | Only when the user taps "Use my location": calculates prayer times for where they are. The location is never sent anywhere. |
