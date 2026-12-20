@@ -41,7 +41,8 @@ PRAYER TIMES AND THE AZAN
 THE QURAN
 • The full Uthmani text of all 114 surahs (Tanzil), readable offline.
 • A new ayah on every new tab.
-• Listen to Abdul-Basit, Minshawi or Husary, or the Al-Husary teaching recitation. Each ayah is highlighted as it is recited, and listening continues when Misbaha is closed.
+• Listen to Abdul-Basit, Minshawi, Husary, Yasser Al-Dosari or Badr Al-Turki, or the Al-Husary teaching recitation. Each ayah is highlighted as it is recited, and listening continues when Misbaha is closed.
+• Repeat an ayah, a range of ayahs or a whole surah as many times as you like, to help you memorise.
 • Search surahs, continue where you left off, bookmark ayahs, and choose the text size.
 • Show a translation under each ayah: Saheeh International (English) or Tafsir al-Muyassar (Arabic).
 
@@ -56,7 +57,7 @@ Also available as a website (proghazem.github.io/misbaha) and an Android app.
 | Field | File |
 | --- | --- |
 | Store icon (128×128) | `icon-128.png` |
-| Screenshots (1280×800), in this order | `screenshot-1-new-tab.png`, `screenshot-2-prayer-times.png`, `screenshot-3-azan.png`, `screenshot-4-quran.png`, `screenshot-5-popup.png` |
+| Screenshots (1280×800), in this order | `screenshot-1-ayah-tab.png`, `screenshot-2-prayer-times.png`, `screenshot-3-azan.png`, `screenshot-4-quran.png`, `screenshot-5-popup.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png` |
 
 **Official URL / Homepage:** https://proghazem.github.io/misbaha/
@@ -81,7 +82,7 @@ Misbaha helps Muslims with daily worship: counting tasbih and azkar, knowing pra
 | geolocation | Only when the user taps "Use my location": calculates prayer times for where they are. The location is never sent anywhere. |
 | New tab override | Misbaha's main page replaces the new tab page: an ayah of the Quran (or the tasbih, as the user chooses), with the next prayer time, always one tab away. |
 
-**Remote code:** No, I am not using remote code. (All scripts are in the package. Only Quran recitation audio is streamed, from cdn.islamic.network and everyayah.com.)
+**Remote code:** No, I am not using remote code. (All scripts are in the package. Only Quran recitation audio is streamed, from cdn.islamic.network, everyayah.com and mp3quran.net.)
 
 **Data usage:**
 - Tick **Location** (used on the device to calculate prayer times; never transmitted).

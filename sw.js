@@ -1,5 +1,5 @@
 // Bump VERSION whenever any file changes so installed apps pick up the update.
-const VERSION = "misbaha-v19";
+const VERSION = "misbaha-v20";
 const FILES = [
   "./",
   "index.html",
@@ -7,6 +7,8 @@ const FILES = [
   "vendor/adhan.min.js",
   "vendor/capacitor.js",
   "quran/quran.json",
+  "quran/player.js",
+  "quran/timings-badr.json",
   "fonts/amiri-quran-arabic.woff2",
   "audio/azan-egypt.mp3",
   "audio/azan-makkah.mp3",

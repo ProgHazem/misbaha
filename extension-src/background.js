@@ -182,7 +182,7 @@ async function stopAzan() {
 // Quran commands come from the popup; the offscreen page reports what is playing.
 async function quranCommand(m) {
   const has = await chrome.offscreen.hasDocument();
-  if (!has && (m.cmd === "pause" || m.cmd === "stop")) {
+  if (!has && (m.cmd === "pause" || m.cmd === "stop" || m.cmd === "repeat")) {
     if (m.cmd === "stop") await chrome.storage.session.remove("quranNow");
     return;
   }
@@ -191,7 +191,7 @@ async function quranCommand(m) {
 }
 async function quranState(m) {
   if (m.stopped) await chrome.storage.session.remove("quranNow");
-  else await chrome.storage.session.set({ quranNow: { s: m.s, v: m.v, playing: m.playing, title: m.title, reciter: m.reciter, queue: m.queue } });
+  else await chrome.storage.session.set({ quranNow: { s: m.s, v: m.v, playing: m.playing, title: m.title, reciter: m.reciter, queue: m.queue, k: m.k } });
 }
 
 chrome.alarms.onAlarm.addListener(async (a) => {

@@ -542,6 +542,18 @@
   .q-play svg { width: 18px; height: 18px; fill: currentColor; }
   .q-play:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
+  .q-rep { position: relative; flex: none; }
+  .q-rep[aria-pressed="true"] { color: var(--accent-text); border-color: var(--gold); }
+  .q-rep b {
+    position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
+    display: grid; place-items: center; background: var(--gold); color: #fff; font: 500 .68rem/1 var(--font-ui);
+  }
+  .q-rep[hidden], .q-rep b[hidden] { display: none; }
+  #repDlg .seg { display: flex; }
+  #repDlg .seg button { flex: 1; padding: 0 8px; }
+  .rep-range { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rep-range[hidden], #repTimesSec[hidden] { display: none; }
+
   .azan-bar {
     position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
     bottom: max(18px, env(safe-area-inset-bottom, 0px));
@@ -1063,6 +1075,31 @@
 </dialog>
 
 <!-- Quran -->
+<!-- Repeat in the Quran reader; before quranDlg so Android's back button closes it first -->
+<dialog id="repDlg" aria-labelledby="repTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="repTitle" data-i18n="repeat">Repeat</h2>
+      <button class="icon" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="seg" id="repSeg" role="group" aria-labelledby="repTitle">
+      <button type="button" data-rep="off" data-i18n="repOff">Off</button>
+      <button type="button" data-rep="ayah" data-i18n="repAyah">Ayah</button>
+      <button type="button" data-rep="range" data-i18n="repRange">Range</button>
+      <button type="button" data-rep="surah" data-i18n="repSurah">Surah</button>
+    </div>
+    <div class="rep-range" id="repRangeSec" hidden>
+      <label class="field"><span data-i18n="repFrom">From ayah</span><select id="repA"></select></label>
+      <label class="field"><span data-i18n="repTo">To ayah</span><select id="repB"></select></label>
+    </div>
+    <section id="repTimesSec" hidden>
+      <h3 data-i18n="repTimes">How many times</h3>
+      <div class="seg" id="repTimes" role="group" aria-label="How many times" data-i18n-aria="repTimes"></div>
+    </section>
+    <p class="note" id="repNote"></p>
+  </div>
+</dialog>
+
 <dialog id="quranDlg" class="full" aria-labelledby="qTitle">
   <div class="q-wrap">
     <header class="q-head">
@@ -1101,7 +1138,7 @@
         <ul class="surahs" id="qSurahs"></ul>
         <p class="q-empty" id="qNone" hidden data-i18n="noSurah">No surah matches that search.</p>
         <details class="q-credit">
-          <summary data-i18n="quranCredit">Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim from everyayah.com) and need an internet connection.</summary>
+          <summary data-i18n="quranCredit">Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim and Yasser Al-Dosari from everyayah.com, Badr Al-Turki from mp3quran.net) and need an internet connection.</summary>
           <p id="qNotice"></p>
           <p data-i18n="trCredit">Translations: Saheeh International (English) and Tafsir al-Muyassar by the King Fahd Quran Complex (Arabic), from Tanzil (tanzil.net), for non-commercial use.</p>
         </details>
@@ -1115,6 +1152,9 @@
         <select id="qReciter" aria-label="Reciter" data-i18n-aria="reciter"></select>
         <span class="q-status" id="qStatus">Tap an ayah to start from it</span>
       </div>
+      <button class="icon q-rep" id="qRep" type="button" aria-haspopup="dialog" aria-pressed="false" aria-label="Repeat" title="Repeat">
+        <svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg><b id="qRepN" hidden></b>
+      </button>
       <button class="q-play" id="qPlay" type="button" aria-label="Play recitation">
         <svg viewBox="0 0 24 24"><path id="qPlayIcon" d="M8 5l12 7-12 7z"/></svg>
       </button>
@@ -1124,6 +1164,7 @@
 
 <script src="vendor/adhan.min.js"></script>
 <script src="vendor/capacitor.js"></script>
+<script src="quran/player.js"></script>
 <script>
 (() => {
   /* ---------- content ---------- */
@@ -1365,7 +1406,12 @@
       closeQuran: "Close Quran", back: "Back", quranSub: "The Noble Quran · 114 surahs", textSize: "Text size", textSizeN: "Text size {i} of {n}",
       dailyWird: "Daily Wird", wirdTagline: "Memorise the Quran, a little every day", continueReading: "Continue reading",
       searchLabel: "Search by name or number", searchPh: "Al-Kahf, Yasin, 36, الملك", noSurah: "No surah matches that search.",
-      quranCredit: "Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim from everyayah.com) and need an internet connection.",
+      quranCredit: "Quran text from Tanzil Project (tanzil.net). Recitations stream from cdn.islamic.network (Al-Husary Al-Mu'allim and Yasser Al-Dosari from everyayah.com, Badr Al-Turki from mp3quran.net) and need an internet connection.",
+      repeat: "Repeat", repOff: "Off", repAyah: "Ayah", repRange: "Range", repSurah: "Surah", repFrom: "From ayah", repTo: "To ayah", repTimes: "How many times",
+      repNote_off: "The recitation plays on through the Quran.", repNote_ayah: "Each ayah is recited {n} times, then the next one.", repNote_ayah0: "The same ayah is recited until you stop it.",
+      repNote_range: "Ayahs {a} to {b} are recited {n} times.", repNote_range0: "Ayahs {a} to {b} are recited until you stop.",
+      repNote_surah: "The surah is recited {n} times.", repNote_surah0: "The surah is recited until you stop.",
+      repOf: "{k} of {n}", repK: "time {k}", repForever: "Without end",
       reciter: "Reciter", tapAyah: "Tap an ayah to start from it", playRec: "Play recitation", pauseRec: "Pause recitation",
       meccan: "Meccan", medinan: "Medinan", ayahs: ({ n }) => plEn(n, "ayah", "ayahs"),
       nameAyah: "{name} · Ayah {v}", prevName: "Previous · {name}", nextSurah: "Next · {name}",
@@ -1497,7 +1543,12 @@
       closeQuran: "إغلاق المصحف", back: "رجوع", quranSub: "١١٤ سورة", textSize: "حجم الخط", textSizeN: "حجم الخط {i} من {n}",
       dailyWird: "الورد اليومي", wirdTagline: "احفظ القرآن، قليلًا كل يوم", continueReading: "تابع القراءة",
       searchLabel: "ابحث بالاسم أو الرقم", searchPh: "الكهف، يس، ٣٦", noSurah: "لا توجد سورة تطابق البحث.",
-      quranCredit: "نص القرآن من مشروع تنزيل (tanzil.net). التلاوات تُبث من cdn.islamic.network (والحصري المعلم من everyayah.com) وتحتاج إلى اتصال بالإنترنت.",
+      quranCredit: "نص القرآن من مشروع تنزيل (tanzil.net). التلاوات تُبث من cdn.islamic.network (والحصري المعلم وياسر الدوسري من everyayah.com، وبدر التركي من mp3quran.net) وتحتاج إلى اتصال بالإنترنت.",
+      repeat: "التكرار", repOff: "بدون", repAyah: "آية", repRange: "مقطع", repSurah: "السورة", repFrom: "من الآية", repTo: "إلى الآية", repTimes: "عدد المرات",
+      repNote_off: "تستمر التلاوة دون تكرار.", repNote_ayah: "عدد مرات تلاوة كل آية قبل الانتقال إلى التالية: {n}.", repNote_ayah0: "تتكرر الآية نفسها حتى توقفها.",
+      repNote_range: "من الآية {a} إلى الآية {b}، عدد المرات: {n}.", repNote_range0: "يتكرر المقطع من الآية {a} إلى الآية {b} حتى توقفه.",
+      repNote_surah: "عدد مرات تلاوة السورة: {n}.", repNote_surah0: "تتكرر السورة حتى توقفها.",
+      repOf: "{k} من {n}", repK: "المرة {k}", repForever: "بلا نهاية",
       reciter: "القارئ", tapAyah: "اضغط على آية لتبدأ منها", playRec: "تشغيل التلاوة", pauseRec: "إيقاف التلاوة مؤقتًا",
       meccan: "مكية", medinan: "مدنية", ayahs: ({ n }) => plAr(n, "آية واحدة", "آيتان", "آيات", "آية"),
       nameAyah: "{name} · الآية {v}", prevName: "السابقة · {name}", nextSurah: "التالية · {name}",
@@ -3034,12 +3085,22 @@
     { id: "ar.husary", name: "Mahmoud Khalil Al-Husary", ar: "محمود خليل الحصري", br: 64 },
     // Al-Mushaf Al-Mu'allim (the teaching recitation) is not on cdn.islamic.network; everyayah.com has it ayah by ayah.
     { id: "husary.muallim", name: "Al-Husary · Al-Mu'allim (teaching)", ar: "الحصري · المصحف المعلم", ea: "Husary_Muallim_128kbps" },
+    { id: "yasser.dosari", name: "Yasser Al-Dosari", ar: "ياسر الدوسري", ea: "Yasser_Ad-Dussary_128kbps" },
   ];
   const Q_SIZES = [1.4, 1.7, 2, 2.4, 2.85];
+  // Whole-surah recordings, played ayah by ayah with the times in quran/timings-badr.json (see quran/player.js).
+  // Kept out of the list above because the TV app copies that list and can only play one file per ayah.
+  RECITERS.push({ id: "badr.turki", name: "Badr Al-Turki", ar: "بدر التركي", mq: "badr-turki/r1" });
   const QS = state.quran;
   if (!RECITERS.some((r) => r.id === QS.reciter)) QS.reciter = RECITERS[0].id;
   if (!(Number.isInteger(QS.size) && QS.size >= 0 && QS.size < Q_SIZES.length)) QS.size = 1;
   if (!(QS.last && Number.isInteger(QS.last.s) && Number.isInteger(QS.last.v))) QS.last = null;
+  // Repeat: see AyahPlayer.step in quran/player.js
+  const REP_TIMES = [2, 3, 5, 10, 0];
+  QS.rep = Object.assign({ mode: "off", n: 3, s: 0, a: 1, b: 1 }, obj(QS.rep));
+  if (!["off", "ayah", "range", "surah"].includes(QS.rep.mode)) QS.rep.mode = "off";
+  if (!REP_TIMES.includes(QS.rep.n)) QS.rep.n = 3;
+  if (QS.rep.mode === "range" && !(Number.isInteger(QS.rep.s) && Number.isInteger(QS.rep.a) && Number.isInteger(QS.rep.b) && QS.rep.a >= 1 && QS.rep.b >= QS.rep.a)) QS.rep.mode = "off";
   // Bookmarks: [{ s, v, t }], newest first
   QS.bm = (Array.isArray(QS.bm) ? QS.bm : []).filter((b, i, a) => b && Number.isInteger(b.s) && b.s >= 1 && b.s <= 114 && Number.isInteger(b.v) && b.v >= 1
     && a.findIndex((x) => x && x.s === b.s && x.v === b.v) === i);
@@ -3075,7 +3136,7 @@
           let g = 1;
           d.chapters.forEach((c) => { qStart[c.n] = g; g += c.v.length; });
           $("qNotice").textContent = d.notice;
-          return d;
+          return AyahPlayer.loadTimings().catch(() => {}).then(() => d); // without them only Badr Al-Turki can't play
         })
         .catch((e) => { qLoading = null; throw e; });
     }
@@ -3348,7 +3409,18 @@
   const qStartOf = (s) => ({ s, v: hasBism(s) ? 0 : 1 });
   const qNextOf = (p) => (p.v < chap(p.s).v.length ? { s: p.s, v: p.v + 1 } : p.s < 114 ? qStartOf(p.s + 1) : null);
 
-  const qPeek = () => (qQueue ? qQueue.list[qQueue.i + 1] || null : qNextOf(qCur));
+  let qK = 0; // repetitions finished (repeat mode)
+  // what comes after the current ayah: { p, k }, or null at the end
+  const qPeek = () => {
+    if (qQueue) { const p = qQueue.list[qQueue.i + 1]; return p ? { p, k: 0 } : null; }
+    return AyahPlayer.step(qCur, QS.rep, qK, chap(qCur.s).v.length, qNextOf(qCur));
+  };
+  const ayahAudio = (p) => {
+    const r = reciter();
+    if (!r.mq) return new Audio(ayahUrl(p));
+    try { return AyahPlayer.surahClip(r.mq, p); }
+    catch (e) { return Object.assign(new Audio(), { play: () => Promise.reject(e) }); } // the times didn't load
+  };
 
   // Chrome extension: the recitation plays in the extension's hidden audio page, so it keeps going
   // after the popup closes. The popup sends commands and follows the "quran-state" messages it sends back.
@@ -3356,13 +3428,13 @@
   const qTitleOf = (s) => (QD ? sName(s) : qNowTitle || tx("quran"));
   const extQuran = (cmd, p) => {
     const r = reciter(), m = { type: "quran", cmd };
-    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, ea: r.ea || null, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => sName(c.n)), queue: qQueue });
+    if (p) Object.assign(m, { s: p.s, v: p.v, reciter: r.id, br: r.br, ea: r.ea || null, mq: r.mq || null, rep: QS.rep, counts: QD.chapters.map((c) => c.v.length), titles: QD.chapters.map((c) => sName(c.n)), queue: qQueue });
     try { chrome.runtime.sendMessage(m).catch(() => {}); } catch (e) {}
   };
 
   function qPlayFrom(p, queue = null) {
     if (azanAudio && !azanAudio.paused) stopAzan();
-    qQueue = queue;
+    qQueue = queue; qK = 0;
     if (EXT) {
       qCur = p; qOn = true;
       extQuran("play", p);
@@ -3375,8 +3447,9 @@
     playCur();
   }
   function playCur() {
+    if (reciter().mq && qCur.v === 0 && !AyahPlayer.hasOwnBism(qCur.s)) qCur = { s: qCur.s, v: 1 };
     const key = qKey(qCur);
-    const a = qpre && qpre.dataset.key === key ? qpre : new Audio(ayahUrl(qCur));
+    const a = qpre && qpre.dataset.key === key ? qpre : ayahAudio(qCur);
     qpre = null; qa = a;
     a.onended = () => {
       if (a !== qa) return;
@@ -3386,8 +3459,8 @@
         qStopAll(); if (done) toast(done); return;
       }
       if (qQueue) qQueue.i++;
-      qCur = n;
-      if (!qQueue && $("quranDlg").open && qMode === "read" && qSurah !== n.s) openSurah(n.s, 1);
+      qCur = n.p; qK = n.k;
+      if (!qQueue && $("quranDlg").open && qMode === "read" && qSurah !== qCur.s) openSurah(qCur.s, 1);
       playCur();
     };
     a.onerror = () => {
@@ -3397,10 +3470,11 @@
     };
     a.play().catch((e) => {
       if (a !== qa || e.name === "AbortError") return;
+      if (reciter().mq && e.name !== "NotAllowedError") toast(tx("recFail"));
       qOn = false; renderQPlayer(); qNative();
     });
     const n = qPeek();
-    if (n) { qpre = new Audio(ayahUrl(n)); qpre.preload = "auto"; qpre.dataset.key = qKey(n); }
+    if (n && !reciter().mq) { qpre = new Audio(ayahUrl(n.p)); qpre.preload = "auto"; qpre.dataset.key = qKey(n.p); }
     if (qCur.v > 0 && !qQueue) setLast(qCur.s, qCur.v);
     markPlaying(true); renderQPlayer(); qMedia(); qNative();
   }
@@ -3454,14 +3528,66 @@
     $("qPlayIcon").setAttribute("d", qOn ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l12 7-12 7z");
     $("qPlay").setAttribute("aria-label", tx(qOn ? "pauseRec" : "playRec"));
     let st;
-    if (qCur) st = `${tx(qOn ? "playing" : "paused")} · ${qTitleOf(qCur.s)} · ${ayahLabel(qCur.v)}`;
+    if (qCur) st = `${tx(qOn ? "playing" : "paused")} · ${qTitleOf(qCur.s)} · ${ayahLabel(qCur.v)}${repProgress()}`;
     else if (qMode === "practice") st = W.rep > 1 ? tx("eachTimes", { n: fmtN(W.rep) }) : tx("playsOnce");
     else if (qSel !== null) st = qSel === 0 ? tx("playFromBism") : tx("playFromAyah", { v: fmtN(qSel) });
     else st = tx("tapAyah");
     $("qStatus").textContent = st;
     $("quranPillText").textContent = qCur && qOn ? tx("listening", { name: qTitleOf(qCur.s) }) : tx("quran");
-    renderListen(); renderAvPlay();
+    renderRepBtn(); renderListen(); renderAvPlay();
   }
+
+  /* repeat: each ayah, a range of ayahs or the surah (the Wird has its own repetition) */
+  const repMode = () => (QS.rep.mode === "range" && QS.rep.s !== (qMode === "read" ? qSurah : qCur ? qCur.s : 0) ? "off" : QS.rep.mode);
+  function repProgress() {
+    const r = QS.rep;
+    if (qQueue || r.mode === "off" || !qCur || (r.mode === "range" && r.s !== qCur.s) || (r.mode === "ayah" && qCur.v === 0)) return "";
+    return " · " + (r.n ? tx("repOf", { k: fmtN(qK + 1), n: fmtN(r.n) }) : tx("repK", { k: fmtN(qK + 1) }));
+  }
+  function renderRepBtn() {
+    const on = repMode() !== "off", b = $("qRep");
+    b.hidden = qMode !== "read";
+    b.setAttribute("aria-pressed", String(on));
+    const label = on ? `${tx("repeat")}: ${tx("rep" + { ayah: "Ayah", range: "Range", surah: "Surah" }[repMode()])}` : tx("repeat");
+    b.setAttribute("aria-label", label); b.title = label;
+    $("qRepN").hidden = !on; $("qRepN").textContent = QS.rep.n ? fmtN(QS.rep.n) : "∞";
+  }
+  function renderRep() {
+    const r = QS.rep, mode = repMode(), count = chap(qSurah).v.length;
+    document.querySelectorAll("[data-rep]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rep === mode)));
+    $("repRangeSec").hidden = mode !== "range"; $("repTimesSec").hidden = mode === "off";
+    const fill = (id, from, val) => {
+      $(id).replaceChildren(...Array.from({ length: count - from + 1 }, (_, i) => { const o = document.createElement("option"); o.value = from + i; o.textContent = fmtN(from + i); return o; }));
+      $(id).value = val;
+    };
+    if (mode === "range") { fill("repA", 1, r.a); fill("repB", r.a, r.b); }
+    $("repTimes").replaceChildren(...REP_TIMES.map((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = n ? fmtN(n) : "∞"; b.setAttribute("aria-pressed", String(n === r.n));
+      if (!n) { b.setAttribute("aria-label", tx("repForever")); b.title = tx("repForever"); }
+      b.addEventListener("click", () => { r.n = n; repChanged(); $("repTimes").children[REP_TIMES.indexOf(n)].focus(); });
+      return b;
+    }));
+    $("repNote").textContent = tx(`repNote_${mode}${mode !== "off" && !r.n ? "0" : ""}`, { n: fmtN(r.n), a: fmtN(r.a), b: fmtN(r.b) });
+  }
+  // takes effect at once: the ayah being recited finishes, then the new setting applies
+  function repChanged() {
+    save(); qK = 0; qpre = null;
+    if (EXT && qCur) { try { chrome.runtime.sendMessage({ type: "quran", cmd: "repeat", rep: QS.rep }).catch(() => {}); } catch (e) {} }
+    renderRep(); renderQPlayer();
+  }
+  $("qRep").addEventListener("click", () => { renderRep(); open("repDlg"); });
+  document.querySelectorAll("[data-rep]").forEach((b) => b.addEventListener("click", () => {
+    const r = QS.rep, mode = b.dataset.rep;
+    if (mode === "range" && repMode() !== "range") {
+      // start from the ayah you tapped, or the one being recited
+      const from = qSel || (qCur && qCur.s === qSurah && qCur.v) || 1;
+      r.s = qSurah; r.a = from; r.b = Math.min(chap(qSurah).v.length, from + 4);
+    }
+    r.mode = mode; repChanged();
+  }));
+  $("repA").addEventListener("change", (e) => { QS.rep.a = Number(e.target.value); QS.rep.b = Math.max(QS.rep.a, QS.rep.b); repChanged(); });
+  $("repB").addEventListener("change", (e) => { QS.rep.b = Number(e.target.value); repChanged(); });
 
   /* listen to the Quran azkar (Ayat al-Kursi, the three Quls) with the reciter chosen in the Quran */
   const listenId = (z) => `azkar:${z.id}`;
@@ -3489,7 +3615,7 @@
       if (!n || n.stopped) { qCur = null; qQueue = null; qOn = false; }
       else {
         const moved = !qCur || qCur.s !== n.s || qCur.v !== n.v;
-        qCur = { s: n.s, v: n.v }; qOn = !!n.playing; qQueue = n.queue || null; qNowTitle = n.title || qNowTitle;
+        qCur = { s: n.s, v: n.v }; qOn = !!n.playing; qQueue = n.queue || null; qK = n.k || 0; qNowTitle = n.title || qNowTitle;
         if (n.reciter && n.reciter !== QS.reciter && RECITERS.some((r) => r.id === n.reciter)) { QS.reciter = n.reciter; $("qReciter").value = n.reciter; }
         if (moved && QD && !qQueue) {
           if (n.v > 0) setLast(n.s, n.v);
@@ -3512,7 +3638,7 @@
       });
       navigator.mediaSession.setActionHandler("play", qResume);
       navigator.mediaSession.setActionHandler("pause", qPause);
-      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = qCur && qPeek(); if (n) { if (qQueue) qQueue.i++; qPlayFrom(n, qQueue); } });
+      navigator.mediaSession.setActionHandler("nexttrack", () => { const n = qCur && (qQueue ? (qPeek() || {}).p : qNextOf(qCur)); if (n) { if (qQueue) qQueue.i++; qPlayFrom(n, qQueue); } });
       navigator.mediaSession.setActionHandler("previoustrack", () => { if (qCur && !qQueue && qCur.v > 1) qPlayFrom({ s: qCur.s, v: qCur.v - 1 }); });
     } catch (e) {}
   }
@@ -3531,6 +3657,7 @@
     if (qSel !== null) p = { s: qSurah, v: qSel };
     else if (QS.last && QS.last.s === qSurah && QS.last.v > 1) p = { s: qSurah, v: QS.last.v };
     else p = qStartOf(qSurah);
+    if (repMode() === "range" && (p.v < QS.rep.a || p.v > QS.rep.b)) p = { s: qSurah, v: QS.rep.a };
     qSel = null;
     $("qRead").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel"));
     qPlayFrom(p);
